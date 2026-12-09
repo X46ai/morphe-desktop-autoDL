@@ -82,6 +82,12 @@ public final class HelperFacade {
     public static File apkMirror(String pkg, String appName, String version, long[] codes,
                                  String[] abis, int deviceSdk, Fetcher fetcher)
             throws IOException {
+        return apkMirrorFromUrl(pkg, appName, version, codes, abis, deviceSdk, fetcher, null);
+    }
+
+    public static File apkMirrorFromUrl(String pkg, String appName, String version, long[] codes,
+                                 String[] abis, int deviceSdk, Fetcher fetcher, String originalUrl)
+            throws IOException {
         ApkMirrorSource.Host host = new ApkMirrorSource.Host() {
                 private String knownAppUrl;
                 @Override public String appName() { return appName; }
@@ -138,6 +144,19 @@ public final class HelperFacade {
                     return fetcher.download(url, referer, name, ver, type);
                 }
             };
+        if (originalUrl != null) {
+            if (originalUrl.contains("/download/?key=")) {
+                return ApkMirrorSource.keyPage(originalUrl, pkg, version, "apk", true, host);
+            }
+            if (originalUrl.contains("-android-apk-download/")) {
+                return ApkMirrorSource.variantPage(originalUrl, pkg, version, "apk", true, host);
+            }
+            String html = host.httpGet(originalUrl, null);
+            ApkMirrorSearch.Variant variant = host.chooseVariant(html, "apk", abis, codes, deviceSdk, true);
+            if (variant == null) throw new IOException("No matching APKMirror variant on original page");
+            return ApkMirrorSource.variantPage(java.net.URI.create(originalUrl).resolve(variant.url).toString(),
+                pkg, version, "apk", variant.bundle, host);
+        }
         return ApkMirrorSource.search(pkg, version, "apk", abis, host);
     }
 
