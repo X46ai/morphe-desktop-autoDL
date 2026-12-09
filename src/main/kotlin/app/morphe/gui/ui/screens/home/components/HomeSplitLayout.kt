@@ -60,9 +60,15 @@ internal fun HomeSplitLayout(
     var downloadJob by remember { mutableStateOf<Job?>(null) }
     var downloadingPackage by remember { mutableStateOf<String?>(null) }
     var downloadStatus by remember { mutableStateOf<String?>(null) }
+    val downloadHistory = remember { mutableStateListOf<String>() }
+    val statusScroll = rememberScrollState()
+    LaunchedEffect(downloadHistory.size, downloadStatus, statusScroll.maxValue) {
+        statusScroll.scrollTo(statusScroll.maxValue)
+    }
 
     val downloadVersion: (SupportedApp, String, String?) -> Unit = { app, version, originalUrl ->
         if (downloadingPackage == null) {
+            downloadHistory.clear()
             downloadingPackage = app.packageName
             downloadStatus = "Downloading ${app.displayName} $version..."
             downloadJob = scope.launch {
@@ -82,7 +88,12 @@ internal fun HomeSplitLayout(
                                 }
                             }
                         },
-                        onStatus = { status -> scope.launch { sourceStatus = status; downloadStatus = status } },
+                        onStatus = { status -> scope.launch {
+                            sourceStatus = status
+                            downloadHistory.add(status)
+                            if (downloadHistory.size > 200) downloadHistory.removeAt(0)
+                            downloadStatus = status
+                        } },
                     )
                     Logger.info("autoDL loading verified APK for patching: ${apk.absolutePath}")
                     onDownloadedApk(apk)
@@ -165,7 +176,8 @@ internal fun HomeSplitLayout(
                     onSelectPatchSource = onSelectPatchSource,
                     isSimple = isSimple,
                 )
-                if (downloadStatus != null) {
+                Box {
+                    Column {
                     Spacer(Modifier.height(12.dp))
                     Row(
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
@@ -173,8 +185,8 @@ internal fun HomeSplitLayout(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         Text(
-                            text = downloadStatus.orEmpty(),
-                            modifier = Modifier.weight(1f),
+                            text = (downloadHistory + listOfNotNull(downloadStatus).filter { it != downloadHistory.lastOrNull() }).joinToString("\n\n").ifBlank { "Download status" },
+                            modifier = Modifier.weight(1f).height(112.dp).verticalScroll(statusScroll),
                             style = MorpheTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -186,6 +198,7 @@ internal fun HomeSplitLayout(
                                 onClick = { downloadJob?.cancel() },
                             )
                         }
+                    }
                     }
                 }
             }
