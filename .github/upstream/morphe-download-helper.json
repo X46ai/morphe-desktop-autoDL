@@ -8,7 +8,10 @@
     "ApkMirrorSource.java",
     "FdroidSource.java",
     "ArchiveTypeDetector.java",
-    "SplitSearchPlan.java"
+    "SplitSearchPlan.java",
+    "UptodownApi.java",
+    "GitHubReleaseResolver.java",
+    "ReleaseRepo.java"
   ],
   "license": "MIT"
 }
