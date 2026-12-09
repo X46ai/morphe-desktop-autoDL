@@ -82,8 +82,7 @@ public final class HelperFacade {
     public static File apkMirror(String pkg, String appName, String version, long[] codes,
                                  String[] abis, int deviceSdk, Fetcher fetcher)
             throws IOException {
-        return ApkMirrorSource.search(pkg, version, "apk", abis,
-            new ApkMirrorSource.Host() {
+        ApkMirrorSource.Host host = new ApkMirrorSource.Host() {
                 private String knownAppUrl;
                 @Override public String appName() { return appName; }
                 @Override public long[] versionCodes() { return codes; }
@@ -122,7 +121,25 @@ public final class HelperFacade {
                                                    String ver, String type) throws IOException {
                     return fetcher.download(url, referer, name, ver, type);
                 }
-            });
+            };
+        // Exact stable release first; never infer its slug from a beta/extended release.
+        if ("com.google.android.youtube".equals(pkg) && version.matches("[0-9]+(?:\\.[0-9]+)+")) {
+            String slug = "youtube-" + version.replace('.', '-');
+            String release = "https://www.apkmirror.com/apk/google-inc/youtube/" + slug + "-release/";
+            try {
+                String html = host.httpGet(release, null);
+                ApkMirrorSearch.Variant variant = host.chooseVariant(html, "apk", abis, codes, deviceSdk, true);
+                if (variant != null) {
+                    String url = java.net.URI.create(release).resolve(variant.url).toString();
+                    return ApkMirrorSource.variantPage(url, pkg, version, "apk", variant.bundle, host);
+                }
+                return ApkMirrorSource.variantPage(release + slug + "-android-apk-download/", pkg, version, "apk", host);
+            } catch (IOException error) {
+                HelperLog.info("APKMirror exact stable release failed: " + error.getMessage());
+                throw error;
+            }
+        }
+        return ApkMirrorSource.search(pkg, version, "apk", abis, host);
     }
 
     public static String detectArchive(File file) {
