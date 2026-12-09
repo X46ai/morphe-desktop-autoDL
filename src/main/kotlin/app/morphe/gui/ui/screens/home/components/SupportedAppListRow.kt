@@ -32,9 +32,6 @@ import app.morphe.gui.ui.components.MorpheAppAvatar
 import app.morphe.gui.ui.components.MorpheAvatarSize
 import app.morphe.gui.ui.components.MorpheBadge
 import app.morphe.gui.ui.components.MorpheBadgeTone
-import app.morphe.gui.ui.components.MorpheButton
-import app.morphe.gui.ui.components.MorpheButtonSize
-import app.morphe.gui.ui.components.MorpheButtonVariant
 import app.morphe.gui.ui.components.MorpheCardChip
 import app.morphe.gui.ui.components.appCardColors
 import app.morphe.gui.ui.icons.MorpheIcons
@@ -51,8 +48,7 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun SupportedAppListRow(
     app: SupportedApp,
-    onDownloadRecommended: (() -> Unit)? = null,
-    isDownloading: Boolean = false,
+    onDownloadVersion: ((String, String?) -> Unit)? = null,
     onClick: () -> Unit = {},
     isExpanded: Boolean = false,
     isSimple: Boolean = false,
@@ -150,25 +146,18 @@ fun SupportedAppListRow(
             VersionCardChip(
                 channelLabel = stringResource(Res.string.version_label_latest_stable),
                 version = app.recommendedVersion,
-                downloadUrl = app.apkDownloadUrl,
+                downloadUrl = app.apkDownloadUrl ?: app.downloadUrl(app.recommendedVersion),
+                onDownloadVersion = onDownloadVersion,
                 packageName = app.packageName,
                 nullLabel = stringResource(Res.string.home_app_row_any),
                 buildCodes = app.recommendedVersion?.let { app.requiredBuildCodes(it) }.orEmpty(),
             )
-            if (app.recommendedVersion != null) {
-                MorpheButton(
-                    label = if (isDownloading) "Downloading..." else "Download APK",
-                    onClick = { onDownloadRecommended?.invoke() },
-                    enabled = onDownloadRecommended != null && !isDownloading,
-                    size = MorpheButtonSize.COMPACT,
-                    variant = MorpheButtonVariant.OUTLINED,
-                )
-            }
             if (!isSimple) {
                 VersionCardChip(
                     channelLabel = stringResource(Res.string.home_app_row_latest_experimental),
                     version = latestExperimental,
-                    downloadUrl = app.experimentalDownloadUrl,
+                    downloadUrl = app.experimentalDownloadUrl ?: app.downloadUrl(latestExperimental),
+                    onDownloadVersion = onDownloadVersion,
                     packageName = app.packageName,
                     nullLabel = stringResource(Res.string.home_app_row_na),
                     buildCodes = latestExperimental?.let { app.requiredBuildCodes(it) }.orEmpty(),
@@ -184,6 +173,7 @@ fun SupportedAppListRow(
             Column {
                 ExpandedBody(
                     app = app,
+                    onDownloadVersion = onDownloadVersion,
                     patchSourceNames = patchSourceNames,
                     chipInk = chipInk,
                     isSimple = isSimple,
@@ -236,6 +226,7 @@ private fun VersionCardChip(
     channelLabel: String,
     version: String?,
     downloadUrl: String?,
+    onDownloadVersion: ((String, String?) -> Unit)?,
     packageName: String,
     nullLabel: String,
     buildCodes: Set<Int> = emptySet(),
@@ -251,10 +242,11 @@ private fun VersionCardChip(
         text = "$channelLabel · $shown",
         icon = if (downloadUrl != null) MorpheIcons.OpenInNew else null,
         tooltip = tooltip,
-        onClick = downloadUrl?.let {
-            {
-                openUrlAndFollowRedirects(it, patchSourceHeader(packageName)) { resolved -> uriHandler.openUri(resolved) }
-            }
+        onClick = if (version != null && onDownloadVersion != null) {
+            { onDownloadVersion(version, downloadUrl) }
+        } else null,
+        onRightClick = downloadUrl?.let { link ->
+            { openUrlAndFollowRedirects(link, patchSourceHeader(packageName)) { resolved -> uriHandler.openUri(resolved) } }
         },
     )
 }
@@ -263,6 +255,7 @@ private fun VersionCardChip(
 @Composable
 private fun ExpandedBody(
     app: SupportedApp,
+    onDownloadVersion: ((String, String?) -> Unit)?,
     patchSourceNames: List<String>,
     chipInk: Color,
     isSimple: Boolean = false,
@@ -296,6 +289,7 @@ private fun ExpandedBody(
                 onOpenUrl = uriHandler::openUri,
                 requiredBuildCodesFor = app::requiredBuildCodes,
                 downloadUrlFor = app::downloadUrl,
+                onDownloadVersion = onDownloadVersion,
             )
 
             VersionChipSection(
@@ -306,6 +300,7 @@ private fun ExpandedBody(
                 onOpenUrl = uriHandler::openUri,
                 requiredBuildCodesFor = app::requiredBuildCodes,
                 downloadUrlFor = app::downloadUrl,
+                onDownloadVersion = onDownloadVersion,
             )
         }
     }
@@ -318,6 +313,7 @@ private fun VersionChipSection(
     versions: List<String>,
     packageName: String,
     onOpenUrl: (String) -> Unit,
+    onDownloadVersion: ((String, String?) -> Unit)?,
     maxPills: Int = 16,
     requiredBuildCodesFor: (String) -> Set<Int> = { emptySet() },
     downloadUrlFor: (String) -> String? = { SupportedApp.getDownloadUrl(packageName, it) },
@@ -338,8 +334,11 @@ private fun VersionChipSection(
                 text = chipText,
                 icon = if (url != null) MorpheIcons.OpenInNew else null,
                 tooltip = tooltip,
-                // Followed here rather than by the browser, which cannot send the patch source header
-                onClick = url?.let { { openUrlAndFollowRedirects(it, patchSourceHeader(packageName), onOpenUrl) } },
+                onClick = onDownloadVersion?.let { callback -> { callback(v, url) } },
+                // Right click preserves the original Morphe browser-link behaviour.
+                onRightClick = url?.let { link ->
+                    { openUrlAndFollowRedirects(link, patchSourceHeader(packageName), onOpenUrl) }
+                },
             )
         }
         if (versions.size > maxPills) {
