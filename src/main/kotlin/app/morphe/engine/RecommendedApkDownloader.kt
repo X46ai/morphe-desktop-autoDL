@@ -72,6 +72,20 @@ object RecommendedApkDownloader {
         val prefix = "${pkg.replace(unsafe, "_")}-${version.removePrefix("v").replace(unsafe, "_")}-"
         val job = coroutineContext[Job]
 
+        var activeSource = "Morphe original link"
+        fun status(message: String) {
+            Logger.info("autoDL [$activeSource] $message")
+            onStatus("$activeSource: $message")
+        }
+        fun host(url: String) = URI(url).host.orEmpty().lowercase().removePrefix("www.")
+        fun sameProvider(a: String, b: String): Boolean {
+            val x = host(a)
+            val y = host(b)
+            return x.isNotBlank() && y.isNotBlank() &&
+                (x == y || x.endsWith(".$y") || y.endsWith(".$x"))
+        }
+        status("Requested $pkg $version; build codes: $wantedCodes; original URL: $originalUrl")
+
         fun inspect(file: File): Validated {
             val kind = HelperFacade.detectArchive(file)
                 ?: throw IOException("Source returned a webpage or unrecognized archive")
@@ -92,12 +106,13 @@ object RecommendedApkDownloader {
             file.extension.lowercase() in setOf("apk", "xapk", "apkm", "apks") }
             ?.sortedByDescending(File::lastModified)?.forEach { file ->
                 if (runCatching { inspect(file) }.isSuccess) {
-                    onStatus("Verified cached APK")
+                    status("Verified cached APK: ${file.absolutePath}")
                     return@withContext file
                 }
             }
 
         fun connection(url: String, referer: String? = null): HttpURLConnection {
+            Logger.info("autoDL [$activeSource] GET $url; referer=$referer")
             val uri = URI(url)
             if (!uri.scheme.equals("https", ignoreCase = true) || uri.host.isNullOrBlank()) {
                 throw IOException("Only HTTPS download URLs are accepted")
@@ -122,6 +137,7 @@ object RecommendedApkDownloader {
         fun fetchText(url: String, referer: String? = null): String {
             val http = connection(url, referer)
             try {
+                Logger.info("autoDL [$activeSource] HTTP ${http.responseCode} ${http.url}; type=${http.contentType}")
                 if (http.responseCode !in 200..299) {
                     throw IOException("HTTP ${http.responseCode}")
                 }
@@ -157,6 +173,7 @@ object RecommendedApkDownloader {
             val staging = File.createTempFile("morphe-helper-", ".$suffix", destination)
             val http = connection(url, referer)
             try {
+                Logger.info("autoDL [$activeSource] HTTP ${http.responseCode} ${http.url}; type=${http.contentType}")
                 if (http.responseCode !in 200..299) {
                     throw IOException("HTTP ${http.responseCode}")
                 }
@@ -170,6 +187,7 @@ object RecommendedApkDownloader {
                 }
                 val total = http.contentLengthLong.takeIf { it > 0 }
                 if (total != null && total > MAX_APK_BYTES) throw IOException("APK exceeds 1 GB")
+                status("Downloading from ${http.url.host}: ${http.url}")
                 var bytes = 0L
                 var lastProgress = 0L
                 onProgress(0, total)
@@ -193,7 +211,9 @@ object RecommendedApkDownloader {
                 if (bytes == 0L || (total != null && bytes != total)) {
                     throw IOException("Incomplete APK download")
                 }
+                status("Validating downloaded archive ($bytes bytes) from ${http.url.host}")
                 val validated = inspect(staging)
+                Logger.info("autoDL verified package=${validated.inspection.packageName}, version=${validated.inspection.versionName}, build=${validated.inspection.versionCode}")
                 val finalFile = File(destination,
                     "$prefix${validated.inspection.versionCode ?: "unknown"}.${validated.format}")
                 try {
@@ -307,6 +327,7 @@ object RecommendedApkDownloader {
                 ?: throw IOException("Morphe provided no download URL for $pkg $version")
             val resolved = DownloadUrlResolver.resolveRedirects(url, patchSources = patchSourceHeaders)
             val pending = ArrayDeque<Pair<String, String?>>()
+            status("Original URL: $url -> $resolved")
             pending.add(resolved to null)
             val visited = mutableSetOf<String>()
             val failures = mutableListOf<String>()
@@ -320,14 +341,15 @@ object RecommendedApkDownloader {
                         val label = match.groupValues[2].replace(Regex("<[^>]+>"), " ")
                         if (!Regex("(?i)download|\\.apk\\b|\\.xapk\\b|\\.apkm\\b|\\.apks\\b|/file/|/dl/|get-apk")
                                 .containsMatchIn("$href $label")) return@mapNotNull null
-                        runCatching { URI(pageUrl).resolve(href).toString() }.getOrNull()
+                        val link = runCatching { URI(pageUrl).resolve(href).toString() }.getOrNull()
+                        link
                     }.toList()
                 val embedded = Regex("""(?is)["'](?:downloadUrl|download_url|fileUrl|file_url|apkUrl|apk_url)["']\s*:\s*["']([^"']+)["']""")
                     .findAll(html).mapNotNull {
                         runCatching { URI(pageUrl).resolve(it.groupValues[1].replace("\\/", "/").replace("&amp;", "&")).toString() }.getOrNull()
                     }.toList()
                 return (anchors + embedded)
-                    .filter { runCatching { URI(it).scheme.equals("https", true) }.getOrDefault(false) }
+                    .filter { runCatching { URI(it).scheme.equals("https", true) && sameProvider(resolved, it) }.getOrDefault(false) }
                     .distinct()
                     .sortedByDescending {
                         (if (it.contains(".apk", true) || it.contains(".xapk", true)) 10 else 0) +
@@ -336,19 +358,20 @@ object RecommendedApkDownloader {
                     }.take(12)
             }
 
-            while (pending.isNotEmpty() && visited.size < 24) {
+            while (pending.isNotEmpty() && visited.size < 48) {
                 job?.ensureActive()
                 val (candidate, referer) = pending.removeFirst()
                 if (!visited.add(candidate)) continue
                 try {
-                    onStatus("Morphe link: checking $candidate")
+                    status("Checking $candidate")
                     val type = Regex("""(?i)\.(xapk|apkm|apks)(?:[?#]|$)""").find(candidate)
                         ?.groupValues?.get(1) ?: "apk"
                     return downloadCandidate(candidate, type, referer)
                 } catch (cancelled: kotlinx.coroutines.CancellationException) {
                     throw cancelled
                 } catch (error: Exception) {
-                    failures += "\${candidate.take(120)}: \${error.message?.take(100)}"
+                    failures += "${candidate.take(120)}: ${error.message}"
+                    Logger.warn("autoDL [$activeSource] $candidate: ${error.message}")
                     // HTML landing pages (including APKCube) may link onward to actual files.
                     try {
                         val html = fetchText(candidate, referer)
@@ -359,8 +382,20 @@ object RecommendedApkDownloader {
                     } catch (cancelled: kotlinx.coroutines.CancellationException) {
                         throw cancelled
                     } catch (_: Exception) {
-                        // Not a public HTML landing page; fall back to helper providers.
+                        Logger.warn("autoDL [$activeSource] Cannot read landing page $candidate")
                     }
+                }
+            }
+            if (host(resolved) == "apkmirror.com" || host(resolved).endsWith(".apkmirror.com")) {
+                status("Trying APKMirror dedicated resolver before other providers")
+                try {
+                    return HelperFacade.apkMirror(pkg, app.displayName, version, codes,
+                        arrayOf("arm64-v8a", "armeabi-v7a", "universal"), 35, fetcher)
+                } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                    throw cancelled
+                } catch (error: Exception) {
+                    failures += "APKMirror resolver: ${error.message}"
+                    Logger.warn("autoDL APKMirror resolver failed: ${error.message}")
                 }
             }
             throw IOException("Morphe source did not provide a verified APK: " +
@@ -396,17 +431,18 @@ object RecommendedApkDownloader {
         val errors = mutableListOf<String>()
         for (source in sources) {
             job?.ensureActive()
-            onStatus("${source.name}: looking for $version")
+            activeSource = source.name
+            status("Looking for $version")
             try {
                 val file = source.run()
-                onStatus("${source.name}: verified ${file.name}")
+                status("Verified and saved ${file.absolutePath}")
                 return@withContext file
             } catch (cancelled: kotlinx.coroutines.CancellationException) {
                 throw cancelled
             } catch (e: Exception) {
                 val reason = e.message?.take(180) ?: "unavailable"
                 errors += "${source.name}: $reason"
-                Logger.warn("autoDL ${source.name}: $reason")
+                Logger.warn("autoDL ${source.name}: $reason; trying next provider if available")
             }
         }
         throw IOException("No verified build found for $pkg $version. " +
