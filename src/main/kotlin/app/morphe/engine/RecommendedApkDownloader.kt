@@ -79,6 +79,9 @@ object RecommendedApkDownloader {
             onStatus("$activeSource: $message")
         }
         fun host(url: String) = URI(url).host.orEmpty().lowercase().removePrefix("www.")
+        fun isApkCube(url: String): Boolean = host(url).let {
+            it == "apkcube.com" || it.endsWith(".apkcube.com") || it == "apkcf.com" || it.endsWith(".apkcf.com")
+        }
         fun sameProvider(a: String, b: String): Boolean {
             val x = host(a)
             val y = host(b)
@@ -115,6 +118,7 @@ object RecommendedApkDownloader {
         val blockedHosts = mutableSetOf<String>()
         fun providerKey(url: String): String = host(url).let { if (it == "apkmirror.com" || it.endsWith(".apkmirror.com")) "apkmirror.com" else it }
         fun connection(url: String, referer: String? = null): HttpURLConnection {
+            if (isApkCube(url)) throw IOException("APKCube skipped by policy")
             if (providerKey(url) in blockedHosts) throw IOException("Provider rate limited (HTTP 429); skipping further requests")
             Logger.info("autoDL [$activeSource] GET $url; referer=$referer")
             val uri = URI(url)
@@ -175,7 +179,7 @@ object RecommendedApkDownloader {
             }
         }
 
-        fun downloadCandidate(url: String, type: String, referer: String? = null, followLanding: Boolean = false): File {
+        fun downloadCandidate(url: String, type: String, referer: String? = null, followLanding: Boolean = false, sha256: String? = null): File {
             job?.ensureActive()
             val suffix = type.lowercase().takeIf { it in setOf("apk", "xapk", "apkm", "apks") }
                 ?: "apk"
@@ -223,6 +227,7 @@ object RecommendedApkDownloader {
                     throw IOException("Incomplete APK download")
                 }
                 status("Validating downloaded archive ($bytes bytes) from ${http.url.host}")
+                if (sha256 != null && !HelperFacade.verifySha256(staging, sha256)) throw IOException("Uptodown SHA-256 mismatch")
                 val validated = inspect(staging)
                 Logger.info("autoDL verified package=${validated.inspection.packageName}, version=${validated.inspection.versionName}, build=${validated.inspection.versionCode}")
                 val finalFile = File(destination,
@@ -333,10 +338,36 @@ object RecommendedApkDownloader {
          * any helper provider. HTML landing pages are navigated only through download-related
          * links discovered on that page; the APK manifest remains the final authority.
          */
+        fun downloadUptodown(): File {
+            var last: Exception? = null
+            for (type in listOf("apk", "xapk")) {
+                job?.ensureActive()
+                try {
+                    val asset = HelperFacade.uptodown(pkg, version, type)
+                    return downloadCandidate(asset.url, asset.type, sha256 = asset.referer)
+                } catch (e: kotlinx.coroutines.CancellationException) { throw e }
+                catch (e: Exception) { last = e }
+            }
+            throw IOException("Uptodown unavailable", last)
+        }
+
+        fun downloadGitHub(repo: String? = null): File {
+            var last: Exception? = null
+            for (asset in HelperFacade.github(pkg, app.displayName, version, repo)) {
+                job?.ensureActive()
+                try { return downloadCandidate(asset.url, asset.type) }
+                catch (e: kotlinx.coroutines.CancellationException) { throw e }
+                catch (e: Exception) { last = e }
+            }
+            throw IOException("No verified GitHub release", last)
+        }
+
         fun downloadOriginal(): File {
             val url = originalUrl?.takeIf(String::isNotBlank) ?: app.downloadUrl(version)
                 ?: throw IOException("Morphe provided no download URL for $pkg $version")
+            if (isApkCube(url)) throw IOException("APKCube skipped by policy")
             val resolved = DownloadUrlResolver.resolveRedirects(url, patchSources = patchSourceHeaders)
+            if (isApkCube(resolved)) throw IOException("APKCube skipped by policy")
             val pending = ArrayDeque<Pair<String, String?>>()
             status("Original URL: $url -> $resolved")
             val provider = host(resolved)
@@ -351,6 +382,8 @@ object RecommendedApkDownloader {
                     val asset = HelperFacade.apkPure(pkg, version, codes)
                     downloadCandidate(asset.url, asset.type, asset.referer)
                 })
+                matchesHost("uptodown.com") -> ({ downloadUptodown() })
+                matchesHost("github.com") -> ({ downloadGitHub(URI(resolved).path.trim('/').split('/').take(2).joinToString("/")) })
                 matchesHost("f-droid.org") -> ({ HelperFacade.fdroid(pkg, version, codes, fetcher) })
                 matchesHost("aptoide.com") -> ({ downloadAptoide() })
                 else -> null
@@ -430,13 +463,6 @@ object RecommendedApkDownloader {
 
         val sources = listOf(
             Source("Morphe original link") { downloadOriginal() },
-            Source("Official apps registry") { downloadOfficial() },
-            Source("APKPure version API") {
-                val candidate = HelperFacade.apkPure(pkg, version, codes)
-                downloadCandidate(candidate.url, candidate.type, candidate.referer)
-            },
-            Source("F-Droid") { HelperFacade.fdroid(pkg, version, codes, fetcher) },
-            Source("Aptoide trusted API") { downloadAptoide() },
             Source("APKMirror") {
                 if ("apkmirror.com" in blockedHosts) throw IOException("APKMirror rate limited; skipped")
                 val sdk = System.getProperty("morphe.autodl.androidSdk")?.toIntOrNull()
@@ -444,6 +470,13 @@ object RecommendedApkDownloader {
                 HelperFacade.apkMirror(pkg, app.displayName, version, codes,
                     arrayOf("arm64-v8a", "armeabi-v7a", "universal"), sdk, fetcher)
             },
+            Source("APKPure version API") {
+                val candidate = HelperFacade.apkPure(pkg, version, codes)
+                downloadCandidate(candidate.url, candidate.type, candidate.referer)
+            },
+            Source("Uptodown") { downloadUptodown() },
+            Source("F-Droid") { HelperFacade.fdroid(pkg, version, codes, fetcher) },
+            Source("Aptoide trusted API") { downloadAptoide() },
             Source("APKPure direct fallback") {
                 val code = codes.firstOrNull()
                 val codePart = if (code != null) "?versionCode=$code" else ""
@@ -453,6 +486,8 @@ object RecommendedApkDownloader {
                     downloadCandidate("https://d.apkpure.com/b/XAPK/$pkg$codePart", "xapk")
                 }
             },
+            Source("Official apps registry") { downloadOfficial() },
+            Source("GitHub releases") { downloadGitHub() },
         )
 
         val errors = mutableListOf<String>()
