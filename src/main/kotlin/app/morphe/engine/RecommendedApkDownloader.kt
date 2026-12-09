@@ -8,6 +8,7 @@ package app.morphe.engine
 
 import app.morphe.engine.apk.ApkInspector
 import app.morphe.engine.model.SupportedApp
+import app.morphe.patcher.patch.SupportedAbi
 import app.morphe.engine.util.Logger
 import java.io.File
 import java.io.IOException
@@ -52,7 +53,7 @@ object RecommendedApkDownloader {
             val inspected = ApkInspector.inspect(file) ?: return false
             return !inspected.isBundle &&
                 inspected.packageName == packageName &&
-                inspected.versionName.removePrefix("v") == version.removePrefix("v") &&
+                inspected.versionName?.removePrefix("v") == version.removePrefix("v") &&
                 (codes.isEmpty() || inspected.versionCode in codes)
         }
 
@@ -64,7 +65,11 @@ object RecommendedApkDownloader {
         // Without declared build codes the latest candidate is still checked against the exact
         // recommended version (never blindly accepted).
         val urls = linkedSetOf<String>()
-        val requestedCodes: List<Int?> = if (codes.isEmpty()) listOf(null) else codes.sorted().map { it }
+        val preferredArm64Code = (app.versionAbiBuildCodes[version.removePrefix("v")]
+            ?: app.versionAbiBuildCodes[version])?.get(SupportedAbi.ARM64_V8A)
+        val requestedCodes: List<Int?> = if (codes.isEmpty()) listOf(null) else {
+            codes.sortedWith(compareBy<Int> { it != preferredArm64Code }.thenBy { it }).map { it }
+        }
         requestedCodes.forEach { code ->
             urls += "https://d.apkpure.com/b/APK/$packageName" +
                 (if (code == null) "" else "?versionCode=$code")
@@ -73,7 +78,7 @@ object RecommendedApkDownloader {
         val errors = mutableListOf<String>()
         for (url in urls) {
             coroutineContext.ensureActive()
-            val temp = File.createTempFile("morphe-apk-", ".part", directory)
+            val temp = File.createTempFile("morphe-apk-", ".apk", directory)
             var connection: HttpURLConnection? = null
             try {
                 connection = URI(url).toURL().openConnection() as HttpURLConnection
