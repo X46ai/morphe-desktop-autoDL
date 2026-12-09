@@ -34,4 +34,3 @@ jobs:
             **Do not auto-merge**: upstream Java API or Android assumptions may change.
             The Kotlin desktop facade and unit tests need review, and the Gradle JAR
             must build successfully before merging.
-          labels: dependencies
