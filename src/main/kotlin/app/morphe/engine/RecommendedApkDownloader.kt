@@ -261,7 +261,7 @@ object RecommendedApkDownloader {
                 if (file == null) return false
                 val name = file.string("vername")
                 val code = file.long("vercode")
-                return (codes.isEmpty() || code in codes) &&
+                return (codes.isEmpty() || (code != null && code in codes)) &&
                     (name.isNullOrBlank() || normalize(name) == normalize(version))
             }
             var file = entry["file"] as? JsonObject
