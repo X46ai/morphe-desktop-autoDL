@@ -12,6 +12,10 @@ import app.morphe.engine.apk.ApkInspector
 import app.morphe.engine.downloadhelper.HelperFacade
 import app.morphe.engine.model.SupportedApp
 import app.morphe.engine.util.Logger
+import app.morphe.engine.util.DownloadUrlResolver
+import app.morphe.engine.util.PatchSourceHeaders
+import app.morphe.engine.MorpheConstants.MORPHE_API_URL
+import app.morphe.engine.MorpheConstants.MORPHE_USER_AGENT
 import app.morphe.patcher.patch.SupportedAbi
 import java.io.ByteArrayOutputStream
 import java.io.File
@@ -48,11 +52,13 @@ object RecommendedApkDownloader {
 
     suspend fun download(
         app: SupportedApp,
+        version: String = app.recommendedVersion ?: throw IOException("No recommended version for ${app.displayName}"),
+        originalUrl: String? = null,
+        patchSourceHeaders: PatchSourceHeaders? = null,
         onProgress: (downloaded: Long, total: Long?) -> Unit = { _, _ -> },
         onStatus: (String) -> Unit = {},
     ): File = withContext(Dispatchers.IO) {
-        val version = app.recommendedVersion?.takeIf(String::isNotBlank)
-            ?: throw IOException("No recommended version for ${app.displayName}")
+        require(version.isNotBlank()) { "Selected APK version must not be blank" }
         val pkg = app.packageName
         require(pkg.matches(Regex("[A-Za-z0-9_]+(\\.[A-Za-z0-9_]+)+"))) { "Invalid package name" }
         val wantedCodes = app.requiredBuildCodes(version)
@@ -102,6 +108,13 @@ object RecommendedApkDownloader {
                 instanceFollowRedirects = true
                 setRequestProperty("User-Agent", "Mozilla/5.0 (compatible; MorpheDesktop-autoDL/2.0)")
                 if (!referer.isNullOrBlank()) setRequestProperty("Referer", referer)
+                if (url.startsWith("$MORPHE_API_URL/")) {
+                    setRequestProperty("User-Agent", MORPHE_USER_AGENT)
+                    patchSourceHeaders?.let {
+                        setRequestProperty(DownloadUrlResolver.PATCH_SOURCE_HEADER, it.sources)
+                        setRequestProperty(DownloadUrlResolver.PATCH_SOURCE_VERSION_HEADER, it.versions)
+                    }
+                }
                 setRequestProperty("Accept", "*/*")
             }
         }
@@ -283,7 +296,79 @@ object RecommendedApkDownloader {
             return downloadCandidate(url, "apk", "https://aptoide.com")
         }
 
+
+        /**
+         * Resolve the exact link advertised by Morphe for this selected version before consulting
+         * any helper provider. HTML landing pages are navigated only through download-related
+         * links discovered on that page; the APK manifest remains the final authority.
+         */
+        fun downloadOriginal(): File {
+            val url = originalUrl?.takeIf(String::isNotBlank) ?: app.downloadUrl(version)
+                ?: throw IOException("Morphe provided no download URL for $pkg $version")
+            val resolved = DownloadUrlResolver.resolveRedirects(url, patchSources = patchSourceHeaders)
+            val pending = ArrayDeque<Pair<String, String?>>()
+            pending.add(resolved to null)
+            val visited = mutableSetOf<String>()
+            val failures = mutableListOf<String>()
+
+            fun landingLinks(pageUrl: String, html: String): List<String> {
+                val anchors = Regex("""(?is)<a\b[^>]*href\s*=\s*["']([^"']+)["'][^>]*>(.*?)</a>""")
+                    .findAll(html).mapNotNull { match ->
+                        val href = match.groupValues[1]
+                            .replace("&amp;", "&").replace("&#38;", "&")
+                            .replace("\\/", "/")
+                        val label = match.groupValues[2].replace(Regex("<[^>]+>"), " ")
+                        if (!Regex("(?i)download|\\.apk\\b|\\.xapk\\b|\\.apkm\\b|\\.apks\\b|/file/|/dl/|get-apk")
+                                .containsMatchIn("$href $label")) return@mapNotNull null
+                        runCatching { URI(pageUrl).resolve(href).toString() }.getOrNull()
+                    }.toList()
+                val embedded = Regex("""(?is)["'](?:downloadUrl|download_url|fileUrl|file_url|apkUrl|apk_url)["']\s*:\s*["']([^"']+)["']""")
+                    .findAll(html).mapNotNull {
+                        runCatching { URI(pageUrl).resolve(it.groupValues[1].replace("\\/", "/").replace("&amp;", "&")).toString() }.getOrNull()
+                    }.toList()
+                return (anchors + embedded)
+                    .filter { runCatching { URI(it).scheme.equals("https", true) }.getOrDefault(false) }
+                    .distinct()
+                    .sortedByDescending {
+                        (if (it.contains(".apk", true) || it.contains(".xapk", true)) 10 else 0) +
+                            (if (it.contains(version.removePrefix("v"), true)) 5 else 0) +
+                            (if (it.contains(pkg, true)) 2 else 0)
+                    }.take(12)
+            }
+
+            while (pending.isNotEmpty() && visited.size < 24) {
+                job?.ensureActive()
+                val (candidate, referer) = pending.removeFirst()
+                if (!visited.add(candidate)) continue
+                try {
+                    onStatus("Morphe link: checking $candidate")
+                    val type = Regex("""(?i)\.(xapk|apkm|apks)(?:[?#]|$)""").find(candidate)
+                        ?.groupValues?.get(1) ?: "apk"
+                    return downloadCandidate(candidate, type, referer)
+                } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                    throw cancelled
+                } catch (error: Exception) {
+                    failures += "\${candidate.take(120)}: \${error.message?.take(100)}"
+                    // HTML landing pages (including APKCube) may link onward to actual files.
+                    try {
+                        val html = fetchText(candidate, referer)
+                        if (!html.contains("<html", true) && !html.contains("<a ", true)) continue
+                        for (link in landingLinks(candidate, html)) {
+                            if (link !in visited) pending.add(link to candidate)
+                        }
+                    } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                        throw cancelled
+                    } catch (_: Exception) {
+                        // Not a public HTML landing page; fall back to helper providers.
+                    }
+                }
+            }
+            throw IOException("Morphe source did not provide a verified APK: " +
+                failures.takeLast(4).joinToString(" | "))
+        }
+
         val sources = listOf(
+            Source("Morphe original link") { downloadOriginal() },
             Source("Official apps registry") { downloadOfficial() },
             Source("APKPure version API") {
                 val candidate = HelperFacade.apkPure(pkg, version, codes)

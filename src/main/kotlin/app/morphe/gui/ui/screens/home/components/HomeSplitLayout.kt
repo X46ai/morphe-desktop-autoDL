@@ -8,7 +8,19 @@ package app.morphe.gui.ui.screens.home.components
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import app.morphe.engine.RecommendedApkDownloader
+import app.morphe.engine.model.SupportedApp
+import app.morphe.gui.ui.components.MorpheButton
+import app.morphe.gui.ui.components.MorpheButtonSize
+import app.morphe.gui.ui.components.MorpheButtonVariant
+import app.morphe.gui.ui.theme.MorpheTheme
+import app.morphe.gui.util.LocalPatchSourceHeader
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
@@ -42,6 +54,49 @@ internal fun HomeSplitLayout(
     onBatchPatchSelected: (List<String>) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
+    val scope = rememberCoroutineScope()
+    val patchSourceHeaders = LocalPatchSourceHeader.current
+    var downloadJob by remember { mutableStateOf<Job?>(null) }
+    var downloadingPackage by remember { mutableStateOf<String?>(null) }
+    var downloadStatus by remember { mutableStateOf<String?>(null) }
+
+    val downloadVersion: (SupportedApp, String, String?) -> Unit = { app, version, originalUrl ->
+        if (downloadingPackage == null) {
+            downloadingPackage = app.packageName
+            downloadStatus = "Downloading ${app.displayName} $version..."
+            downloadJob = scope.launch {
+                try {
+                    val apk = RecommendedApkDownloader.download(
+                        app = app,
+                        version = version,
+                        originalUrl = originalUrl,
+                        patchSourceHeaders = patchSourceHeaders(app.packageName),
+                        onProgress = { received, total ->
+                            scope.launch {
+                                downloadStatus = if (total != null && total > 0) {
+                                    "Downloading ${app.displayName} $version: ${received * 100 / total}%"
+                                } else {
+                                    "Downloading ${app.displayName} $version: ${received / 1024 / 1024} MiB"
+                                }
+                            }
+                        },
+                        onStatus = { status -> scope.launch { downloadStatus = status } },
+                    )
+                    onDownloadedApk(apk)
+                    downloadStatus = "Downloaded, verified and selected: ${apk.name}"
+                } catch (cancelled: CancellationException) {
+                    downloadStatus = "Download cancelled"
+                    throw cancelled
+                } catch (error: Exception) {
+                    downloadStatus = "Download failed: ${error.message ?: "unknown error"}"
+                } finally {
+                    downloadingPackage = null
+                    downloadJob = null
+                }
+            }
+        }
+    }
+
     BoxWithConstraints(
         modifier = modifier
             .padding(
@@ -77,7 +132,7 @@ internal fun HomeSplitLayout(
                 onManageSources = onManageSources,
                 isSimple = isSimple,
                 onPatchOutdatedAll = onPatchOutdatedAll,
-                onDownloadedApk = onDownloadedApk,
+                onDownloadVersion = downloadVersion,
                 onBatchPatchSelected = onBatchPatchSelected,
                 hasPendingBatchQueue = hasPendingBatchQueue,
                 isBatchRunning = isBatchRunning,
@@ -105,6 +160,29 @@ internal fun HomeSplitLayout(
                     onSelectPatchSource = onSelectPatchSource,
                     isSimple = isSimple,
                 )
+                if (downloadStatus != null) {
+                    Spacer(Modifier.height(12.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Text(
+                            text = downloadStatus.orEmpty(),
+                            modifier = Modifier.weight(1f),
+                            style = MorpheTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        if (downloadingPackage != null) {
+                            MorpheButton(
+                                label = "Cancel",
+                                size = MorpheButtonSize.COMPACT,
+                                variant = MorpheButtonVariant.OUTLINED,
+                                onClick = { downloadJob?.cancel() },
+                            )
+                        }
+                    }
+                }
             }
         }
     }

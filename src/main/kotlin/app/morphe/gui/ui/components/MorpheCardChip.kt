@@ -11,6 +11,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
+import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
@@ -26,6 +27,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.isSecondaryPressed
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
@@ -48,6 +53,7 @@ fun MorpheCardChip(
     tooltip: String? = null,
     onIconClick: (() -> Unit)? = null,
     onClick: (() -> Unit)? = null,
+    onRightClick: (() -> Unit)? = null,
 ) {
     val shape = MorpheTheme.shapes.small
     val hover = remember { MutableInteractionSource() }
@@ -85,6 +91,17 @@ fun MorpheCardChip(
                 .background(fill)
                 .outlineBorder(borderColor, shape, enabled = showBorder)
                 .hoverable(hover)
+                .then(if (onRightClick != null) Modifier.pointerInput(onRightClick) {
+                    awaitPointerEventScope {
+                        while (true) {
+                            val event = awaitPointerEvent(PointerEventPass.Initial)
+                            if (event.type == PointerEventType.Press && event.buttons.isSecondaryPressed) {
+                                event.changes.forEach { it.consume() }
+                                onRightClick()
+                            }
+                        }
+                    }
+                } else Modifier)
                 .then(if (onClick != null) Modifier.handCursor().clickable(onClick = onClick) else Modifier)
                 .defaultMinSize(minHeight = MorpheTheme.dimens.chipHeight)
                 .padding(horizontal = 10.dp, vertical = 6.dp),

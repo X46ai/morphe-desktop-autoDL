@@ -32,7 +32,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import app.morphe.engine.RecommendedApkDownloader
 import app.morphe.engine.model.PatchedAppRecord
 import app.morphe.engine.model.SupportedApp
 import app.morphe.gui.LocalShowMoreAppsCard
@@ -61,8 +60,6 @@ import app.morphe.gui.ui.components.MorpheDropdown
 import app.morphe.gui.ui.components.MorpheDropdownItem
 import app.morphe.morphe_desktop.generated.resources.*
 import java.io.File
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -89,7 +86,7 @@ internal fun SupportedAppsListPane(
     onSortModeChange: (HomeAppSortMode) -> Unit = {},
     isSimple: Boolean = false,
     onPatchOutdatedAll: () -> Unit = {},
-    onDownloadedApk: (File) -> Unit = {},
+    onDownloadVersion: (SupportedApp, String, String?) -> Unit = { _, _, _ -> },
     onBatchPatchSelected: (List<String>) -> Unit = {},
     hasPendingBatchQueue: Boolean = false,
     isBatchRunning: Boolean = false,
@@ -100,9 +97,6 @@ internal fun SupportedAppsListPane(
     var showCommunityNoticeDialog by remember { mutableStateOf(false) }
     var isSelecting by remember { mutableStateOf(false) }
     var selectedPackages by remember { mutableStateOf<Set<String>>(emptySet()) }
-    var downloadJob by remember { mutableStateOf<Job?>(null) }
-    var downloadingPackage by remember { mutableStateOf<String?>(null) }
-    var downloadStatus by remember { mutableStateOf<String?>(null) }
 
     LaunchedEffect(isBatchRunning) {
         if (isBatchRunning && isSelecting) {
@@ -219,29 +213,6 @@ internal fun SupportedAppsListPane(
             )
         }
 
-        if (downloadStatus != null) {
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(end = 12.dp, bottom = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                Text(
-                    text = downloadStatus.orEmpty(),
-                    modifier = Modifier.weight(1f),
-                    style = MorpheTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                if (downloadingPackage != null) {
-                    MorpheButton(
-                        label = "Cancel",
-                        size = MorpheButtonSize.COMPACT,
-                        variant = MorpheButtonVariant.OUTLINED,
-                        onClick = { downloadJob?.cancel() },
-                    )
-                }
-            }
-        }
-
         if (activeCount > 4) {
             Box(modifier = Modifier.fillMaxWidth().padding(end = 12.dp)) {
                 SlimSearchField(
@@ -345,42 +316,9 @@ internal fun SupportedAppsListPane(
                         items(items = filtered, key = { it.packageName }) { app ->
                             SupportedAppListRow(
                                 app = app,
-                                isDownloading = downloadingPackage == app.packageName,
-                                onDownloadRecommended = if (downloadingPackage == null) {
-                                    {
-                                        downloadingPackage = app.packageName
-                                        downloadStatus = "Downloading ${app.displayName} ${app.recommendedVersion}..."
-                                        downloadJob = coroutineScope.launch {
-                                            try {
-                                                val file = RecommendedApkDownloader.download(
-                                                    app,
-                                                    onProgress = { downloaded, total ->
-                                                        coroutineScope.launch {
-                                                            downloadStatus = if (total != null && total > 0) {
-                                                                "Downloading ${app.displayName}: ${downloaded * 100 / total}%"
-                                                            } else {
-                                                                "Downloading ${app.displayName}: ${downloaded / 1024 / 1024} MiB"
-                                                            }
-                                                        }
-                                                    },
-                                                    onStatus = { status ->
-                                                        coroutineScope.launch { downloadStatus = status }
-                                                    },
-                                                )
-                                                onDownloadedApk(file)
-                                                downloadStatus = "Downloaded and selected: ${file.name}"
-                                            } catch (e: CancellationException) {
-                                                downloadStatus = "Download cancelled"
-                                                throw e
-                                            } catch (e: Exception) {
-                                                downloadStatus = "Download failed: ${e.message ?: "unknown error"}. Use the version link for manual download."
-                                            } finally {
-                                                downloadingPackage = null
-                                                downloadJob = null
-                                            }
-                                        }
-                                    }
-                                } else null,
+                                onDownloadVersion = { version, url ->
+                                    onDownloadVersion(app, version, url)
+                                },
                                 isExpanded = !isSelecting && expandedPackage == app.packageName,
                                 isSimple = isSimple,
                                 onClick = {
