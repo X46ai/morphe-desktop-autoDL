@@ -636,6 +636,7 @@ fun HomeScreenContent(
                                         hasPendingBatchQueue = hasPendingBatchQueue,
                                         isBatchRunning = isBatchRunning,
                                         onPatchOutdatedAll = { viewModel.enqueueOutdatedApps() },
+                                        onDownloadedApk = { viewModel.onFileSelected(it) },
                                         onBatchPatchSelected = { pkgs ->
                                             viewModel.enqueueBatchTargets(pkgs.map { BatchTarget(it) })
                                         },

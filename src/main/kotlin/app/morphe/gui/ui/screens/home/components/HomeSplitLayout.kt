@@ -13,6 +13,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import java.io.File
 import app.morphe.engine.model.PatchedAppRecord
 import app.morphe.gui.ui.screens.home.HomeUiState
 
@@ -37,6 +38,7 @@ internal fun HomeSplitLayout(
     hasPendingBatchQueue: Boolean = false,
     isBatchRunning: Boolean = false,
     onPatchOutdatedAll: () -> Unit = {},
+    onDownloadedApk: (File) -> Unit = {},
     onBatchPatchSelected: (List<String>) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
@@ -75,6 +77,7 @@ internal fun HomeSplitLayout(
                 onManageSources = onManageSources,
                 isSimple = isSimple,
                 onPatchOutdatedAll = onPatchOutdatedAll,
+                onDownloadedApk = onDownloadedApk,
                 onBatchPatchSelected = onBatchPatchSelected,
                 hasPendingBatchQueue = hasPendingBatchQueue,
                 isBatchRunning = isBatchRunning,

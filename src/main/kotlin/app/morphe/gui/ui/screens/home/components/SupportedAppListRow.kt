@@ -32,6 +32,9 @@ import app.morphe.gui.ui.components.MorpheAppAvatar
 import app.morphe.gui.ui.components.MorpheAvatarSize
 import app.morphe.gui.ui.components.MorpheBadge
 import app.morphe.gui.ui.components.MorpheBadgeTone
+import app.morphe.gui.ui.components.MorpheButton
+import app.morphe.gui.ui.components.MorpheButtonSize
+import app.morphe.gui.ui.components.MorpheButtonVariant
 import app.morphe.gui.ui.components.MorpheCardChip
 import app.morphe.gui.ui.components.appCardColors
 import app.morphe.gui.ui.icons.MorpheIcons
@@ -48,6 +51,8 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun SupportedAppListRow(
     app: SupportedApp,
+    onDownloadRecommended: (() -> Unit)? = null,
+    isDownloading: Boolean = false,
     onClick: () -> Unit = {},
     isExpanded: Boolean = false,
     isSimple: Boolean = false,
@@ -150,6 +155,15 @@ fun SupportedAppListRow(
                 nullLabel = stringResource(Res.string.home_app_row_any),
                 buildCodes = app.recommendedVersion?.let { app.requiredBuildCodes(it) }.orEmpty(),
             )
+            if (app.recommendedVersion != null) {
+                MorpheButton(
+                    label = if (isDownloading) "Downloading..." else "Download APK",
+                    onClick = { onDownloadRecommended?.invoke() },
+                    enabled = onDownloadRecommended != null && !isDownloading,
+                    size = MorpheButtonSize.COMPACT,
+                    variant = MorpheButtonVariant.OUTLINED,
+                )
+            }
             if (!isSimple) {
                 VersionCardChip(
                     channelLabel = stringResource(Res.string.home_app_row_latest_experimental),
