@@ -1,0 +1,62 @@
+name: Initial experimental release
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/initial-alpha-release.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download successful build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download 48280764352 --repo "${{ github.repository }}" --name morphe-desktop-autoDL-jar --dir dist
+          find dist -type f
+      - name: Publish pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cat > notes.md <<'NOTES'
+          ## Initial Experimental Release
+          
+          Morphe Desktop autoDL is a modified fork of Morphe Desktop integrating automatic APK downloading using components from Morphe Download Helper.
+          
+          ### Key Features
+          - Automatic downloading of recommended and manually selected application versions.
+          - Original Morphe download links take priority, except APKCube.
+          - Automatic fallback through APKPure, APKMirror, Uptodown, F-Droid, Aptoide (TRUSTED only), the official application registry and GitHub Releases.
+          - Support for APK, XAPK, APKS and APKM archives.
+          - Generic HTML download link and button detection.
+          - Automatic loading of downloaded applications for patching.
+          - Reuse of previously downloaded and validated files.
+          
+          ### Download Validation
+          - Exact package name, version and required version code checks.
+          - ARM64 preference where applicable.
+          - SHA-256 integrity verification for Uptodown.
+          - Archive format and download completeness checks.
+          
+          ### Known Limitations
+          - APKCube is intentionally skipped; alternative providers are attempted automatically.
+          - Some providers may block automated requests or lack the requested version.
+          - Not all providers have been fully tested.
+          - Original APK signing certificates are not verified.
+          - This release is unsigned.
+          
+          ### Disclaimer
+          This project is a work in progress and is not officially supported by Morphe or Morphe Download Helper. Features may be incomplete or unstable. **Use at your own risk.**
+          
+          ### Credits
+          - [Morphe Desktop](https://github.com/MorpheApp/morphe-desktop)
+          - [Morphe Download Helper](https://github.com/GeneralZyonix/morphe-download-helper)
+          NOTES
+          jar="$(find dist -type f -name '*.jar' -print -quit)"
+          test -n "$jar"
+          cp "$jar" morphe-desktop-autoDL-v0.1.0-alpha.jar
+          gh release create v0.1.0-alpha morphe-desktop-autoDL-v0.1.0-alpha.jar --repo "${{ github.repository }}" --target 36bb342e48fc99e26c98fdbda1830d93dd17ccb9 --title "Morphe Desktop autoDL v0.1.0-alpha" --notes-file notes.md --prerelease
