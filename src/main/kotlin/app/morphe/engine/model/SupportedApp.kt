@@ -47,6 +47,8 @@ data class SupportedApp(
     fun requiredBuildCodes(version: String): Set<Int> {
         return versionBuildCodes[version.removePrefix("v")]
             ?: versionBuildCodes[version]
+            ?: versionAbiBuildCodes[version.removePrefix("v")]?.values?.toSet()
+            ?: versionAbiBuildCodes[version]?.values?.toSet()
             ?: emptySet()
     }
 
