@@ -59,4 +59,8 @@ jobs:
           jar="$(find dist -type f -name '*.jar' -print -quit)"
           test -n "$jar"
           cp "$jar" morphe-desktop-autoDL-v0.1.0-alpha.jar
-          gh release create v0.1.0-alpha morphe-desktop-autoDL-v0.1.0-alpha.jar --repo "${{ github.repository }}" --target 36bb342e48fc99e26c98fdbda1830d93dd17ccb9 --title "Morphe Desktop autoDL v0.1.0-alpha" --notes-file notes.md --prerelease
+          if gh release view v0.1.0-alpha --repo "${{ github.repository }}" >/dev/null 2>&1; then
+            gh release edit v0.1.0-alpha --repo "${{ github.repository }}" --prerelease=false --latest
+          else
+            gh release create v0.1.0-alpha morphe-desktop-autoDL-v0.1.0-alpha.jar --repo "${{ github.repository }}" --target 36bb342e48fc99e26c98fdbda1830d93dd17ccb9 --title "Morphe Desktop autoDL v0.1.0-alpha" --notes-file notes.md --latest
+          fi
