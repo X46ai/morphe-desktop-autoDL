@@ -136,6 +136,10 @@ tasks {
     }
 
     processResources {
+        // Bundle the mandatory MIT notice for the vendored Download Helper resolver sources.
+        from("THIRD_PARTY_LICENSES/morphe-download-helper-LICENSE") {
+            into("META-INF/third-party")
+        }
         // Make sure the licenses are generated before the resources are processed
         dependsOn("exportLibraryDefinitions")
         from(layout.buildDirectory.file("generated/aboutLibraries/aboutlibraries.json"))
