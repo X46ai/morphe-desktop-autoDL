@@ -160,6 +160,27 @@ public final class HelperFacade {
         return ApkMirrorSource.search(pkg, version, "apk", abis, host);
     }
 
+    public static Candidate uptodown(String pkg, String version, String type) throws IOException {
+        UptodownApi.Prepared p = UptodownApi.prepare(pkg, normalize(version), type);
+        return new Candidate(p.download.url, p.release.kindFile, p.download.sha256);
+    }
+
+    public static boolean verifySha256(File file, String hash) {
+        return UptodownApi.verifySha256(file, hash);
+    }
+
+    public static java.util.List<Candidate> github(String pkg, String name, String version, String repo)
+            throws IOException {
+        String[] abis = {"arm64-v8a", "armeabi-v7a", "universal"};
+        java.util.List<GitHubReleaseResolver.Candidate> found = repo == null
+            ? GitHubReleaseResolver.search(name, pkg, version, "apk", abis)
+            : GitHubReleaseResolver.findInRepo(repo, version, "apk", abis);
+        java.util.List<Candidate> result = new java.util.ArrayList<>();
+        for (GitHubReleaseResolver.Candidate asset : found)
+            result.add(new Candidate(asset.assetUrl, asset.fileType, null));
+        return result;
+    }
+
     public static String detectArchive(File file) {
         return ArchiveTypeDetector.detect(file);
     }
