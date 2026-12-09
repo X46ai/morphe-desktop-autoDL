@@ -1,0 +1,37 @@
+name: Check Morphe Download Helper upstream
+
+on:
+  schedule:
+    - cron: '21 4 * * 0'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Fetch latest MIT helper resolver sources
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 .github/scripts/sync_morphe_download_helper.py
+      - name: Create reviewable upgrade PR (never auto-merge)
+        uses: peter-evans/create-pull-request@v7
+        with:
+          token: ${{ github.token }}
+          branch: automation/sync-morphe-download-helper
+          delete-branch: true
+          commit-message: "chore: sync upstream MIT Morphe Download Helper resolver sources"
+          title: "chore: review Morphe Download Helper upstream changes"
+          body: |
+            Automated vendor sync from GeneralZyonix/morphe-download-helper.
+            **Do not auto-merge**: upstream Java API or Android assumptions may change.
+            The Kotlin desktop facade and unit tests need review, and the Gradle JAR
+            must build successfully before merging.
+          labels: dependencies

@@ -352,16 +352,21 @@ internal fun SupportedAppsListPane(
                                         downloadStatus = "Downloading ${app.displayName} ${app.recommendedVersion}..."
                                         downloadJob = coroutineScope.launch {
                                             try {
-                                                val file = RecommendedApkDownloader.download(app) { downloaded, total ->
-                                                    // State is updated on the Compose coroutine, never the IO thread.
-                                                    coroutineScope.launch {
-                                                        downloadStatus = if (total != null && total > 0) {
-                                                            "Downloading ${app.displayName}: ${downloaded * 100 / total}%"
-                                                        } else {
-                                                            "Downloading ${app.displayName}: ${downloaded / 1024 / 1024} MiB"
+                                                val file = RecommendedApkDownloader.download(
+                                                    app,
+                                                    onProgress = { downloaded, total ->
+                                                        coroutineScope.launch {
+                                                            downloadStatus = if (total != null && total > 0) {
+                                                                "Downloading ${app.displayName}: ${downloaded * 100 / total}%"
+                                                            } else {
+                                                                "Downloading ${app.displayName}: ${downloaded / 1024 / 1024} MiB"
+                                                            }
                                                         }
-                                                    }
-                                                }
+                                                    },
+                                                    onStatus = { status ->
+                                                        coroutineScope.launch { downloadStatus = status }
+                                                    },
+                                                )
                                                 onDownloadedApk(file)
                                                 downloadStatus = "Downloaded and selected: ${file.name}"
                                             } catch (e: CancellationException) {

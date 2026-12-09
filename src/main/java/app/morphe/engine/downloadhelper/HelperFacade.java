@@ -1,0 +1,135 @@
+package app.morphe.engine.downloadhelper;
+
+import java.io.File;
+import java.io.IOException;
+import java.net.URLDecoder;
+import java.nio.charset.StandardCharsets;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import java.util.concurrent.TimeUnit;
+import okhttp3.OkHttpClient;
+
+/**
+ * JVM adapter around MIT-licensed Morphe Download Helper resolution algorithms.
+ *
+ * Vendored resolver implementations remain structurally identical to upstream,
+ * so the scheduled sync can update them without rebuilding the desktop adapters.
+ */
+public final class HelperFacade {
+    private static final OkHttpClient METADATA_HTTP = new OkHttpClient.Builder()
+        .connectTimeout(12, TimeUnit.SECONDS).readTimeout(20, TimeUnit.SECONDS).build();
+
+    public static final class Candidate {
+        public final String url;
+        public final String type;
+        public final String referer;
+        public Candidate(String url, String type, String referer) {
+            this.url = url;
+            this.type = type;
+            this.referer = referer;
+        }
+    }
+
+    /** IO is implemented by Morphe so cancellation, file validation, and cache are shared. */
+    public interface Fetcher {
+        String get(String url, String referer) throws IOException;
+        File download(String url, String referer, String pkg,
+                      String version, String fileType) throws IOException;
+    }
+
+    private HelperFacade() {}
+
+    public static Candidate apkPure(String pkg, String version, long[] codes)
+            throws IOException {
+        ApkPureAssets.Asset asset = ApkPureSource.resolveAsset(
+            pkg, version, codes, "apk", new ApkPureSource.Host() {
+                @Override public OkHttpClient metadataClient() { return METADATA_HTTP; }
+                @Override public boolean isSplitType(String type) {
+                    return "xapk".equalsIgnoreCase(type) || "apks".equalsIgnoreCase(type)
+                        || "apkm".equalsIgnoreCase(type);
+                }
+                @Override public boolean allowSplitArchive() { return true; }
+                @Override public boolean preferGitHubRelease() { return false; }
+            });
+        return new Candidate(asset.url, asset.type.toLowerCase(java.util.Locale.ROOT),
+                             "https://apkpure.com/");
+    }
+
+    public static File fdroid(String pkg, String version, long[] codes, Fetcher fetcher)
+            throws IOException {
+        return FdroidSource.resolve(pkg, version, codes, "apk", new FdroidSource.Host() {
+            @Override public String httpGet(String url, String referer) throws IOException {
+                return fetcher.get(url, referer);
+            }
+            @Override public boolean matchesRequestedVersion(
+                String actualName, long actualCode, String wantedName, long[] wantedCodes) {
+                if (wantedCodes != null && wantedCodes.length > 0) {
+                    boolean found = false;
+                    for (long code : wantedCodes) { if (code == actualCode) found = true; }
+                    if (!found) return false;
+                }
+                return wantedName == null || wantedName.isEmpty()
+                    || actualName == null || actualName.isEmpty()
+                    || normalize(actualName).equalsIgnoreCase(normalize(wantedName));
+            }
+            @Override public File download(String url, String referer, String name,
+                                           String ver, String type) throws IOException {
+                return fetcher.download(url, referer, name, ver, type);
+            }
+        });
+    }
+
+    public static File apkMirror(String pkg, String appName, String version, long[] codes,
+                                 String[] abis, int deviceSdk, Fetcher fetcher)
+            throws IOException {
+        return ApkMirrorSource.search(pkg, version, "apk", abis,
+            new ApkMirrorSource.Host() {
+                private String knownAppUrl;
+                @Override public String appName() { return appName; }
+                @Override public long[] versionCodes() { return codes; }
+                @Override public int deviceSdk() { return deviceSdk; }
+                @Override public boolean allowSplitArchive() { return true; }
+                @Override public ApkMirrorSearch.Variant chooseVariant(
+                    String html, String type, String[] architecture, long[] required,
+                    int sdk, boolean allowSplit) throws IOException {
+                    return ApkMirrorSearch.chooseVariantInfo(
+                        html, type, architecture, required, sdk, allowSplit);
+                }
+                @Override public String httpGet(String url, String referer) throws IOException {
+                    return fetcher.get(url, referer);
+                }
+                @Override public void status(int ignored) {}
+                @Override public boolean isHandoff(IOException error) { return false; }
+                @Override public boolean isWebFallback(IOException error) { return false; }
+                @Override public void handoffToWeb(String url, String name, String ver,
+                                                  String kind) throws IOException {
+                    throw new IOException("Browser verification required: " + url);
+                }
+                @Override public void cacheIcon(String html, String name) {}
+                @Override public String cachedAppUrl(String name) { return knownAppUrl; }
+                @Override public void saveAppUrl(String name, String url) { knownAppUrl = url; }
+                @Override public void clearAppUrl(String name) { knownAppUrl = null; }
+                @Override public String firstMatch(String html, String regex) {
+                    Matcher matcher = Pattern.compile(regex,
+                        Pattern.CASE_INSENSITIVE | Pattern.DOTALL).matcher(html);
+                    return matcher.find() ? matcher.group(1) : null;
+                }
+                @Override public String decodeHtml(String value) {
+                    return value.replace("&amp;", "&").replace("&#38;", "&")
+                        .replace("&quot;", "\"").replace("&lt;", "<").replace("&gt;", ">");
+                }
+                @Override public File downloadFile(String url, String referer, String name,
+                                                   String ver, String type) throws IOException {
+                    return fetcher.download(url, referer, name, ver, type);
+                }
+            });
+    }
+
+    public static String detectArchive(File file) {
+        return ArchiveTypeDetector.detect(file);
+    }
+
+    private static String normalize(String value) {
+        return value.trim().replace(" ", "").replaceFirst("^[vV]+", "");
+    }
+}

@@ -2,14 +2,18 @@
  * Copyright 2026 Morphe.
  * https://github.com/MorpheApp/morphe-desktop
  *
- * Unofficial auto-download extension.
+ * Desktop integration of the MIT-licensed Morphe Download Helper resolvers.
+ * See docs/DOWNLOAD_HELPER_INTEGRATION.md.
  */
 package app.morphe.engine
 
+import app.morphe.engine.apk.ApkInspectionResult
 import app.morphe.engine.apk.ApkInspector
+import app.morphe.engine.downloadhelper.HelperFacade
 import app.morphe.engine.model.SupportedApp
-import app.morphe.patcher.patch.SupportedAbi
 import app.morphe.engine.util.Logger
+import app.morphe.patcher.patch.SupportedAbi
+import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.IOException
 import java.net.HttpURLConnection
@@ -17,129 +21,363 @@ import java.net.URI
 import java.nio.file.AtomicMoveNotSupportedException
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
+import java.util.zip.ZipFile
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.*
 import kotlin.coroutines.coroutineContext
 
 /**
- * Downloads an exact recommended *single-file APK*, never a search-results HTML page.
- *
- * The source is not trusted: after downloading, the APK manifest must match the package name,
- * recommended version and, when declared, one of the patch bundle's required build codes.
- * The existing version chip remains the manual fallback when no exact APK is available.
+ * Downloads a recommended APK or split archive, using the original Morphe Download Helper
+ * providers (adapted for JVM), then checks the exact package/version/build before selection.
+ * No HTML page, wrong version, partial APK or split's lone base.apk is accepted as a result.
  */
 object RecommendedApkDownloader {
-    private const val MAX_BYTES = 1_000_000_000L
+    private const val MAX_APK_BYTES = 1_000_000_000L
+    private const val MAX_METADATA_BYTES = 3_000_000
+    private const val MAX_BASE_BYTES = 180_000_000L
+    private const val OFFICIAL_INDEX =
+        "https://raw.githubusercontent.com/GeneralZyonix/morphe-download-helper/main/docs/data/official-apps.json"
     private val unsafe = Regex("[^A-Za-z0-9._-]")
+    private val json = Json { ignoreUnknownKeys = true }
+
+    private data class Validated(val format: String, val inspection: ApkInspectionResult)
+    private data class Source(val name: String, val run: () -> File)
 
     suspend fun download(
         app: SupportedApp,
         onProgress: (downloaded: Long, total: Long?) -> Unit = { _, _ -> },
+        onStatus: (String) -> Unit = {},
     ): File = withContext(Dispatchers.IO) {
-        val version = app.recommendedVersion?.takeIf { it.isNotBlank() }
+        val version = app.recommendedVersion?.takeIf(String::isNotBlank)
             ?: throw IOException("No recommended version for ${app.displayName}")
-        val packageName = app.packageName
-        require(packageName.matches(Regex("[A-Za-z0-9_]+(\\.[A-Za-z0-9_]+)+"))) {
-            "Invalid package name"
-        }
-        val codes = app.requiredBuildCodes(version)
-        val directory = File(MorpheData.root, "downloaded-apks").apply {
-            check(mkdirs() || isDirectory) { "Cannot create APK download directory" }
-        }
-        val prefix = "${packageName.replace(unsafe, "_")}-${version.removePrefix("v").replace(unsafe, "_")}-"
-
-        fun isMatch(file: File): Boolean {
-            val inspected = ApkInspector.inspect(file) ?: return false
-            return !inspected.isBundle &&
-                inspected.packageName == packageName &&
-                inspected.versionName?.removePrefix("v") == version.removePrefix("v") &&
-                (codes.isEmpty() || inspected.versionCode in codes)
-        }
-
-        // Reuse cached APKs only after checking their contents again.
-        directory.listFiles { file -> file.isFile && file.name.startsWith(prefix) && file.extension == "apk" }
-            ?.firstOrNull { isMatch(it) }?.let { return@withContext it }
-
-        // APKPure's public direct endpoint supports exact versionCode selection.
-        // Without declared build codes the latest candidate is still checked against the exact
-        // recommended version (never blindly accepted).
-        val urls = linkedSetOf<String>()
-        val preferredArm64Code = (app.versionAbiBuildCodes[version.removePrefix("v")]
+        val pkg = app.packageName
+        require(pkg.matches(Regex("[A-Za-z0-9_]+(\\.[A-Za-z0-9_]+)+"))) { "Invalid package name" }
+        val wantedCodes = app.requiredBuildCodes(version)
+        val preferredArm64 = (app.versionAbiBuildCodes[version.removePrefix("v")]
             ?: app.versionAbiBuildCodes[version])?.get(SupportedAbi.ARM64_V8A)
-        val requestedCodes: List<Int?> = if (codes.isEmpty()) listOf(null) else {
-            codes.sortedWith(compareBy<Int> { it != preferredArm64Code }.thenBy { it }).map { it }
+        val codes = wantedCodes.sortedWith(compareBy<Int> { it != preferredArm64 }.thenBy { it })
+            .map(Int::toLong).toLongArray()
+        val destination = File(MorpheData.root, "downloaded-apks").apply {
+            check(mkdirs() || isDirectory) { "Unable to create APK download directory" }
         }
-        requestedCodes.forEach { code ->
-            urls += "https://d.apkpure.com/b/APK/$packageName" +
-                (if (code == null) "" else "?versionCode=$code")
+        val prefix = "${pkg.replace(unsafe, "_")}-${version.removePrefix("v").replace(unsafe, "_")}-"
+        val job = coroutineContext[Job]
+
+        fun inspect(file: File): Validated {
+            val kind = HelperFacade.detectArchive(file)
+                ?: throw IOException("Source returned a webpage or unrecognized archive")
+            val metadata = if (kind == "apk") ApkInspector.inspect(file)
+                else ApkInspector.inspect(file) ?: inspectBaseOfSplit(file, destination)
+            if (metadata == null) throw IOException("APK manifest could not be verified")
+            if (metadata.packageName != pkg) throw IOException(
+                "Wrong package: ${metadata.packageName}; expected $pkg")
+            if (normalize(metadata.versionName) != normalize(version)) throw IOException(
+                "Wrong version: ${metadata.versionName}; expected $version")
+            if (wantedCodes.isNotEmpty() && metadata.versionCode !in wantedCodes) throw IOException(
+                "Wrong build code: ${metadata.versionCode}; expected ${wantedCodes.sorted()}")
+            return Validated(kind, metadata)
         }
 
-        val errors = mutableListOf<String>()
-        for (url in urls) {
-            coroutineContext.ensureActive()
-            val temp = File.createTempFile("morphe-apk-", ".apk", directory)
-            var connection: HttpURLConnection? = null
-            try {
-                connection = URI(url).toURL().openConnection() as HttpURLConnection
-                connection.instanceFollowRedirects = true
-                connection.connectTimeout = 15_000
-                connection.readTimeout = 45_000
-                connection.setRequestProperty("User-Agent", "Mozilla/5.0 MorpheDesktop-autoDL/1.0")
-                connection.setRequestProperty("Accept", "application/vnd.android.package-archive, application/octet-stream, */*")
-                val status = connection.responseCode
-                if (status !in 200..299) throw IOException("HTTP $status")
-                val mime = connection.contentType.orEmpty().lowercase()
-                if (mime.contains("text/html") || mime.contains("application/json") ||
-                    mime.contains("text/plain") || mime.contains("xml")) {
-                    throw IOException("Provider returned a webpage instead of an APK")
+        // Do not trust cache filenames: inspect the manifest on every use.
+        destination.listFiles { file -> file.isFile && file.name.startsWith(prefix) &&
+            file.extension.lowercase() in setOf("apk", "xapk", "apkm", "apks") }
+            ?.sortedByDescending(File::lastModified)?.forEach { file ->
+                if (runCatching { inspect(file) }.isSuccess) {
+                    onStatus("Verified cached APK")
+                    return@withContext file
                 }
-                val total = connection.contentLengthLong.takeIf { it > 0 }
-                if (total != null && total > MAX_BYTES) throw IOException("APK exceeds size limit")
+            }
+
+        fun connection(url: String, referer: String? = null): HttpURLConnection {
+            val uri = URI(url)
+            if (!uri.scheme.equals("https", ignoreCase = true) || uri.host.isNullOrBlank()) {
+                throw IOException("Only HTTPS download URLs are accepted")
+            }
+            return (uri.toURL().openConnection() as HttpURLConnection).apply {
+                connectTimeout = 12_000
+                readTimeout = 30_000
+                instanceFollowRedirects = true
+                setRequestProperty("User-Agent", "Mozilla/5.0 (compatible; MorpheDesktop-autoDL/2.0)")
+                if (!referer.isNullOrBlank()) setRequestProperty("Referer", referer)
+                setRequestProperty("Accept", "*/*")
+            }
+        }
+
+        fun fetchText(url: String, referer: String? = null): String {
+            val http = connection(url, referer)
+            try {
+                if (http.responseCode !in 200..299) {
+                    throw IOException("HTTP ${http.responseCode}")
+                }
+                if (!http.url.protocol.equals("https", ignoreCase = true)) {
+                    throw IOException("Insecure HTTP redirect")
+                }
+                if (http.contentLengthLong > MAX_METADATA_BYTES) {
+                    throw IOException("Metadata response too large")
+                }
+                http.inputStream.use { input ->
+                    val output = ByteArrayOutputStream()
+                    val buffer = ByteArray(16 * 1024)
+                    while (true) {
+                        job?.ensureActive()
+                        val size = input.read(buffer)
+                        if (size < 0) break
+                        if (output.size() + size > MAX_METADATA_BYTES) {
+                            throw IOException("Metadata response too large")
+                        }
+                        output.write(buffer, 0, size)
+                    }
+                    return output.toString(Charsets.UTF_8)
+                }
+            } finally {
+                http.disconnect()
+            }
+        }
+
+        fun downloadCandidate(url: String, type: String, referer: String? = null): File {
+            job?.ensureActive()
+            val suffix = type.lowercase().takeIf { it in setOf("apk", "xapk", "apkm", "apks") }
+                ?: "apk"
+            val staging = File.createTempFile("morphe-helper-", ".$suffix", destination)
+            val http = connection(url, referer)
+            try {
+                if (http.responseCode !in 200..299) {
+                    throw IOException("HTTP ${http.responseCode}")
+                }
+                if (!http.url.protocol.equals("https", ignoreCase = true)) {
+                    throw IOException("Insecure HTTP redirect")
+                }
+                val mime = http.contentType.orEmpty().lowercase()
+                if (listOf("text/html", "application/json", "text/plain", "text/xml",
+                        "application/xml").any(mime::contains)) {
+                    throw IOException("Provider returned a webpage/API response, not an APK")
+                }
+                val total = http.contentLengthLong.takeIf { it > 0 }
+                if (total != null && total > MAX_APK_BYTES) throw IOException("APK exceeds 1 GB")
                 var bytes = 0L
-                var lastNotified = 0L
+                var lastProgress = 0L
                 onProgress(0, total)
-                connection.inputStream.use { input ->
-                    temp.outputStream().buffered().use { output ->
+                http.inputStream.use { input ->
+                    staging.outputStream().buffered().use { output ->
                         val buffer = ByteArray(64 * 1024)
                         while (true) {
-                            coroutineContext.ensureActive()
+                            job?.ensureActive()
                             val count = input.read(buffer)
                             if (count < 0) break
                             bytes += count
-                            if (bytes > MAX_BYTES) throw IOException("APK exceeds size limit")
+                            if (bytes > MAX_APK_BYTES) throw IOException("APK exceeds 1 GB")
                             output.write(buffer, 0, count)
-                            if (bytes - lastNotified >= 1024 * 1024) {
-                                lastNotified = bytes
+                            if (bytes - lastProgress >= 1024 * 1024) {
+                                lastProgress = bytes
                                 onProgress(bytes, total)
                             }
                         }
                     }
                 }
-                if (bytes == 0L) throw IOException("Empty download")
-                if (!isMatch(temp)) throw IOException("APK package, version, or build does not match patches")
-                val inspected = ApkInspector.inspect(temp)!!
-                val target = File(directory, "$prefix${inspected.versionCode}.apk")
+                if (bytes == 0L || (total != null && bytes != total)) {
+                    throw IOException("Incomplete APK download")
+                }
+                val validated = inspect(staging)
+                val finalFile = File(destination,
+                    "$prefix${validated.inspection.versionCode ?: "unknown"}.${validated.format}")
                 try {
-                    Files.move(temp.toPath(), target.toPath(), StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
+                    Files.move(staging.toPath(), finalFile.toPath(),
+                        StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
                 } catch (_: AtomicMoveNotSupportedException) {
-                    Files.move(temp.toPath(), target.toPath(), StandardCopyOption.REPLACE_EXISTING)
+                    Files.move(staging.toPath(), finalFile.toPath(),
+                        StandardCopyOption.REPLACE_EXISTING)
                 }
                 onProgress(bytes, total ?: bytes)
-                return@withContext target
-            } catch (e: kotlinx.coroutines.CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                Logger.warn("APK auto-download failed (${url.substringBefore('?')}): ${e.message}")
-                errors += e.message ?: e::class.simpleName.orEmpty()
+                return finalFile
             } finally {
-                connection?.disconnect()
-                temp.delete()
+                http.disconnect()
+                staging.delete()
             }
         }
-        throw IOException(
-            "No matching single-file APK was available from APKPure" +
-                errors.lastOrNull()?.let { ": $it" }.orEmpty()
+
+        val fetcher = object : HelperFacade.Fetcher {
+            override fun get(url: String, referer: String?): String =
+                fetchText(url, referer)
+            override fun download(url: String, referer: String?, name: String,
+                                  ver: String, fileType: String): File =
+                downloadCandidate(url, fileType, referer)
+        }
+
+        fun downloadOfficial(): File {
+            // OfficialApps.java from the helper provides the registry schema and host allowlist.
+            // Fetching the same registry at runtime means upstream data updates do not need a JAR.
+            val root = json.parseToJsonElement(fetchText(OFFICIAL_INDEX)) as? JsonObject
+                ?: throw IOException("Invalid official-apps index")
+            val entries = root["apps"] as? JsonObject
+                ?: throw IOException("Official-apps index contains no apps")
+            val entry = entries[pkg] as? JsonObject
+                ?: throw IOException("No official download for this package")
+            val allowed = (root["allowedHosts"] as? JsonArray).orEmpty().mapNotNull {
+                (it as? JsonPrimitive)?.contentOrNull?.lowercase()
+            }
+            val candidates = mutableListOf<String>()
+            val variants = entry["variants"] as? JsonArray
+            if (variants != null) {
+                val parsed = variants.mapNotNull { it as? JsonObject }
+                candidates += parsed.filter {
+                    it.string("abi") == "arm64-v8a" || it.string("abi") == "universal"
+                }.mapNotNull { it.string("url") }
+            }
+            entry.string("url")?.let(candidates::add)
+            if (candidates.isEmpty()) throw IOException("Official app has no direct APK URL")
+            val latestOnly = entry["latestOnly"]?.jsonPrimitive?.booleanOrNull ?: true
+            val knownName = entry.string("latestVersionName")
+            val knownCode = entry.long("latestVersionCode")
+            if (latestOnly && knownName != null && normalize(knownName) != normalize(version)
+                && (knownCode == null || knownCode !in codes)) {
+                throw IOException("Official source offers a different app version")
+            }
+            var last: Exception? = null
+            for (url in candidates) {
+                val host = URI(url).host?.lowercase()
+                if (host == null || allowed.none { host == it || host.endsWith(".$it") }) {
+                    last = IOException("Official download host not allowlisted")
+                    continue
+                }
+                try { return downloadCandidate(url, "apk") }
+                catch (e: Exception) { last = e }
+            }
+            throw IOException("Official source unavailable: ${last?.message}")
+        }
+
+        fun downloadAptoide(): File {
+            // Equivalent to Download Helper's trusted-only v7 Aptoide resolver.
+            val search = json.parseToJsonElement(fetchText(
+                "https://ws75.aptoide.com/api/7/apps/search?query=$pkg&limit=10"))
+                as? JsonObject ?: throw IOException("Aptoide search invalid")
+            val list = ((search["datalist"] as? JsonObject)?.get("list") as? JsonArray).orEmpty()
+            val entry = list.mapNotNull { it as? JsonObject }.firstOrNull {
+                it.string("package") == pkg
+            } ?: throw IOException("Aptoide package missing")
+            fun matches(file: JsonObject?): Boolean {
+                if (file == null) return false
+                val name = file.string("vername")
+                val code = file.long("vercode")
+                return (codes.isEmpty() || code in codes) &&
+                    (name.isNullOrBlank() || normalize(name) == normalize(version))
+            }
+            var file = entry["file"] as? JsonObject
+            if (!matches(file)) {
+                val variants = json.parseToJsonElement(fetchText(
+                    "https://ws75.aptoide.com/api/7/listAppVersions?package_name=$pkg&limit=50"))
+                    as? JsonObject
+                file = (variants?.get("list") as? JsonArray).orEmpty()
+                    .mapNotNull { (it as? JsonObject)?.get("file") as? JsonObject }
+                    .firstOrNull(::matches)
+            }
+            if (!matches(file)) throw IOException("Version not on Aptoide")
+            val rank = (file?.get("malware") as? JsonObject)?.string("rank")
+            if (!rank.equals("TRUSTED", ignoreCase = true)) {
+                throw IOException("Aptoide file is not marked TRUSTED")
+            }
+            val url = file?.string("path") ?: file?.string("path_alt")
+                ?: throw IOException("Aptoide download URL missing")
+            return downloadCandidate(url, "apk", "https://aptoide.com")
+        }
+
+        val sources = listOf(
+            Source("Official apps registry") { downloadOfficial() },
+            Source("APKPure version API") {
+                val candidate = HelperFacade.apkPure(pkg, version, codes)
+                downloadCandidate(candidate.url, candidate.type, candidate.referer)
+            },
+            Source("F-Droid") { HelperFacade.fdroid(pkg, version, codes, fetcher) },
+            Source("Aptoide trusted API") { downloadAptoide() },
+            Source("APKMirror") {
+                val sdk = System.getProperty("morphe.autodl.androidSdk")?.toIntOrNull()
+                    ?.coerceIn(19, 99) ?: 35
+                HelperFacade.apkMirror(pkg, app.displayName, version, codes,
+                    arrayOf("arm64-v8a", "armeabi-v7a", "universal"), sdk, fetcher)
+            },
+            Source("APKPure direct fallback") {
+                val code = codes.firstOrNull()
+                val codePart = if (code != null) "?versionCode=$code" else ""
+                try {
+                    downloadCandidate("https://d.apkpure.com/b/APK/$pkg$codePart", "apk")
+                } catch (_: IOException) {
+                    downloadCandidate("https://d.apkpure.com/b/XAPK/$pkg$codePart", "xapk")
+                }
+            },
         )
+
+        val errors = mutableListOf<String>()
+        for (source in sources) {
+            job?.ensureActive()
+            onStatus("${source.name}: looking for $version")
+            try {
+                val file = source.run()
+                onStatus("${source.name}: verified ${file.name}")
+                return@withContext file
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (e: Exception) {
+                val reason = e.message?.take(180) ?: "unavailable"
+                errors += "${source.name}: $reason"
+                Logger.warn("autoDL ${source.name}: $reason")
+            }
+        }
+        throw IOException("No verified build found for $pkg $version. " +
+            errors.joinToString(" | "))
     }
+
+    /** Uses Download Helper's archive detection rules, then validates the contained base APK. */
+    private fun inspectBaseOfSplit(archive: File, tempDir: File): ApkInspectionResult? {
+        return try {
+            ZipFile(archive).use { zip ->
+                val entries = zip.entries().asSequence().filter {
+                    !it.isDirectory && it.name.lowercase().endsWith(".apk")
+                }.sortedWith(compareBy<java.util.zip.ZipEntry> {
+                    val name = it.name.substringAfterLast('/').lowercase()
+                    when {
+                        name == "base.apk" -> 0
+                        name.startsWith("base-") -> 1
+                        name.startsWith("split_config") -> 3
+                        else -> 2
+                    }
+                }).take(24).toList()
+                for (entry in entries) {
+                    if (entry.size > MAX_BASE_BYTES) continue
+                    val base = File.createTempFile("morphe-base-", ".apk", tempDir)
+                    try {
+                        var count = 0L
+                        zip.getInputStream(entry).use { input ->
+                            base.outputStream().use { output ->
+                                val buffer = ByteArray(32 * 1024)
+                                while (true) {
+                                    val n = input.read(buffer)
+                                    if (n < 0) break
+                                    count += n
+                                    if (count > MAX_BASE_BYTES) throw IOException("Split base APK too large")
+                                    output.write(buffer, 0, n)
+                                }
+                            }
+                        }
+                        ApkInspector.inspect(base)?.let { return it }
+                    } finally {
+                        base.delete()
+                    }
+                }
+                null
+            }
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    private fun normalize(s: String?): String =
+        s.orEmpty().trim().replace(" ", "").trimStart('v', 'V')
+
+    private fun JsonObject.string(key: String): String? =
+        (get(key) as? JsonPrimitive)?.contentOrNull
+
+    private fun JsonObject.long(key: String): Long? =
+        (get(key) as? JsonPrimitive)?.longOrNull
 }

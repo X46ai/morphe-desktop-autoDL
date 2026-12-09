@@ -1,0 +1,66 @@
+#!/usr/bin/env python3
+"""Refresh the JVM-compatible MIT helper resolvers from the upstream GitHub HEAD.
+
+Only the package declaration and Android TextUtils import are changed. See
+docs/DOWNLOAD_HELPER_INTEGRATION.md. Tests/build run on each opened sync PR.
+"""
+import json
+import os
+from pathlib import Path
+from urllib.request import Request, urlopen
+
+OWNER = "GeneralZyonix"
+REPO = "morphe-download-helper"
+SOURCES = (
+    "ApkPureAssets.java",
+    "ApkPureSource.java",
+    "ApkMirrorSearch.java",
+    "ApkMirrorSource.java",
+    "FdroidSource.java",
+    "ArchiveTypeDetector.java",
+)
+BASE = "app/src/main/java/be/alterra/morphehelper/"
+DEST = Path("src/main/java/app/morphe/engine/downloadhelper")
+META = Path(".github/upstream/morphe-download-helper.json")
+
+def get(url: str) -> bytes:
+    headers = {"User-Agent": "MorpheDesktop-autoDL-source-sync/1.0"}
+    token = os.environ.get("GITHUB_TOKEN")
+    if token and url.startswith("https://api.github.com/"):
+        headers["Authorization"] = f"Bearer {token}"
+    request = Request(url, headers=headers)
+    with urlopen(request, timeout=30) as response:
+        return response.read()
+
+def main():
+    data = json.loads(get(
+        f"https://api.github.com/repos/{OWNER}/{REPO}/commits/main"
+    ))
+    commit = data["sha"]
+    changed = []
+    DEST.mkdir(parents=True, exist_ok=True)
+    for name in SOURCES:
+        url = f"https://raw.githubusercontent.com/{OWNER}/{REPO}/{commit}/{BASE}{name}"
+        code = get(url).decode("utf-8")
+        original = "package be.alterra.morphehelper;"
+        if original not in code:
+            raise RuntimeError(f"Upstream package changed in {name}, review required")
+        code = code.replace(original, "package app.morphe.engine.downloadhelper;", 1)
+        code = code.replace("import android.text.TextUtils;\n", "")
+        code = (
+            f"// MIT licensed upstream source: https://github.com/{OWNER}/{REPO}/blob/main/{BASE}{name}\n"
+            "// Adapted for JVM/Desktop (package, Android TextUtils import only).\n"
+            + code
+        )
+        target = DEST / name
+        if not target.is_file() or target.read_text(encoding="utf-8") != code:
+            target.write_text(code, encoding="utf-8")
+            changed.append(name)
+    META.parent.mkdir(parents=True, exist_ok=True)
+    manifest = {"upstream": f"{OWNER}/{REPO}", "commit": commit,
+                "files": list(SOURCES), "license": "MIT"}
+    META.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+    print(f"Upstream commit: {commit}; updated: {', '.join(changed) or '(none)'}")
+
+if __name__ == "__main__":
+    main()

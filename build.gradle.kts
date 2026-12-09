@@ -65,6 +65,9 @@ dependencies {
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.kotlinx.coroutines.swing)
     implementation(libs.kotlinx.serialization.json)
+    // JVM dependencies of the MIT-licensed Morphe Download Helper source adapters.
+    implementation("org.json:json:20250517")
+    implementation("com.squareup.okhttp3:okhttp:4.12.0")
     implementation(libs.ktor.client.core)
     implementation(libs.ktor.client.okhttp)
     implementation(libs.ktor.client.content.negotiation)

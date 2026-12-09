@@ -3,7 +3,7 @@ name: Build Morphe autoDL JAR
 on:
   push:
     branches:
-      - feature/auto-apk-download
+      - 'feature/**'
       - main
   pull_request:
     branches:
