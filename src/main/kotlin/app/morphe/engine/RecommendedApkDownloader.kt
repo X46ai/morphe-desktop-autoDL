@@ -463,16 +463,16 @@ object RecommendedApkDownloader {
 
         val sources = listOf(
             Source("Morphe original link") { downloadOriginal() },
+            Source("APKPure version API") {
+                val candidate = HelperFacade.apkPure(pkg, version, codes)
+                downloadCandidate(candidate.url, candidate.type, candidate.referer)
+            },
             Source("APKMirror") {
                 if ("apkmirror.com" in blockedHosts) throw IOException("APKMirror rate limited; skipped")
                 val sdk = System.getProperty("morphe.autodl.androidSdk")?.toIntOrNull()
                     ?.coerceIn(19, 99) ?: 35
                 HelperFacade.apkMirror(pkg, app.displayName, version, codes,
                     arrayOf("arm64-v8a", "armeabi-v7a", "universal"), sdk, fetcher)
-            },
-            Source("APKPure version API") {
-                val candidate = HelperFacade.apkPure(pkg, version, codes)
-                downloadCandidate(candidate.url, candidate.type, candidate.referer)
             },
             Source("Uptodown") { downloadUptodown() },
             Source("F-Droid") { HelperFacade.fdroid(pkg, version, codes, fetcher) },
