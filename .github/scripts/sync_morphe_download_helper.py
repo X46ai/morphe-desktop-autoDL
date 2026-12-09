@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Refresh the JVM-compatible MIT helper resolvers from the upstream GitHub HEAD.
 
-Only the package declaration and Android TextUtils import are changed. See
+Package declarations and Android utility calls are adapted. See
 docs/DOWNLOAD_HELPER_INTEGRATION.md. Tests/build run on each opened sync PR.
 """
 import json
@@ -19,6 +19,9 @@ SOURCES = (
     "FdroidSource.java",
     "ArchiveTypeDetector.java",
     "SplitSearchPlan.java",
+    "UptodownApi.java",
+    "GitHubReleaseResolver.java",
+    "ReleaseRepo.java",
 )
 BASE = "app/src/main/java/be/alterra/morphehelper/"
 DEST = Path("src/main/java/app/morphe/engine/downloadhelper")
@@ -48,9 +51,12 @@ def main():
             raise RuntimeError(f"Upstream package changed in {name}, review required")
         code = code.replace(original, "package app.morphe.engine.downloadhelper;", 1)
         code = code.replace("import android.text.TextUtils;\n", "")
+        code = code.replace("import android.util.Base64;", "import java.util.Base64;")
+        code = code.replace("Base64.decode(parts[1],\n                    Base64.URL_SAFE | Base64.NO_WRAP | Base64.NO_PADDING)", "Base64.getUrlDecoder().decode(parts[1])")
+        code = code.replace('TextUtils.join(", ", repos)', 'String.join(", ", repos)')
         code = (
             f"// MIT licensed upstream source: https://github.com/{OWNER}/{REPO}/blob/main/{BASE}{name}\n"
-            "// Adapted for JVM/Desktop (package, Android TextUtils import only).\n"
+            "// Adapted for JVM/Desktop (package, Android utility adapters).\n"
             + code
         )
         target = DEST / name
