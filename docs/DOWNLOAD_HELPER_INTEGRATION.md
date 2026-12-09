@@ -26,6 +26,7 @@ ApkMirrorSearch.java
 ApkMirrorSource.java
 FdroidSource.java
 ArchiveTypeDetector.java
+SplitSearchPlan.java
 ```
 
 The JVM-specific `HelperFacade.java`, `TextUtils.java`, `HelperLog.java`, and `R.java` adapters are local and are intentionally **not** overwritten during upstream refresh.

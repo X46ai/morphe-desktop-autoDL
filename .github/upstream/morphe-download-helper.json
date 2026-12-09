@@ -7,7 +7,8 @@
     "ApkMirrorSearch.java",
     "ApkMirrorSource.java",
     "FdroidSource.java",
-    "ArchiveTypeDetector.java"
+    "ArchiveTypeDetector.java",
+    "SplitSearchPlan.java"
   ],
   "license": "MIT"
 }

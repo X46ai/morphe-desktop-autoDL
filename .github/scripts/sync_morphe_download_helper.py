@@ -18,6 +18,7 @@ SOURCES = (
     "ApkMirrorSource.java",
     "FdroidSource.java",
     "ArchiveTypeDetector.java",
+    "SplitSearchPlan.java",
 )
 BASE = "app/src/main/java/be/alterra/morphehelper/"
 DEST = Path("src/main/java/app/morphe/engine/downloadhelper")
