@@ -95,7 +95,23 @@ public final class HelperFacade {
                         html, type, architecture, required, sdk, allowSplit);
                 }
                 @Override public String httpGet(String url, String referer) throws IOException {
-                    return fetcher.get(url, referer);
+                    String html = fetcher.get(url, referer);
+                    // Preserve upstream resolver, but normalize release discovery only on app index pages.
+                    if (url.matches("https://www\\.apkmirror\\.com/apk/[^/]+/[^/]+/?")) {
+                        java.util.regex.Matcher m = Pattern.compile(
+                            "(/apk/[^/]+/[^/]+/)([^/\\s\"<>]+?)-(\\d+(?:-\\d+)+)(?:-[a-zA-Z0-9-]+)?-release/",
+                            Pattern.CASE_INSENSITIVE).matcher(html);
+                        if (m.find() && version.matches("[0-9]+(?:\\.[0-9]+)+")) {
+                            String candidate = m.group(1) + m.group(2) + "-" + version.replace('.', '-') + "-release/";
+                            try {
+                                String exact = fetcher.get("https://www.apkmirror.com" + candidate, url);
+                                if (ApkMirrorSearch.pageMatchesPackage(exact, pkg)) {
+                                    html = "<a class=\"fontBlack\" href=\"" + candidate + "\">" + version + "</a>" + html;
+                                }
+                            } catch (IOException ignored) { }
+                        }
+                    }
+                    return html;
                 }
                 @Override public void status(int ignored) {}
                 @Override public boolean isHandoff(IOException error) { return false; }
@@ -122,23 +138,6 @@ public final class HelperFacade {
                     return fetcher.download(url, referer, name, ver, type);
                 }
             };
-        // Exact stable release first; never infer its slug from a beta/extended release.
-        if ("com.google.android.youtube".equals(pkg) && version.matches("[0-9]+(?:\\.[0-9]+)+")) {
-            String slug = "youtube-" + version.replace('.', '-');
-            String release = "https://www.apkmirror.com/apk/google-inc/youtube/" + slug + "-release/";
-            try {
-                String html = host.httpGet(release, null);
-                ApkMirrorSearch.Variant variant = host.chooseVariant(html, "apk", abis, codes, deviceSdk, true);
-                if (variant != null) {
-                    String url = java.net.URI.create(release).resolve(variant.url).toString();
-                    return ApkMirrorSource.variantPage(url, pkg, version, "apk", variant.bundle, host);
-                }
-                return ApkMirrorSource.variantPage(release + slug + "-android-apk-download/", pkg, version, "apk", host);
-            } catch (IOException error) {
-                HelperLog.info("APKMirror exact stable release failed: " + error.getMessage());
-                throw error;
-            }
-        }
         return ApkMirrorSource.search(pkg, version, "apk", abis, host);
     }
 
