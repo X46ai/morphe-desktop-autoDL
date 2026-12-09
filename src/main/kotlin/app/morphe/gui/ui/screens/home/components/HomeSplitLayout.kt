@@ -12,6 +12,7 @@ import androidx.compose.runtime.*
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import app.morphe.engine.RecommendedApkDownloader
+import app.morphe.engine.util.Logger
 import app.morphe.engine.model.SupportedApp
 import app.morphe.gui.ui.components.MorpheButton
 import app.morphe.gui.ui.components.MorpheButtonSize
@@ -65,6 +66,7 @@ internal fun HomeSplitLayout(
             downloadingPackage = app.packageName
             downloadStatus = "Downloading ${app.displayName} $version..."
             downloadJob = scope.launch {
+                var sourceStatus = "Resolving original Morphe link"
                 try {
                     val apk = RecommendedApkDownloader.download(
                         app = app,
@@ -74,20 +76,23 @@ internal fun HomeSplitLayout(
                         onProgress = { received, total ->
                             scope.launch {
                                 downloadStatus = if (total != null && total > 0) {
-                                    "Downloading ${app.displayName} $version: ${received * 100 / total}%"
+                                    "$sourceStatus\n${app.displayName} $version: ${received * 100 / total}%"
                                 } else {
-                                    "Downloading ${app.displayName} $version: ${received / 1024 / 1024} MiB"
+                                    "$sourceStatus\n${app.displayName} $version: ${received / 1024 / 1024} MiB"
                                 }
                             }
                         },
-                        onStatus = { status -> scope.launch { downloadStatus = status } },
+                        onStatus = { status -> scope.launch { sourceStatus = status; downloadStatus = status } },
                     )
+                    Logger.info("autoDL loading verified APK for patching: ${apk.absolutePath}")
                     onDownloadedApk(apk)
                     downloadStatus = "Downloaded, verified and selected: ${apk.name}"
                 } catch (cancelled: CancellationException) {
+                    Logger.info("autoDL cancelled by user")
                     downloadStatus = "Download cancelled"
                     throw cancelled
                 } catch (error: Exception) {
+                    Logger.error("autoDL download failed", error)
                     downloadStatus = "Download failed: ${error.message ?: "unknown error"}"
                 } finally {
                     downloadingPackage = null
