@@ -47,6 +47,7 @@ object RecommendedApkDownloader {
     private val unsafe = Regex("[^A-Za-z0-9._-]")
     private val json = Json { ignoreUnknownKeys = true }
 
+    private class LandingPage(val url: String, val html: String) : IOException("HTML landing page")
     private data class Validated(val format: String, val inspection: ApkInspectionResult)
     private data class Source(val name: String, val run: () -> File)
 
@@ -137,20 +138,7 @@ object RecommendedApkDownloader {
             }
         }
 
-        fun fetchText(url: String, referer: String? = null): String {
-            val http = connection(url, referer)
-            try {
-                Logger.info("autoDL [$activeSource] HTTP ${http.responseCode} ${http.url}; type=${http.contentType}")
-                if (http.responseCode == 429) { blockedHosts.add(providerKey(url)); blockedHosts.add(providerKey(http.url.toString())) }
-                if (http.responseCode !in 200..299) {
-                    throw IOException("HTTP ${http.responseCode}")
-                }
-                if (!http.url.protocol.equals("https", ignoreCase = true)) {
-                    throw IOException("Insecure HTTP redirect")
-                }
-                if (http.contentLengthLong > MAX_METADATA_BYTES) {
-                    throw IOException("Metadata response too large")
-                }
+        fun readMetadata(http: HttpURLConnection): String {
                 http.inputStream.use { input ->
                     val output = ByteArrayOutputStream()
                     val buffer = ByteArray(16 * 1024)
@@ -165,17 +153,34 @@ object RecommendedApkDownloader {
                     }
                     return output.toString(Charsets.UTF_8)
                 }
+        }
+
+        fun fetchText(url: String, referer: String? = null): String {
+            val http = connection(url, referer)
+            try {
+                Logger.info("autoDL [$activeSource] HTTP ${http.responseCode} ${http.url}; type=${http.contentType}")
+                if (http.responseCode == 429) { blockedHosts.add(providerKey(url)); blockedHosts.add(providerKey(http.url.toString())) }
+                if (http.responseCode !in 200..299) {
+                    throw IOException("HTTP ${http.responseCode}")
+                }
+                if (!http.url.protocol.equals("https", ignoreCase = true)) {
+                    throw IOException("Insecure HTTP redirect")
+                }
+                if (http.contentLengthLong > MAX_METADATA_BYTES) {
+                    throw IOException("Metadata response too large")
+                }
+                return readMetadata(http)
             } finally {
                 http.disconnect()
             }
         }
 
-        fun downloadCandidate(url: String, type: String, referer: String? = null): File {
+        fun downloadCandidate(url: String, type: String, referer: String? = null, followLanding: Boolean = false): File {
             job?.ensureActive()
             val suffix = type.lowercase().takeIf { it in setOf("apk", "xapk", "apkm", "apks") }
                 ?: "apk"
-            val staging = File.createTempFile("morphe-helper-", ".$suffix", destination)
             val http = connection(url, referer)
+            val staging = File.createTempFile("morphe-helper-", ".$suffix", destination)
             try {
                 Logger.info("autoDL [$activeSource] HTTP ${http.responseCode} ${http.url}; type=${http.contentType}")
                 if (http.responseCode == 429) { blockedHosts.add(providerKey(url)); blockedHosts.add(providerKey(http.url.toString())) }
@@ -188,6 +193,7 @@ object RecommendedApkDownloader {
                 val mime = http.contentType.orEmpty().lowercase()
                 if (listOf("text/html", "application/json", "text/plain", "text/xml",
                         "application/xml").any(mime::contains)) {
+                    if (followLanding) throw LandingPage(http.url.toString(), readMetadata(http))
                     throw IOException("Provider returned a webpage/API response, not an APK")
                 }
                 val total = http.contentLengthLong.takeIf { it > 0 }
@@ -333,41 +339,65 @@ object RecommendedApkDownloader {
             val resolved = DownloadUrlResolver.resolveRedirects(url, patchSources = patchSourceHeaders)
             val pending = ArrayDeque<Pair<String, String?>>()
             status("Original URL: $url -> $resolved")
-            if (providerKey(resolved) == "apkmirror.com") {
-                status("Using Download Helper APKMirror resolver from original URL")
-                val sdk = System.getProperty("morphe.autodl.androidSdk")?.toIntOrNull()?.coerceIn(19, 99) ?: 35
-                return HelperFacade.apkMirrorFromUrl(pkg, app.displayName, version, codes,
-                    arrayOf("arm64-v8a", "armeabi-v7a", "universal"), sdk, fetcher, resolved)
+            val provider = host(resolved)
+            fun matchesHost(domain: String) = provider == domain || provider.endsWith(".$domain")
+            val helper: (() -> File)? = when {
+                matchesHost("apkmirror.com") -> ({
+                    val sdk = System.getProperty("morphe.autodl.androidSdk")?.toIntOrNull()?.coerceIn(19, 99) ?: 35
+                    HelperFacade.apkMirrorFromUrl(pkg, app.displayName, version, codes,
+                        arrayOf("arm64-v8a", "armeabi-v7a", "universal"), sdk, fetcher, resolved)
+                })
+                matchesHost("apkpure.com") || matchesHost("apkpure.net") || matchesHost("winudf.com") -> ({
+                    val asset = HelperFacade.apkPure(pkg, version, codes)
+                    downloadCandidate(asset.url, asset.type, asset.referer)
+                })
+                matchesHost("f-droid.org") -> ({ HelperFacade.fdroid(pkg, version, codes, fetcher) })
+                matchesHost("aptoide.com") -> ({ downloadAptoide() })
+                else -> null
             }
+            if (helper != null) {
+                status("Using Download Helper resolver for $provider")
+                try { return helper() }
+                catch (cancelled: kotlinx.coroutines.CancellationException) { throw cancelled }
+                catch (error: Exception) {
+                    Logger.warn("autoDL helper for $provider failed: ${error.message}")
+                    if (providerKey(resolved) in blockedHosts) throw error
+                }
+            }
+            status("Using targeted generic resolver for $provider")
             pending.add(resolved.substringBefore('#') to null)
             val visited = mutableSetOf<String>()
             val failures = mutableListOf<String>()
 
             fun landingLinks(pageUrl: String, html: String): List<String> {
-                val anchors = Regex("""(?is)<a\b[^>]*href\s*=\s*["']([^"']+)["'][^>]*>(.*?)</a>""")
-                    .findAll(html).mapNotNull { match ->
-                        if (match.groupValues[1].startsWith("#")) return@mapNotNull null
-                        val href = match.groupValues[1]
-                            .replace("&amp;", "&").replace("&#38;", "&")
-                            .replace("\\/", "/")
-                        val label = match.groupValues[2].replace(Regex("<[^>]+>"), " ")
-                        if (!Regex("(?i)download|\\.apk\\b|\\.xapk\\b|\\.apkm\\b|\\.apks\\b|/file/|/dl/|get-apk")
-                                .containsMatchIn("$href $label")) return@mapNotNull null
-                        val link = runCatching { URI(pageUrl).resolve(href).toString() }.getOrNull()
-                        link
-                    }.toList()
+                fun resolve(href: String): String? = runCatching {
+                    URI(pageUrl).resolve(href.replace("&amp;", "&").replace("&#38;", "&").replace("\\/", "/"))
+                        .toString().substringBefore('#')
+                }.getOrNull()?.takeIf { it.startsWith("https://", true) }
+                val links = mutableListOf<Pair<String, Int>>()
+                val attr = Regex("""(?is)\b([\w-]+)\s*=\s*["']([^"']*)["']""")
+                val tags = Regex("""(?is)<(a|button)\b([^>]*)>(.*?)</\1\s*>""")
+                for (match in tags.findAll(html)) {
+                    val attrs = attr.findAll(match.groupValues[2]).associate { it.groupValues[1].lowercase() to it.groupValues[2] }
+                    val label = match.groupValues[3].replace(Regex("<[^>]+>"), " ").trim()
+                    val href = attrs["href"] ?: attrs["data-href"] ?: attrs["data-url"] ?: attrs["data-download-url"] ?: continue
+                    if (href.startsWith("#")) continue
+                    val link = resolve(href) ?: continue
+                    val path = URI(link).path.orEmpty()
+                    if (Regex("(?i)/(apks-installer|apk-downloader|privacy|terms|login|search)(/|$)").containsMatchIn(path)) continue
+                    val button = match.groupValues[1].equals("button", true) ||
+                        attrs["class"].orEmpty().contains("button", true) ||
+                        attrs["class"].orEmpty().contains("btn", true) || attrs["role"] == "button"
+                    val download = label.contains("download", true)
+                    val binary = Regex("""(?i)\.(apk|xapk|apkm|apks)$""").containsMatchIn(path)
+                    val explicit = attrs.containsKey("download") || attrs.containsKey("data-download-url")
+                    if (!binary && !explicit && !(button && download)) continue
+                    if (!sameProvider(pageUrl, link) && !binary && !explicit && !(button && download)) continue
+                    links += link to (if (button && download) 100 else if (explicit) 90 else 80)
+                }
                 val embedded = Regex("""(?is)["'](?:downloadUrl|download_url|fileUrl|file_url|apkUrl|apk_url)["']\s*:\s*["']([^"']+)["']""")
-                    .findAll(html).mapNotNull {
-                        runCatching { URI(pageUrl).resolve(it.groupValues[1].replace("\\/", "/").replace("&amp;", "&")).toString() }.getOrNull()
-                    }.toList()
-                return (anchors + embedded).map { it.substringBefore('#') }
-                    .filter { runCatching { URI(it).scheme.equals("https", true) && sameProvider(resolved, it) }.getOrDefault(false) }
-                    .distinct()
-                    .sortedByDescending {
-                        (if (it.contains(".apk", true) || it.contains(".xapk", true)) 10 else 0) +
-                            (if (it.contains(version.removePrefix("v"), true)) 5 else 0) +
-                            (if (it.contains(pkg, true)) 2 else 0)
-                    }.take(4)
+                for (match in embedded.findAll(html)) resolve(match.groupValues[1])?.let { links += it to 85 }
+                return links.sortedByDescending { it.second }.map { it.first }.distinct().take(3)
             }
 
             while (pending.isNotEmpty() && visited.size < 8) {
@@ -378,26 +408,20 @@ object RecommendedApkDownloader {
                     status("Checking $candidate")
                     val type = Regex("""(?i)\.(xapk|apkm|apks)(?:[?#]|$)""").find(candidate)
                         ?.groupValues?.get(1) ?: "apk"
-                    return downloadCandidate(candidate, type, referer)
+                    return downloadCandidate(candidate, type, referer, followLanding = true)
+                } catch (page: LandingPage) {
+                    visited.add(page.url.substringBefore('#'))
+                    val links = landingLinks(page.url, page.html).filter { it !in visited }
+                    status("Found ${links.size} explicit download actions on ${page.url}")
+                    for (link in links.asReversed()) pending.addFirst(link to page.url)
+                    if (links.isEmpty()) failures += "No explicit download action on ${page.url}"
                 } catch (cancelled: kotlinx.coroutines.CancellationException) {
                     throw cancelled
                 } catch (error: Exception) {
                     failures += "${candidate.take(120)}: ${error.message}"
                     Logger.warn("autoDL [$activeSource] $candidate: ${error.message}")
                     if (providerKey(candidate) in blockedHosts) throw error
-                    if (error.message?.contains("webpage/API response") != true) continue
-                    // Only HTML responses may contain onward download links.
-                    try {
-                        val html = fetchText(candidate, referer)
-                        if (!html.contains("<html", true) && !html.contains("<a ", true)) continue
-                        for (link in landingLinks(candidate, html)) {
-                            if (link !in visited) pending.add(link to candidate)
-                        }
-                    } catch (cancelled: kotlinx.coroutines.CancellationException) {
-                        throw cancelled
-                    } catch (_: Exception) {
-                        Logger.warn("autoDL [$activeSource] Cannot read landing page $candidate")
-                    }
+
                 }
             }
             throw IOException("Morphe source did not provide a verified APK: " +
