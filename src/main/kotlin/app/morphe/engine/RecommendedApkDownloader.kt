@@ -111,7 +111,10 @@ object RecommendedApkDownloader {
                 }
             }
 
+        val blockedHosts = mutableSetOf<String>()
+        fun providerKey(url: String): String = host(url).let { if (it == "apkmirror.com" || it.endsWith(".apkmirror.com")) "apkmirror.com" else it }
         fun connection(url: String, referer: String? = null): HttpURLConnection {
+            if (providerKey(url) in blockedHosts) throw IOException("Provider rate limited (HTTP 429); skipping further requests")
             Logger.info("autoDL [$activeSource] GET $url; referer=$referer")
             val uri = URI(url)
             if (!uri.scheme.equals("https", ignoreCase = true) || uri.host.isNullOrBlank()) {
@@ -138,6 +141,7 @@ object RecommendedApkDownloader {
             val http = connection(url, referer)
             try {
                 Logger.info("autoDL [$activeSource] HTTP ${http.responseCode} ${http.url}; type=${http.contentType}")
+                if (http.responseCode == 429) { blockedHosts.add(providerKey(url)); blockedHosts.add(providerKey(http.url.toString())) }
                 if (http.responseCode !in 200..299) {
                     throw IOException("HTTP ${http.responseCode}")
                 }
@@ -174,6 +178,7 @@ object RecommendedApkDownloader {
             val http = connection(url, referer)
             try {
                 Logger.info("autoDL [$activeSource] HTTP ${http.responseCode} ${http.url}; type=${http.contentType}")
+                if (http.responseCode == 429) { blockedHosts.add(providerKey(url)); blockedHosts.add(providerKey(http.url.toString())) }
                 if (http.responseCode !in 200..299) {
                     throw IOException("HTTP ${http.responseCode}")
                 }
@@ -328,13 +333,20 @@ object RecommendedApkDownloader {
             val resolved = DownloadUrlResolver.resolveRedirects(url, patchSources = patchSourceHeaders)
             val pending = ArrayDeque<Pair<String, String?>>()
             status("Original URL: $url -> $resolved")
-            pending.add(resolved to null)
+            if (providerKey(resolved) == "apkmirror.com") {
+                status("Using Download Helper APKMirror resolver from original URL")
+                val sdk = System.getProperty("morphe.autodl.androidSdk")?.toIntOrNull()?.coerceIn(19, 99) ?: 35
+                return HelperFacade.apkMirrorFromUrl(pkg, app.displayName, version, codes,
+                    arrayOf("arm64-v8a", "armeabi-v7a", "universal"), sdk, fetcher, resolved)
+            }
+            pending.add(resolved.substringBefore('#') to null)
             val visited = mutableSetOf<String>()
             val failures = mutableListOf<String>()
 
             fun landingLinks(pageUrl: String, html: String): List<String> {
                 val anchors = Regex("""(?is)<a\b[^>]*href\s*=\s*["']([^"']+)["'][^>]*>(.*?)</a>""")
                     .findAll(html).mapNotNull { match ->
+                        if (match.groupValues[1].startsWith("#")) return@mapNotNull null
                         val href = match.groupValues[1]
                             .replace("&amp;", "&").replace("&#38;", "&")
                             .replace("\\/", "/")
@@ -348,17 +360,17 @@ object RecommendedApkDownloader {
                     .findAll(html).mapNotNull {
                         runCatching { URI(pageUrl).resolve(it.groupValues[1].replace("\\/", "/").replace("&amp;", "&")).toString() }.getOrNull()
                     }.toList()
-                return (anchors + embedded)
+                return (anchors + embedded).map { it.substringBefore('#') }
                     .filter { runCatching { URI(it).scheme.equals("https", true) && sameProvider(resolved, it) }.getOrDefault(false) }
                     .distinct()
                     .sortedByDescending {
                         (if (it.contains(".apk", true) || it.contains(".xapk", true)) 10 else 0) +
                             (if (it.contains(version.removePrefix("v"), true)) 5 else 0) +
                             (if (it.contains(pkg, true)) 2 else 0)
-                    }.take(12)
+                    }.take(4)
             }
 
-            while (pending.isNotEmpty() && visited.size < 48) {
+            while (pending.isNotEmpty() && visited.size < 8) {
                 job?.ensureActive()
                 val (candidate, referer) = pending.removeFirst()
                 if (!visited.add(candidate)) continue
@@ -372,7 +384,9 @@ object RecommendedApkDownloader {
                 } catch (error: Exception) {
                     failures += "${candidate.take(120)}: ${error.message}"
                     Logger.warn("autoDL [$activeSource] $candidate: ${error.message}")
-                    // HTML landing pages (including APKCube) may link onward to actual files.
+                    if (providerKey(candidate) in blockedHosts) throw error
+                    if (error.message?.contains("webpage/API response") != true) continue
+                    // Only HTML responses may contain onward download links.
                     try {
                         val html = fetchText(candidate, referer)
                         if (!html.contains("<html", true) && !html.contains("<a ", true)) continue
@@ -384,18 +398,6 @@ object RecommendedApkDownloader {
                     } catch (_: Exception) {
                         Logger.warn("autoDL [$activeSource] Cannot read landing page $candidate")
                     }
-                }
-            }
-            if (host(resolved) == "apkmirror.com" || host(resolved).endsWith(".apkmirror.com")) {
-                status("Trying APKMirror dedicated resolver before other providers")
-                try {
-                    return HelperFacade.apkMirror(pkg, app.displayName, version, codes,
-                        arrayOf("arm64-v8a", "armeabi-v7a", "universal"), 35, fetcher)
-                } catch (cancelled: kotlinx.coroutines.CancellationException) {
-                    throw cancelled
-                } catch (error: Exception) {
-                    failures += "APKMirror resolver: ${error.message}"
-                    Logger.warn("autoDL APKMirror resolver failed: ${error.message}")
                 }
             }
             throw IOException("Morphe source did not provide a verified APK: " +
@@ -412,6 +414,7 @@ object RecommendedApkDownloader {
             Source("F-Droid") { HelperFacade.fdroid(pkg, version, codes, fetcher) },
             Source("Aptoide trusted API") { downloadAptoide() },
             Source("APKMirror") {
+                if ("apkmirror.com" in blockedHosts) throw IOException("APKMirror rate limited; skipped")
                 val sdk = System.getProperty("morphe.autodl.androidSdk")?.toIntOrNull()
                     ?.coerceIn(19, 99) ?: 35
                 HelperFacade.apkMirror(pkg, app.displayName, version, codes,
