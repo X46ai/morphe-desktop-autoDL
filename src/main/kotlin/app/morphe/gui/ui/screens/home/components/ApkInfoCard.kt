@@ -373,19 +373,6 @@ private fun ApkInfoCardContent(
                 }
             }
 
-            val statusDisplay = if (apkInfo.isUnsupportedApp) null else resolveVersionStatusDisplay(
-                versionStatus = apkInfo.versionStatus,
-                checksumStatus = apkInfo.checksumStatus,
-                suggestedVersion = apkInfo.suggestedVersion,
-                requiredBuildCodes = apkInfo.requiredBuildCodes,
-            )
-            if (statusDisplay != null && download == null) {
-                StatusBar(
-                    label = statusDisplay.label,
-                    detail = statusDisplay.detail,
-                    color = accentColor
-                )
-            }
             if (download == null) {
                 val source = remember(apkInfo.filePath, apkInfo.fileSize, apkInfo.versionCode) {
                     DownloadProvenance.read(File(apkInfo.filePath))
@@ -403,6 +390,20 @@ private fun ApkInfoCardContent(
                 if (download.failed) {
                     StatusBar(stringResource(Res.string.home_apk_info_download_failed), null, accents.error)
                 }
+            }
+
+            val statusDisplay = if (apkInfo.isUnsupportedApp) null else resolveVersionStatusDisplay(
+                versionStatus = apkInfo.versionStatus,
+                checksumStatus = apkInfo.checksumStatus,
+                suggestedVersion = apkInfo.suggestedVersion,
+                requiredBuildCodes = apkInfo.requiredBuildCodes,
+            )
+            if (statusDisplay != null && download == null) {
+                StatusBar(
+                    label = statusDisplay.label,
+                    detail = statusDisplay.detail,
+                    color = accentColor
+                )
             }
         }
     }
