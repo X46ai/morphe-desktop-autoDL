@@ -492,8 +492,7 @@ object RecommendedApkDownloader {
                 matchesHost("apkmirror.com") -> ({
                     val variants = HelperFacade.apkMirror(pkg, app.displayName, version, codes, sdk, fetcher, resolved)
                     mirrorReleaseInspected = variants.isNotEmpty()
-                    val originalPath = URI(resolved).path.removeSuffix("download/").trimEnd('/')
-                    originalVariantCovered = variants.any { URI(it.url).path.trimEnd('/') == originalPath }
+                    originalVariantCovered = variants.any { HelperFacade.matchesApkMirrorVariant(resolved, it) }
                     choose(variants.map(::mirrorCandidate))
                 })
                 matchesHost("apkpure.com") || matchesHost("apkpure.net") || matchesHost("winudf.com") ->

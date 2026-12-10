@@ -20,7 +20,6 @@ internal class ApkCandidateSelection(
 
     class DeferredArchitecture(val abi: DownloadAbi) : IOException(abi.label)
 
-    private val headerHints = mutableMapOf<String, DownloadAbi>()
     private val architectures = mutableMapOf<File, DownloadAbi>()
     private val attempted = mutableSetOf<String>()
     private val actedOn = mutableSetOf<String>()
@@ -46,9 +45,9 @@ internal class ApkCandidateSelection(
 
     fun consider(candidate: Candidate): File? {
         checkActive()
-        if (candidate.key in attempted) return null
-        val knownAbi = if (candidate.abi == DownloadAbi.UNKNOWN) headerHints[candidate.key] ?: candidate.abi
-            else candidate.abi
+        // Preserve the resolver and metadata associated with a deferred URL.
+        if (candidate.key in attempted || pending.values.any { candidate.key in it }) return null
+        val knownAbi = candidate.abi
         status("Candidate architecture: ${knownAbi.label} (${candidate.key.substringBefore('?')})")
         if (knownAbi == DownloadAbi.UNKNOWN && hasVerifiedUniversal() && !candidate.mayBeLandingPage) {
             status("Skipping opaque candidate while a verified ARM64-compatible APK is available")
@@ -89,7 +88,6 @@ internal class ApkCandidateSelection(
             candidate.download(limit)
         } catch (deferred: DeferredArchitecture) {
             attempted.remove(candidate.key)
-            headerHints[candidate.key] = deferred.abi
             defer(candidate.copy(abi = deferred.abi))
             return null
         }

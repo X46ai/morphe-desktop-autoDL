@@ -126,6 +126,16 @@ public final class HelperFacade {
         throw new IOException("No compatible APKMirror variants");
     }
 
+    public static boolean matchesApkMirrorVariant(String originalUrl, Candidate variant) {
+        String originalPath = URI.create(originalUrl).getPath().replaceFirst("/+$", "");
+        // The key page adds a separate /download segment after the variant slug.
+        if (originalPath.endsWith("/download")) {
+            originalPath = originalPath.substring(0, originalPath.length() - "/download".length());
+        }
+        String variantPath = URI.create(variant.url).getPath().replaceFirst("/+$", "");
+        return originalPath.equals(variantPath);
+    }
+
     public static File apkMirrorDownload(Candidate candidate, String pkg, String name,
                                          String version, int sdk, Fetcher fetcher)
             throws IOException {

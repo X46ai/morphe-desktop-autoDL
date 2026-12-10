@@ -73,6 +73,24 @@ class ApkCandidateSelectionTest {
     }
 
     @Test
+    fun `generic rediscovery cannot consume the APKMirror fallback URL`() {
+        val link = "https://example.test/lg-gallery-9-60-32-android-apk-download/"
+        val mirror = Candidate(link, DownloadAbi.ARM32) {
+            assertEquals(DownloadAbi.ARM32, it)
+            transfers += "APKMirror fallback"
+            Verified(File("gallery.apk"), DownloadAbi.ARM32)
+        }
+        val generic = Candidate(link, DownloadAbi.UNKNOWN, mayBeLandingPage = true) {
+            error("The generic resolver must not open the deferred APKMirror page")
+        }
+        assertNull(provider(mirror))
+        assertNull(provider(generic))
+        assertEquals(emptyList(), transfers)
+        assertEquals(File("gallery.apk"), fallback())
+        assertEquals(listOf("APKMirror fallback"), transfers)
+    }
+
+    @Test
     fun `only fallback is downloaded when ARM64 search yields nothing`() {
         val v7 = candidate("v7.apk", DownloadAbi.ARM32)
         assertNull(provider(v7, v7))

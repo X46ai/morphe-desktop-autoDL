@@ -6,6 +6,7 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class HelperFacadeVariantsTest {
@@ -35,6 +36,18 @@ class HelperFacadeVariantsTest {
         assertEquals("apkm", candidates.get(1).type);
         assertEquals("arm64-v8a", candidates.get(1).architecture);
         assertTrue(candidates.get(2).architecture.contains("armeabi-v7a, arm64-v8a"));
+    }
+
+    @Test
+    void matchesVariantPageAndItsKeyPageWithoutRemovingPartOfTheVariantSlug() {
+        String url = "https://www.apkmirror.com/apk/lgelectronics/lg-gallery/lg-gallery-9-60-32-release/"
+                + "lg-gallery-9-60-32-android-apk-download/";
+        var variant = new HelperFacade.Candidate(url, "apk", null, -1, "armeabi-v7a", null);
+        assertTrue(HelperFacade.matchesApkMirrorVariant(url, variant));
+        assertTrue(HelperFacade.matchesApkMirrorVariant(url + "download/?key=test", variant));
+        assertTrue(HelperFacade.matchesApkMirrorVariant(url.substring(0, url.length() - 1), variant));
+        assertFalse(HelperFacade.matchesApkMirrorVariant(
+                url.replace("32-android-apk-download", "32-arm64-android-apk-download"), variant));
     }
 
     private static String row(String variant, String kind, int code, String abi) {
