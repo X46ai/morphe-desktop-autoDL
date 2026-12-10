@@ -8,6 +8,7 @@ on:
 jobs:
   pull:
     name: Pull translations from Crowdin
+    if: ${{ vars.CROWDIN_ENABLED == 'true' }}
     permissions:
       contents: write
     runs-on: ubuntu-latest
