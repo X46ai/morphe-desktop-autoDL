@@ -1,0 +1,45 @@
+name: Publish autoDL release
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: autoDL version tag
+        required: true
+      build_run:
+        description: Successful Build Morphe autoDL JAR run ID
+        required: true
+      notes:
+        description: Markdown release notes
+        required: true
+
+permissions:
+  actions: read
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      AUTO_DL_TAG: ${{ inputs.tag }}
+      AUTO_DL_RUN: ${{ inputs.build_run }}
+      AUTO_DL_NOTES: ${{ inputs.notes }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and publish the verified build
+        run: |
+          set -euo pipefail
+          [[ $AUTO_DL_RUN =~ ^[0-9]+$ ]]
+          read -r status conclusion workflow commit < <(
+            gh api "repos/$GITHUB_REPOSITORY/actions/runs/$AUTO_DL_RUN" \
+              --jq '[.status,.conclusion,.path,.head_sha] | @tsv'
+          )
+          [[ $status == completed && $conclusion == success && $workflow == .github/workflows/build_autodl.yml ]]
+          gh run download "$AUTO_DL_RUN" --name morphe-desktop-autoDL-jar --dir "$RUNNER_TEMP/autodl-jar"
+          shopt -s nullglob
+          jars=("$RUNNER_TEMP"/autodl-jar/*-all.jar)
+          [[ ${#jars[@]} == 1 ]]
+          unzip -tq "${jars[0]}"
+          printf '%s\n' "$AUTO_DL_NOTES" > "$RUNNER_TEMP/autodl-release-notes.md"
+          scripts/publish-autodl-release.sh "$AUTO_DL_TAG" "$commit" "${jars[0]}" "$RUNNER_TEMP/autodl-release-notes.md"
