@@ -97,7 +97,7 @@ internal class ApkCandidateSelection(
         }
         cache(result)
         status("Architecture verified: ${result.abi.label}")
-        if (result.abi == DownloadAbi.ARM32) {
+        if (result.abi == DownloadAbi.ARM32 && limit == DownloadAbi.UNKNOWN) {
             status("Keeping verified ARM32 file as fallback; continuing search for ARM64")
         }
         return result

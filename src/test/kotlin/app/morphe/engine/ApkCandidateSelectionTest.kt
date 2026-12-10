@@ -13,9 +13,10 @@ import kotlin.test.assertNull
 
 class ApkCandidateSelectionTest {
     private val transfers = mutableListOf<String>()
+    private val messages = mutableListOf<String>()
     private var cancelled = false
     private val selection = ApkCandidateSelection(
-        { if (cancelled) throw CancellationException("Test cancellation") }, {},
+        { if (cancelled) throw CancellationException("Test cancellation") }, { messages.add(it) },
     )
 
     private fun candidate(name: String, hint: DownloadAbi, actual: DownloadAbi = hint,
@@ -88,6 +89,7 @@ class ApkCandidateSelectionTest {
         assertEquals(emptyList(), transfers)
         assertEquals(File("gallery.apk"), fallback())
         assertEquals(listOf("APKMirror fallback"), transfers)
+        assertEquals("Architecture verified: armeabi-v7a", messages.last())
     }
 
     @Test
