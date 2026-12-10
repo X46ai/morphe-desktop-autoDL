@@ -14,20 +14,19 @@ internal class ApkCandidateSelection(
         val key: String,
         val abi: DownloadAbi,
         val preferredBuild: Boolean = false,
-        val mayBeLandingPage: Boolean = false,
         val download: (DownloadAbi) -> Verified,
     )
 
-    class DeferredArchitecture(val abi: DownloadAbi) : IOException(abi.label)
+    class DeferredArm32 : IOException(DownloadAbi.ARM32.label)
 
     private val architectures = mutableMapOf<File, DownloadAbi>()
     private val attempted = mutableSetOf<String>()
     private val actedOn = mutableSetOf<String>()
     private val verified = mutableMapOf<DownloadAbi, File>()
-    private val pending = mutableMapOf<DownloadAbi, MutableMap<String, Candidate>>()
+    private val pendingArm32 = linkedMapOf<String, Candidate>()
 
     fun ranked(candidates: List<Candidate>): List<Candidate> =
-        candidates.sortedWith(compareBy<Candidate> { !it.preferredBuild }.thenBy { it.abi })
+        candidates.sortedWith(compareBy<Candidate> { it.abi }.thenBy { !it.preferredBuild })
 
     fun cache(file: Verified) {
         checkActive()
@@ -37,25 +36,17 @@ internal class ApkCandidateSelection(
 
     fun architectureOf(file: File): DownloadAbi = architectures.getValue(file)
 
-    fun hasVerifiedUniversal(): Boolean = DownloadAbi.UNIVERSAL in verified
-
     fun cachedSelection(): File? =
-        verified[DownloadAbi.ARM64] ?: verified[DownloadAbi.INDEPENDENT]
-            ?.takeIf { DownloadAbi.UNIVERSAL !in verified }
+        verified[DownloadAbi.ARM64] ?: verified[DownloadAbi.UNIVERSAL] ?: verified[DownloadAbi.INDEPENDENT]
 
     fun consider(candidate: Candidate): File? {
         checkActive()
         // Preserve the resolver and metadata associated with a deferred URL.
-        if (candidate.key in attempted || pending.values.any { candidate.key in it }) return null
-        val knownAbi = candidate.abi
-        status("Candidate architecture: ${knownAbi.label} (${candidate.key.substringBefore('?')})")
-        if (knownAbi == DownloadAbi.UNKNOWN && hasVerifiedUniversal() && !candidate.mayBeLandingPage) {
-            status("Skipping opaque candidate while a verified ARM64-compatible APK is available")
-            return null
-        }
-        when (knownAbi) {
-            DownloadAbi.ARM32, DownloadAbi.UNIVERSAL -> {
-                defer(candidate.copy(abi = knownAbi))
+        if (candidate.key in attempted || candidate.key in pendingArm32) return null
+        status("Candidate architecture: ${candidate.abi.label} (${candidate.key.substringBefore('?')})")
+        when (candidate.abi) {
+            DownloadAbi.ARM32 -> {
+                defer(candidate)
                 return null
             }
             DownloadAbi.UNSUPPORTED -> {
@@ -64,19 +55,13 @@ internal class ApkCandidateSelection(
             }
             else -> Unit
         }
-        val selection = transfer(candidate, DownloadAbi.UNKNOWN) ?: return null
-        return when (selection.abi) {
-            DownloadAbi.ARM64 -> selection.file
-            DownloadAbi.INDEPENDENT -> selection.file.takeIf {
-                DownloadAbi.UNIVERSAL !in verified && pending[DownloadAbi.UNIVERSAL].isNullOrEmpty()
-            }
-            else -> null
-        }
+        val limit = if (candidate.abi == DownloadAbi.UNIVERSAL) DownloadAbi.UNIVERSAL else DownloadAbi.UNKNOWN
+        val selection = transfer(candidate, limit) ?: return null
+        return selection.file.takeIf { selection.abi <= DownloadAbi.INDEPENDENT }
     }
 
     private fun defer(candidate: Candidate) {
-        val links = pending.getOrPut(candidate.abi) { linkedMapOf() }
-        if (links.putIfAbsent(candidate.key, candidate) == null && candidate.abi == DownloadAbi.ARM32) {
+        if (pendingArm32.putIfAbsent(candidate.key, candidate) == null) {
             status("Keeping armeabi-v7a link as fallback; continuing search for ARM64")
         }
     }
@@ -86,9 +71,9 @@ internal class ApkCandidateSelection(
         if (!attempted.add(candidate.key)) return null
         val result = try {
             candidate.download(limit)
-        } catch (deferred: DeferredArchitecture) {
+        } catch (_: DeferredArm32) {
             attempted.remove(candidate.key)
-            defer(candidate.copy(abi = deferred.abi))
+            defer(candidate)
             return null
         }
         checkActive()
@@ -108,20 +93,14 @@ internal class ApkCandidateSelection(
 
     fun fallback(attempt: (Candidate, () -> Verified?) -> Verified?): File? {
         checkActive()
-        for (abi in listOf(DownloadAbi.UNIVERSAL, DownloadAbi.ARM32)) {
-            if (abi == DownloadAbi.ARM32) {
-                verified[DownloadAbi.INDEPENDENT]?.let { return it }
-                status("No verified ARM64-compatible variant found")
-            }
-            verified[abi]?.let {
-                status("Using previously verified ${abi.label} fallback")
-                return it
-            }
-            for (candidate in pending[abi]?.values.orEmpty().toList()) {
-                status("Trying ${abi.label} fallback")
-                val result = attempt(candidate) { transfer(candidate, abi) } ?: continue
-                if (result.abi <= abi) return result.file
-            }
+        status("No verified ARM64-compatible variant found")
+        verified[DownloadAbi.ARM32]?.let {
+            status("Using previously verified armeabi-v7a fallback")
+            return it
+        }
+        for (candidate in pendingArm32.values.toList()) {
+            status("Trying armeabi-v7a fallback")
+            attempt(candidate) { transfer(candidate, DownloadAbi.ARM32) }?.let { return it.file }
         }
         return null
     }

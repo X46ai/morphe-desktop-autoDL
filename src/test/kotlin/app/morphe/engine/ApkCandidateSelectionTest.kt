@@ -81,7 +81,7 @@ class ApkCandidateSelectionTest {
             transfers += "APKMirror fallback"
             Verified(File("gallery.apk"), DownloadAbi.ARM32)
         }
-        val generic = Candidate(link, DownloadAbi.UNKNOWN, mayBeLandingPage = true) {
+        val generic = Candidate(link, DownloadAbi.UNKNOWN) {
             error("The generic resolver must not open the deferred APKMirror page")
         }
         assertNull(provider(mirror))
@@ -101,24 +101,38 @@ class ApkCandidateSelectionTest {
     }
 
     @Test
-    fun `universal precedes ARM32 and architecture independent remains usable`() {
-        assertNull(provider(candidate("v7.apk", DownloadAbi.ARM32), candidate("universal.apk", DownloadAbi.UNIVERSAL)))
-        assertNull(provider(candidate("no-libs.apk", DownloadAbi.UNKNOWN, DownloadAbi.INDEPENDENT)))
-        assertEquals(File("universal.apk"), fallback())
-        assertEquals(listOf("no-libs.apk", "universal.apk"), transfers)
+    fun `ARM64-only is preferred on the same provider even when the universal build is preferred`() {
+        assertEquals(File("v8.apk"), provider(
+            candidate("bundle.apkm", DownloadAbi.UNIVERSAL, preferred = true),
+            candidate("v8.apk", DownloadAbi.ARM64),
+        ))
+        assertEquals(listOf("v8.apk"), transfers)
     }
 
     @Test
-    fun `an ARM64 option from a later provider avoids a universal transfer`() {
-        assertNull(provider(candidate("universal.apk", DownloadAbi.UNIVERSAL)))
-        assertEquals(File("v8.apk"), provider(candidate("v8.apk", DownloadAbi.ARM64)))
-        assertEquals(listOf("v8.apk"), transfers)
+    fun `a universal archive completes the search without contacting a later provider`() {
+        val sources = listOf(
+            { provider(candidate("v7.apk", DownloadAbi.ARM32), candidate("bundle.apkm", DownloadAbi.UNIVERSAL)) },
+            { error("A verified ARM64-compatible bundle must complete the search") },
+        )
+        assertEquals(File("bundle.apkm"), sources.firstNotNullOfOrNull { it() })
+        assertEquals(listOf("bundle.apkm"), transfers)
+    }
+
+    @Test
+    fun `a universal hint does not stop the search if validation finds only ARM32`() {
+        val sources = listOf(
+            { provider(candidate("bundle.apkm", DownloadAbi.UNIVERSAL, DownloadAbi.ARM32)) },
+            { provider(candidate("v8.apk", DownloadAbi.ARM64)) },
+        )
+        assertEquals(File("v8.apk"), sources.firstNotNullOfOrNull { it() })
+        assertEquals(listOf("bundle.apkm", "v8.apk"), transfers)
     }
 
     @Test
     fun `header hint defers opaque URL before reading its payload`() {
         val opaque = Candidate("opaque", DownloadAbi.UNKNOWN) { limit ->
-            if (limit != DownloadAbi.ARM32) throw ApkCandidateSelection.DeferredArchitecture(DownloadAbi.ARM32)
+            if (limit != DownloadAbi.ARM32) throw ApkCandidateSelection.DeferredArm32()
             transfers += "opaque"
             Verified(File("selected.apk"), DownloadAbi.ARM32)
         }
@@ -151,11 +165,9 @@ class ApkCandidateSelectionTest {
         assertEquals(emptyList(), transfers)
     }
     @Test
-    fun `verified universal avoids speculative opaque transfers while known ARM64 remains eligible`() {
-        assertNull(provider(candidate("first", DownloadAbi.UNKNOWN, DownloadAbi.UNIVERSAL)))
-        assertNull(provider(candidate("opaque-alternative", DownloadAbi.UNKNOWN, DownloadAbi.ARM64)))
-        assertEquals(File("labeled.apk"), provider(candidate("labeled.apk", DownloadAbi.ARM64)))
-        assertEquals(listOf("first", "labeled.apk"), transfers)
+    fun `a verified opaque universal archive completes the search immediately`() {
+        assertEquals(File("first"), provider(candidate("first", DownloadAbi.UNKNOWN, DownloadAbi.UNIVERSAL)))
+        assertEquals(File("first"), selection.cachedSelection())
+        assertEquals(listOf("first"), transfers)
     }
-
 }

@@ -230,16 +230,12 @@ object RecommendedApkDownloader {
                     val filename = http.getHeaderField("Content-Disposition")?.substringAfter("filename", "")
                     val hint = DownloadAbi.hint(filename).takeUnless { it == DownloadAbi.UNKNOWN }
                         ?: urlAbi(finalUrl)
-                    if (hint == DownloadAbi.UNKNOWN && selection.hasVerifiedUniversal()) {
-                        throw IOException("Opaque download skipped with verified ARM64 compatibility")
-                    }
                     if (hint == DownloadAbi.UNSUPPORTED) {
                         throw IOException("Download metadata indicates unsupported architecture")
                     }
-                    if ((hint == DownloadAbi.ARM32 && limit != DownloadAbi.ARM32) ||
-                        (hint == DownloadAbi.UNIVERSAL && limit == DownloadAbi.UNKNOWN)) {
+                    if (hint == DownloadAbi.ARM32 && limit != DownloadAbi.ARM32) {
                         status("Download metadata indicates ${hint.label}")
-                        throw ApkCandidateSelection.DeferredArchitecture(hint)
+                        throw ApkCandidateSelection.DeferredArm32()
                     }
                 }
                 if (!selection.startPayload(finalUrl)) throw IOException("Download URL already attempted")
@@ -321,11 +317,10 @@ object RecommendedApkDownloader {
 
         fun candidate(
             asset: HelperFacade.Candidate,
-            mayBeLandingPage: Boolean = false,
             transfer: ((DownloadAbi, Boolean) -> Verified)? = null,
         ): Candidate {
             val abi = architecture(asset.buildCode, asset.architecture, asset.url)
-            return Candidate(asset.url, abi, asset.buildCode == preferredArm64, mayBeLandingPage) { limit ->
+            return Candidate(asset.url, abi, asset.buildCode == preferredArm64) { limit ->
                 val useResponseHints = abi == DownloadAbi.UNKNOWN
                 transfer?.invoke(limit, useResponseHints)
                     ?: downloadCandidate(asset.url, asset.type, asset.referer, sha256 = asset.sha256,
@@ -569,18 +564,18 @@ object RecommendedApkDownloader {
                         limit = limit, useResponseHints = useResponseHints)
                 } catch (page: LandingPage) {
                     if (limit == DownloadAbi.UNKNOWN) throw page
-                    var deferred: ApkCandidateSelection.DeferredArchitecture? = null
+                    var deferred: ApkCandidateSelection.DeferredArm32? = null
                     for ((link, metadata) in landingLinks(page.url, page.html)) {
                         val abi = architecture(-1, metadata, link)
                         if (abi == DownloadAbi.UNSUPPORTED) continue
                         if (abi == DownloadAbi.ARM32 && limit == DownloadAbi.UNIVERSAL) {
-                            deferred = ApkCandidateSelection.DeferredArchitecture(abi)
+                            deferred = ApkCandidateSelection.DeferredArm32()
                             continue
                         }
                         try {
                             return transferLandingCandidate(link, page.url, limit,
                                 abi == DownloadAbi.UNKNOWN, visitedPages)
-                        } catch (error: ApkCandidateSelection.DeferredArchitecture) {
+                        } catch (error: ApkCandidateSelection.DeferredArm32) {
                             deferred = error
                         } catch (error: IOException) {
                             status("Download action rejected: ${error.message}")
@@ -597,7 +592,7 @@ object RecommendedApkDownloader {
                 try {
                     status("Checking $url")
                     val type = typeFromUrl(url)
-                    selection.consider(candidate(asset(url, type, abi = abi, referer = referer), mayBeLandingPage = true) { limit, useResponseHints ->
+                    selection.consider(candidate(asset(url, type, abi = abi, referer = referer)) { limit, useResponseHints ->
                         transferLandingCandidate(url, referer, limit, useResponseHints)
                     })?.let { return it }
                 } catch (page: LandingPage) {
