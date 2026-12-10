@@ -8,12 +8,14 @@ import java.io.IOException
 internal class ApkCandidateSelection(
     private val checkActive: () -> Unit,
     private val status: (String) -> Unit,
+    private val onDeferred: (Candidate) -> Unit = {},
 ) {
     data class Verified(val file: File, val abi: DownloadAbi)
     data class Candidate(
         val key: String,
         val abi: DownloadAbi,
         val preferredBuild: Boolean = false,
+        val source: String? = null,
         val download: (DownloadAbi) -> Verified,
     )
 
@@ -62,6 +64,7 @@ internal class ApkCandidateSelection(
 
     private fun defer(candidate: Candidate) {
         if (pendingArm32.putIfAbsent(candidate.key, candidate) == null) {
+            onDeferred(candidate)
             status("Keeping armeabi-v7a link as fallback; continuing search for ARM64")
         }
     }
@@ -83,6 +86,7 @@ internal class ApkCandidateSelection(
         cache(result)
         status("Architecture verified: ${result.abi.label}")
         if (result.abi == DownloadAbi.ARM32 && limit == DownloadAbi.UNKNOWN) {
+            onDeferred(candidate)
             status("Keeping verified ARM32 file as fallback; continuing search for ARM64")
         }
         return result

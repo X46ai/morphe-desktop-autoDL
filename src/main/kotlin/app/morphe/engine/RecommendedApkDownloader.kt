@@ -61,6 +61,7 @@ object RecommendedApkDownloader {
         patchSourceHeaders: PatchSourceHeaders? = null,
         onProgress: (downloaded: Long, total: Long?) -> Unit = { _, _ -> },
         onStatus: (String) -> Unit = {},
+        onSource: (String, DownloadSourceState) -> Unit = { _, _ -> },
     ): File = withContext(Dispatchers.IO) {
         require(version == null || version.isNotBlank()) { "Selected APK version must not be blank" }
         val pkg = app.packageName
@@ -99,7 +100,23 @@ object RecommendedApkDownloader {
         }
         status("Requested architecture: arm64-v8a for $pkg $versionLabel; allowed build codes: $wantedCodes")
         preferredArm64?.let { status("Preferred ARM64 build code: $it") }
-        val selection = ApkCandidateSelection({ job?.ensureActive() }, ::status)
+        val deferredSources = mutableSetOf<String>()
+        val sourceStates = mutableMapOf<String, DownloadSourceState>()
+        fun sourceState(source: String, state: DownloadSourceState) {
+            if (sourceStates.put(source, state) != state) onSource(source, state)
+        }
+        fun finishSource() {
+            if (activeSource in sourceStates) {
+                val state = if (activeSource in deferredSources) DownloadSourceState.FALLBACK
+                    else DownloadSourceState.UNAVAILABLE
+                sourceState(activeSource, state)
+            }
+        }
+        val selection = ApkCandidateSelection({ job?.ensureActive() }, ::status) { candidate ->
+            val source = candidate.source ?: activeSource
+            deferredSources.add(source)
+            sourceState(source, DownloadSourceState.FALLBACK)
+        }
 
         fun inspect(file: File, expectedVersion: String? = requestedVersion): Validated {
             val kind = HelperFacade.detectArchive(file)
@@ -110,6 +127,7 @@ object RecommendedApkDownloader {
         }
 
         fun selected(file: File): File {
+            DownloadProvenance.read(file)?.let { sourceState(it, DownloadSourceState.SELECTED) }
             status("Selected architecture: ${selection.architectureOf(file).label} (${file.name})")
             return file
         }
@@ -251,6 +269,7 @@ object RecommendedApkDownloader {
                 if (!selection.startPayload(finalUrl)) throw IOException("Download URL already attempted")
                 val total = http.contentLengthLong.takeIf { it > 0 }
                 if (total != null && total > MAX_APK_BYTES) throw IOException("APK exceeds 1 GB")
+                sourceState(activeSource, DownloadSourceState.DOWNLOADING)
                 status("Downloading from ${http.url.host}: ${http.url}")
                 var bytes = 0L
                 var lastProgress = 0L
@@ -289,6 +308,7 @@ object RecommendedApkDownloader {
                     Files.move(staging.toPath(), finalFile.toPath(),
                         StandardCopyOption.REPLACE_EXISTING)
                 }
+                DownloadProvenance.write(finalFile, activeSource)
                 onProgress(bytes, total ?: bytes)
                 return Verified(finalFile, metadata.abi)
             } finally {
@@ -331,7 +351,7 @@ object RecommendedApkDownloader {
             transfer: ((DownloadAbi, Boolean) -> Verified)? = null,
         ): Candidate {
             val abi = architecture(asset.buildCode, asset.architecture, asset.url)
-            return Candidate(asset.url, abi, asset.buildCode == preferredArm64) { limit ->
+            return Candidate(asset.url, abi, asset.buildCode == preferredArm64, activeSource) { limit ->
                 val useResponseHints = abi == DownloadAbi.UNKNOWN
                 transfer?.invoke(limit, useResponseHints)
                     ?: downloadCandidate(asset.url, asset.type, asset.referer, sha256 = asset.sha256,
@@ -352,6 +372,9 @@ object RecommendedApkDownloader {
                 throw cancelled
             } catch (error: Exception) {
                 job?.ensureActive()
+                if (sourceStates[activeSource] == DownloadSourceState.DOWNLOADING) {
+                    sourceState(activeSource, DownloadSourceState.SEARCHING)
+                }
                 val reason = error.message?.take(180) ?: "unavailable"
                 status("Candidate rejected ($key): $reason")
                 failures += "$activeSource: $reason"
@@ -517,6 +540,16 @@ object RecommendedApkDownloader {
                 return null
             }
             fun matchesHost(domain: String) = provider == domain || provider.endsWith(".$domain")
+            activeSource = when {
+                matchesHost("apkmirror.com") -> "APKMirror"
+                listOf("apkpure.com", "apkpure.net", "winudf.com").any(::matchesHost) -> "APKPure"
+                matchesHost("uptodown.com") -> "Uptodown"
+                matchesHost("f-droid.org") -> "F-Droid"
+                matchesHost("aptoide.com") -> "Aptoide"
+                matchesHost("github.com") -> "GitHub Releases"
+                else -> provider.ifBlank { activeSource }
+            }
+            sourceState(activeSource, DownloadSourceState.SEARCHING)
             var originalVariantCovered = false
             val helper: (() -> File?)? = when {
                 matchesHost("apkmirror.com") -> ({
@@ -656,7 +689,7 @@ object RecommendedApkDownloader {
 
         val sources = listOf(
             Source("Morphe original link") { downloadOriginal() },
-            Source("APKPure version API") { chooseAssets(pure.getOrThrow()) },
+            Source("APKPure") { chooseAssets(pure.getOrThrow()) },
             Source("APKMirror") {
                 if ("apkmirror.com" in blockedHosts) throw IOException("APKMirror rate limited; skipped")
                 if (mirrorReleaseInspected) null else choose(
@@ -665,8 +698,8 @@ object RecommendedApkDownloader {
             },
             Source("Uptodown") { chooseAssets(uptodown.getOrThrow()) },
             Source("F-Droid") { chooseAssets(fdroidStable()) },
-            Source("Aptoide trusted API") { downloadAptoide() },
-            Source("APKPure direct fallback") {
+            Source("Aptoide") { downloadAptoide() },
+            Source("APKPure") {
                 val buildCodes = codes.toList().ifEmpty { listOf(-1L) }
                 chooseAssets(buildCodes.flatMap { code ->
                     val query = if (code > 0) "?versionCode=$code" else ""
@@ -676,17 +709,31 @@ object RecommendedApkDownloader {
                 })
             },
             Source("Official apps registry") { chooseAssets(official()) },
-            Source("GitHub releases") { chooseAssets(github()) },
+            Source("GitHub Releases") { chooseAssets(github()) },
         )
 
         for (source in sources) {
             job?.ensureActive()
             activeSource = source.name
+            if (source.name != "Morphe original link" && !(source.name == "APKMirror" && mirrorReleaseInspected)) {
+                sourceState(activeSource, DownloadSourceState.SEARCHING)
+            }
             status("Searching for ARM64 variant of $versionLabel")
             tryCandidate(source.name, source.run)?.let { return@withContext selected(it) }
+            finishSource()
+        }
+
+        fun tryFallback(): File? = selection.fallback { candidate, transfer ->
+            activeSource = candidate.source ?: "Fallback"
+            val result = tryCandidate(candidate.key, transfer)
+            if (result == null) {
+                deferredSources.remove(activeSource)
+                finishSource()
+            }
+            result
         }
         activeSource = "Fallback"
-        selection.fallback { candidate, transfer -> tryCandidate(candidate.key, transfer) }
+        tryFallback()
             ?.let { return@withContext selected(it) }
 
         if (requestedVersion == null) {
@@ -694,9 +741,11 @@ object RecommendedApkDownloader {
             val suggestedVersion = suggested.firstOrNull()?.version
             if (suggestedVersion != null) {
                 activeSource = "F-Droid"
+                sourceState(activeSource, DownloadSourceState.SEARCHING)
                 status("No stable release verified; trying F-Droid's suggested prerelease $suggestedVersion")
                 chooseAssets(suggested, expectedVersion = suggestedVersion)?.let { return@withContext selected(it) }
-                selection.fallback { candidate, transfer -> tryCandidate(candidate.key, transfer) }
+                finishSource()
+                tryFallback()
                     ?.let { return@withContext selected(it) }
             }
         }

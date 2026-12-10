@@ -1096,4 +1096,8 @@
     <string name="home_more_apps_subtitle">Community patches</string>
     <string name="community_patches_notice_title">Third-party patch sources</string>
     <string name="community_patches_notice_message">Community patch sources are made and maintained by their own authors. Morphe does not review or verify third-party patches, and is not responsible for their content or for what they do on your device.</string>
+    <string name="home_apk_info_download_source">Source</string>
+    <string name="home_apk_info_local_source">Local</string>
+    <string name="home_apk_info_search_sources">Searching</string>
+    <string name="home_apk_info_download_failed">Download failed</string>
 </resources>

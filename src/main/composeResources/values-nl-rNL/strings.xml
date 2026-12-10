@@ -1053,4 +1053,8 @@
     <string name="home_more_apps_subtitle">Community-patches</string>
     <string name="community_patches_notice_title">Patchbronnen van derden</string>
     <string name="community_patches_notice_message">Bronnen voor community-patches worden gemaakt en onderhouden door hun eigen auteurs. Morphe beoordeelt of verifieert patches van derden niet en is niet verantwoordelijk voor de inhoud ervan of voor wat ze op uw apparaat doen.</string>
+    <string name="home_apk_info_download_source">Bron</string>
+    <string name="home_apk_info_local_source">Lokaal</string>
+    <string name="home_apk_info_search_sources">Zoeken</string>
+    <string name="home_apk_info_download_failed">Download mislukt</string>
 </resources>

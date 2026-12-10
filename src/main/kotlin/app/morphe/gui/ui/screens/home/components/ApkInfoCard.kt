@@ -19,6 +19,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import app.morphe.engine.DownloadProvenance
 import app.morphe.engine.model.VersionStatus
 import app.morphe.engine.util.formatFileSize
 import app.morphe.gui.ui.components.FormFactorBadge
@@ -59,6 +60,42 @@ fun ApkInfoCard(
     onSelectPatchSource: ((String) -> Unit)? = null,
     isSimple: Boolean = false,
 ) {
+    ApkInfoCardContent(
+        apkInfo, onClearClick, modifier, patchSourceNames, selectedPatchSource, onSelectPatchSource, isSimple,
+    )
+}
+
+@Composable
+internal fun ApkDownloadCard(status: ApkDownloadStatus, onCancel: () -> Unit) {
+    val app = status.app
+    ApkInfoCardContent(
+        apkInfo = ApkInfo(
+            fileName = "",
+            filePath = "",
+            fileSize = 0,
+            appName = app.displayName,
+            packageName = app.packageName,
+            versionName = status.version ?: stringResource(Res.string.version_label_latest_stable),
+            versionCode = status.version?.let { app.requiredBuildCodes(it).singleOrNull() },
+            architectures = listOf("arm64-v8a"),
+            formFactor = app.formFactor,
+        ),
+        onClearClick = onCancel,
+        download = status,
+    )
+}
+
+@Composable
+private fun ApkInfoCardContent(
+    apkInfo: ApkInfo,
+    onClearClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    patchSourceNames: List<String> = emptyList(),
+    selectedPatchSource: String? = null,
+    onSelectPatchSource: ((String) -> Unit)? = null,
+    isSimple: Boolean = false,
+    download: ApkDownloadStatus? = null,
+) {
     val accents = MorpheTheme.colors
     val statusColorType = resolveStatusColorType(apkInfo.versionStatus, apkInfo.checksumStatus)
     val isWarningOrError = apkInfo.versionStatus == VersionStatus.EXPERIMENTAL ||
@@ -94,7 +131,10 @@ fun ApkInfoCard(
                     name = apkInfo.appName,
                     size = MorpheAvatarSize.LARGE,
                     accent = accentColor,
-                    icon = rememberAppIcon(listOf(AppIconSource.Apk(File(apkInfo.filePath))), packageName = apkInfo.packageName),
+                    icon = rememberAppIcon(
+                        if (download == null) listOf(AppIconSource.Apk(File(apkInfo.filePath))) else emptyList(),
+                        packageName = apkInfo.packageName,
+                    ),
                 )
 
                 Spacer(Modifier.width(14.dp))
@@ -128,7 +168,9 @@ fun ApkInfoCard(
 
                 MorpheIconButton(
                     icon = MorpheIcons.Close,
-                    contentDescription = stringResource(Res.string.home_apk_info_remove_description),
+                    contentDescription = stringResource(
+                        if (download != null && !download.failed) Res.string.cancel else Res.string.home_apk_info_remove_description
+                    ),
                     size = MorpheIconButtonSize.LARGE,
                     variant = MorpheIconButtonVariant.DANGER,
                     onClick = onClearClick,
@@ -230,7 +272,7 @@ fun ApkInfoCard(
                 }
                 TechDataCell(
                     label = stringResource(Res.string.home_apk_info_size_label),
-                    value = formatFileSize(apkInfo.fileSize, currentLocale()),
+                    value = if (download != null) downloadSize(download) else formatFileSize(apkInfo.fileSize, currentLocale()),
                     modifier = Modifier.weight(1f)
                 )
                 if (apkInfo.minSdk != null) {
@@ -242,7 +284,7 @@ fun ApkInfoCard(
                 }
             }
 
-            if (!isSimple && apkInfo.architectures.isNotEmpty()) {
+            if ((!isSimple || download != null) && apkInfo.architectures.isNotEmpty()) {
                 val deviceState by DeviceMonitor.state.collectAsState()
                 val deviceArch = deviceState.selectedDevice?.architecture
                 val hasMultipleArchs = apkInfo.architectures.size > 1
@@ -337,14 +379,55 @@ fun ApkInfoCard(
                 suggestedVersion = apkInfo.suggestedVersion,
                 requiredBuildCodes = apkInfo.requiredBuildCodes,
             )
-            if (statusDisplay != null) {
+            if (statusDisplay != null && download == null) {
                 StatusBar(
                     label = statusDisplay.label,
                     detail = statusDisplay.detail,
                     color = accentColor
                 )
             }
+            if (download == null) {
+                val source = remember(apkInfo.filePath, apkInfo.fileSize, apkInfo.versionCode) {
+                    DownloadProvenance.read(File(apkInfo.filePath))
+                }
+                ApkCardSourceLine(stringResource(Res.string.home_apk_info_download_source), borderColor) {
+                    MorpheBadge(
+                        text = source ?: stringResource(Res.string.home_apk_info_local_source),
+                        tone = MorpheBadgeTone.Primary,
+                    )
+                }
+            } else {
+                ApkCardSourceLine(stringResource(Res.string.home_apk_info_search_sources), borderColor) {
+                    download.sources.forEach { (name, state) -> DownloadSourceBadge(name, state) }
+                }
+                if (download.failed) {
+                    StatusBar(stringResource(Res.string.home_apk_info_download_failed), null, accents.error)
+                }
+            }
         }
+    }
+}
+
+@Composable
+private fun ApkCardSourceLine(label: String, borderColor: Color, content: @Composable FlowRowScope.() -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth().drawBehind {
+            drawLine(borderColor, Offset(20.dp.toPx(), 0f), Offset(size.width - 20.dp.toPx(), 0f))
+        }.padding(start = 23.dp, end = 20.dp, top = 10.dp, bottom = 10.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.Top,
+    ) {
+        Text(
+            text = label,
+            style = MorpheTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        FlowRow(
+            modifier = Modifier.weight(1f),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+            content = content,
+        )
     }
 }
 
