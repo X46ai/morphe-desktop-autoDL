@@ -63,6 +63,13 @@ final class GitHubReleaseResolver {
     static List<Candidate> search(String appName, String pkg, String version,
                                   String fileType, String[] abis,
                                   boolean allowPlainFallback) throws IOException {
+        return search(appName, pkg, version, fileType, abis, allowPlainFallback, () -> {});
+    }
+
+    static List<Candidate> search(String appName, String pkg, String version, String fileType,
+                                  String[] abis, boolean allowPlainFallback, Runnable checkActive)
+            throws IOException {
+        checkActive.run();
         Set<String> repos = new LinkedHashSet<>();
         // Search the package name in READMEs and the app name in repository
         // names together. Apps distributed only on GitHub often mention the
@@ -87,6 +94,7 @@ final class GitHubReleaseResolver {
                     HelperLog.error("GitHub package search failed", error);
                 }
             }
+            checkActive.run();
             if (nameSearch != null) {
                 try {
                     repos.addAll(nameSearch.get());
@@ -97,6 +105,7 @@ final class GitHubReleaseResolver {
         } finally {
             searchPool.shutdownNow();
         }
+        checkActive.run();
         if (repos.isEmpty() && appName != null && !appName.trim().isEmpty()) {
             repos.addAll(searchRepos(appName + " in:readme"));
         }
@@ -105,6 +114,7 @@ final class GitHubReleaseResolver {
         List<Candidate> candidates = new ArrayList<>();
         Set<String> seen = new LinkedHashSet<>();
         for (String repo : repos) {
+            checkActive.run();
             if (!seen.add(repo)) {
                 continue;
             }
@@ -162,14 +172,10 @@ final class GitHubReleaseResolver {
                     release.optString("name"), version)) {
                 continue;
             }
-            Candidate candidate = assetFor(release, target.canonical, fileType, abis,
-                    filter, target.kind, allowPlainFallback);
-            if (candidate != null) {
-                candidates.add(candidate);
-                if (noVersion(version)) {
-                    break;
-                }
-            }
+            List<Candidate> matching = assetsFor(release, target.canonical, fileType,
+                    abis, filter, target.kind, allowPlainFallback);
+            candidates.addAll(matching);
+            if (!matching.isEmpty() && noVersion(version)) break;
         }
         return candidates;
     }
@@ -184,6 +190,14 @@ final class GitHubReleaseResolver {
                                       String[] abis, String assetFilter,
                                       ReleaseRepo.Kind kind,
                                       boolean allowPlainFallback) {
+        List<Candidate> candidates = assetsFor(release, repo, fileType, abis,
+                assetFilter, kind, allowPlainFallback);
+        return candidates.isEmpty() ? null : candidates.get(0);
+    }
+
+    private static List<Candidate> assetsFor(JSONObject release, String repo, String fileType,
+                    String[] abis, String assetFilter, ReleaseRepo.Kind kind,
+                    boolean allowPlainFallback) {
         JSONArray assets;
         if (kind == ReleaseRepo.Kind.GITLAB) {
             JSONObject group = release.optJSONObject("assets");
@@ -191,9 +205,8 @@ final class GitHubReleaseResolver {
         } else {
             assets = release.optJSONArray("assets");
         }
-        if (assets == null) {
-            return null;
-        }
+        List<Candidate> results = new ArrayList<>();
+        if (assets == null) return results;
         String requested = fileType == null ? "" : fileType.toLowerCase(Locale.US);
         String[] order;
         if ("apks".equals(requested)) {
@@ -210,8 +223,7 @@ final class GitHubReleaseResolver {
         }
 
         for (String extension : order) {
-            Candidate best = null;
-            int bestScore = -1;
+            List<Candidate> extensionAssets = new ArrayList<>();
             for (int i = 0; i < assets.length(); i++) {
                 JSONObject asset = assets.optJSONObject(i);
                 if (asset == null) {
@@ -229,18 +241,14 @@ final class GitHubReleaseResolver {
                         && !name.toLowerCase(Locale.US).contains(assetFilter)) {
                     continue;
                 }
-                int score = abiScore(name, abis);
-                if (score > bestScore) {
-                    bestScore = score;
-                    best = new Candidate(repo, release.optString("tag_name"), name, url,
-                            extension);
-                }
+                extensionAssets.add(new Candidate(repo, release.optString("tag_name"), name,
+                        url, extension));
             }
-            if (best != null) {
-                return best;
-            }
+            extensionAssets.sort(java.util.Comparator.comparingInt(
+                    (Candidate asset) -> abiScore(asset.assetName, abis)).reversed());
+            results.addAll(extensionAssets);
         }
-        return null;
+        return results;
     }
 
     static int abiScore(String assetName, String[] abis) {

@@ -7,8 +7,11 @@
  */
 package app.morphe.engine
 
-import app.morphe.engine.apk.ApkInspectionResult
-import app.morphe.engine.apk.ApkInspector
+import app.morphe.engine.apk.DownloadAbi
+import app.morphe.engine.apk.DownloadArchiveInspector
+import app.morphe.engine.apk.DownloadArchiveInspector.normalizeVersion
+import app.morphe.engine.ApkCandidateSelection.Candidate
+import app.morphe.engine.ApkCandidateSelection.Verified
 import app.morphe.engine.downloadhelper.HelperFacade
 import app.morphe.engine.model.SupportedApp
 import app.morphe.engine.util.Logger
@@ -25,7 +28,7 @@ import java.net.URI
 import java.nio.file.AtomicMoveNotSupportedException
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
-import java.util.zip.ZipFile
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.ensureActive
@@ -41,15 +44,14 @@ import kotlin.coroutines.coroutineContext
 object RecommendedApkDownloader {
     private const val MAX_APK_BYTES = 1_000_000_000L
     private const val MAX_METADATA_BYTES = 3_000_000
-    private const val MAX_BASE_BYTES = 180_000_000L
     private const val OFFICIAL_INDEX =
         "https://raw.githubusercontent.com/GeneralZyonix/morphe-download-helper/main/docs/data/official-apps.json"
     private val unsafe = Regex("[^A-Za-z0-9._-]")
     private val json = Json { ignoreUnknownKeys = true }
 
     private class LandingPage(val url: String, val html: String) : IOException("HTML landing page")
-    private data class Validated(val format: String, val inspection: ApkInspectionResult)
-    private data class Source(val name: String, val run: () -> File)
+    private data class Validated(val format: String, val inspection: DownloadArchiveInspector.Result)
+    private data class Source(val name: String, val run: () -> File?)
 
     suspend fun download(
         app: SupportedApp,
@@ -63,10 +65,11 @@ object RecommendedApkDownloader {
         val pkg = app.packageName
         require(pkg.matches(Regex("[A-Za-z0-9_]+(\\.[A-Za-z0-9_]+)+"))) { "Invalid package name" }
         val wantedCodes = app.requiredBuildCodes(version)
-        val preferredArm64 = (app.versionAbiBuildCodes[version.removePrefix("v")]
-            ?: app.versionAbiBuildCodes[version])?.get(SupportedAbi.ARM64_V8A)
-        val codes = wantedCodes.sortedWith(compareBy<Int> { it != preferredArm64 }.thenBy { it })
-            .map(Int::toLong).toLongArray()
+        val abiCodes = (app.versionAbiBuildCodes[version.removePrefix("v")]
+            ?: app.versionAbiBuildCodes[version]).orEmpty()
+        val preferredArm64 = abiCodes[SupportedAbi.ARM64_V8A]
+            ?.takeIf { wantedCodes.isEmpty() || it in wantedCodes }?.toLong()
+        val codes = wantedCodes.sorted().map(Int::toLong).toLongArray()
         val destination = File(MorpheData.root, "downloaded-apks").apply {
             check(mkdirs() || isDirectory) { "Unable to create APK download directory" }
         }
@@ -88,32 +91,40 @@ object RecommendedApkDownloader {
             return x.isNotBlank() && y.isNotBlank() &&
                 (x == y || x.endsWith(".$y") || y.endsWith(".$x"))
         }
-        status("Requested $pkg $version; build codes: $wantedCodes; original URL: $originalUrl")
+        status("Requested architecture: arm64-v8a for $pkg $version; allowed build codes: $wantedCodes")
+        preferredArm64?.let { status("Preferred ARM64 build code: $it") }
+        val selection = ApkCandidateSelection({ job?.ensureActive() }, ::status)
 
         fun inspect(file: File): Validated {
             val kind = HelperFacade.detectArchive(file)
                 ?: throw IOException("Source returned a webpage or unrecognized archive")
-            val metadata = if (kind == "apk") ApkInspector.inspect(file)
-                else ApkInspector.inspect(file) ?: inspectBaseOfSplit(file, destination)
-            if (metadata == null) throw IOException("APK manifest could not be verified")
-            if (metadata.packageName != pkg) throw IOException(
-                "Wrong package: ${metadata.packageName}; expected $pkg")
-            if (normalize(metadata.versionName) != normalize(version)) throw IOException(
-                "Wrong version: ${metadata.versionName}; expected $version")
-            if (wantedCodes.isNotEmpty() && metadata.versionCode !in wantedCodes) throw IOException(
-                "Wrong build code: ${metadata.versionCode}; expected ${wantedCodes.sorted()}")
+            val metadata = DownloadArchiveInspector.inspect(file, kind) { job?.ensureActive() }
+            metadata.requireTarget(pkg, version, wantedCodes)
             return Validated(kind, metadata)
         }
 
-        // Do not trust cache filenames: inspect the manifest on every use.
+        fun selected(file: File): File {
+            status("Selected architecture: ${selection.architectureOf(file).label} (${file.name})")
+            return file
+        }
+
+        activeSource = "Cache"
         destination.listFiles { file -> file.isFile && file.name.startsWith(prefix) &&
             file.extension.lowercase() in setOf("apk", "xapk", "apkm", "apks") }
             ?.sortedByDescending(File::lastModified)?.forEach { file ->
-                if (runCatching { inspect(file) }.isSuccess) {
-                    status("Verified cached APK: ${file.absolutePath}")
-                    return@withContext file
+                try {
+                    val abi = inspect(file).inspection.abi
+                    status("Verified cached architecture: ${abi.label}")
+                    selection.cache(Verified(file, abi))
+                    if (abi == DownloadAbi.ARM64) return@withContext selected(file)
+                    if (abi == DownloadAbi.ARM32) status("Keeping cached armeabi-v7a as fallback")
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (error: Exception) {
+                    status("Rejected cached file ${file.name}: ${error.message}")
                 }
             }
+        selection.cachedSelection()?.let { return@withContext selected(it) }
 
         val blockedHosts = mutableSetOf<String>()
         fun providerKey(url: String): String = host(url).let { if (it == "apkmirror.com" || it.endsWith(".apkmirror.com")) "apkmirror.com" else it }
@@ -159,7 +170,10 @@ object RecommendedApkDownloader {
                 }
         }
 
+        val metadataCache = mutableMapOf<String, String>()
         fun fetchText(url: String, referer: String? = null): String {
+            job?.ensureActive()
+            metadataCache[url]?.let { return it }
             val http = connection(url, referer)
             try {
                 Logger.info("autoDL [$activeSource] HTTP ${http.responseCode} ${http.url}; type=${http.contentType}")
@@ -173,13 +187,23 @@ object RecommendedApkDownloader {
                 if (http.contentLengthLong > MAX_METADATA_BYTES) {
                     throw IOException("Metadata response too large")
                 }
-                return readMetadata(http)
+                return readMetadata(http).also {
+                    if (metadataCache.size < 12) metadataCache[url] = it
+                }
             } finally {
                 http.disconnect()
             }
         }
 
-        fun downloadCandidate(url: String, type: String, referer: String? = null, followLanding: Boolean = false, sha256: String? = null): File {
+        fun downloadCandidate(
+            url: String,
+            type: String,
+            referer: String? = null,
+            followLanding: Boolean = false,
+            sha256: String? = null,
+            limit: DownloadAbi,
+            useResponseHints: Boolean,
+        ): Verified {
             job?.ensureActive()
             val suffix = type.lowercase().takeIf { it in setOf("apk", "xapk", "apkm", "apks") }
                 ?: "apk"
@@ -200,6 +224,25 @@ object RecommendedApkDownloader {
                     if (followLanding) throw LandingPage(http.url.toString(), readMetadata(http))
                     throw IOException("Provider returned a webpage/API response, not an APK")
                 }
+                val finalUrl = http.url.toString()
+                if (isApkCube(finalUrl)) throw IOException("APKCube skipped by policy")
+                if (useResponseHints) {
+                    val filename = http.getHeaderField("Content-Disposition")?.substringAfter("filename", "")
+                    val hint = DownloadAbi.hint(filename).takeUnless { it == DownloadAbi.UNKNOWN }
+                        ?: urlAbi(finalUrl)
+                    if (hint == DownloadAbi.UNKNOWN && selection.hasVerifiedUniversal()) {
+                        throw IOException("Opaque download skipped with verified ARM64 compatibility")
+                    }
+                    if (hint == DownloadAbi.UNSUPPORTED) {
+                        throw IOException("Download metadata indicates unsupported architecture")
+                    }
+                    if ((hint == DownloadAbi.ARM32 && limit != DownloadAbi.ARM32) ||
+                        (hint == DownloadAbi.UNIVERSAL && limit == DownloadAbi.UNKNOWN)) {
+                        status("Download metadata indicates ${hint.label}")
+                        throw ApkCandidateSelection.DeferredArchitecture(hint)
+                    }
+                }
+                if (!selection.startPayload(finalUrl)) throw IOException("Download URL already attempted")
                 val total = http.contentLengthLong.takeIf { it > 0 }
                 if (total != null && total > MAX_APK_BYTES) throw IOException("APK exceeds 1 GB")
                 status("Downloading from ${http.url.host}: ${http.url}")
@@ -229,9 +272,10 @@ object RecommendedApkDownloader {
                 status("Validating downloaded archive ($bytes bytes) from ${http.url.host}")
                 if (sha256 != null && !HelperFacade.verifySha256(staging, sha256)) throw IOException("Uptodown SHA-256 mismatch")
                 val validated = inspect(staging)
-                Logger.info("autoDL verified package=${validated.inspection.packageName}, version=${validated.inspection.versionName}, build=${validated.inspection.versionCode}")
+                val metadata = validated.inspection
+                Logger.info("autoDL verified package=${metadata.packageName}, version=${metadata.version}, build=${metadata.code}")
                 val finalFile = File(destination,
-                    "$prefix${validated.inspection.versionCode ?: "unknown"}.${validated.format}")
+                    "$prefix${metadata.code ?: "unknown"}-${metadata.abi.name.lowercase()}.${validated.format}")
                 try {
                     Files.move(staging.toPath(), finalFile.toPath(),
                         StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
@@ -240,174 +284,248 @@ object RecommendedApkDownloader {
                         StandardCopyOption.REPLACE_EXISTING)
                 }
                 onProgress(bytes, total ?: bytes)
-                return finalFile
+                return Verified(finalFile, metadata.abi)
             } finally {
                 http.disconnect()
                 staging.delete()
             }
         }
 
-        val fetcher = object : HelperFacade.Fetcher {
-            override fun get(url: String, referer: String?): String =
-                fetchText(url, referer)
-            override fun download(url: String, referer: String?, name: String,
-                                  ver: String, fileType: String): File =
-                downloadCandidate(url, fileType, referer)
+        fun <T> attemptSource(block: () -> T): Lazy<Result<T>> = lazy {
+            try {
+                Result.success(block())
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                Result.failure(error)
+            }
         }
 
-        fun downloadOfficial(): File {
-            // OfficialApps.java from the helper provides the registry schema and host allowlist.
-            // Fetching the same registry at runtime means upstream data updates do not need a JAR.
+        fun architecture(code: Long, metadata: String?, url: String): DownloadAbi {
+            val buildAbis = abiCodes.filterValues { it.toLong() == code }.keys
+            val providerAbi = DownloadAbi.hint(metadata)
+            // Providers can publish several ABIs with the same version code.
+            if (providerAbi != DownloadAbi.UNKNOWN) return providerAbi
+            if (buildAbis.isNotEmpty()) {
+                return DownloadAbi.fromLibraries(buildAbis.map {
+                    when (it) {
+                        SupportedAbi.ARM64_V8A -> "arm64-v8a"
+                        SupportedAbi.ARMEABI_V7A -> "armeabi-v7a"
+                        SupportedAbi.X86_64 -> "x86_64"
+                        SupportedAbi.X86 -> "x86"
+                    }
+                }.toSet())
+            }
+            return urlAbi(url)
+        }
+
+        fun candidate(
+            asset: HelperFacade.Candidate,
+            mayBeLandingPage: Boolean = false,
+            transfer: ((DownloadAbi, Boolean) -> Verified)? = null,
+        ): Candidate {
+            val abi = architecture(asset.buildCode, asset.architecture, asset.url)
+            return Candidate(asset.url, abi, asset.buildCode == preferredArm64, mayBeLandingPage) { limit ->
+                val useResponseHints = abi == DownloadAbi.UNKNOWN
+                transfer?.invoke(limit, useResponseHints)
+                    ?: downloadCandidate(asset.url, asset.type, asset.referer, sha256 = asset.sha256,
+                        limit = limit, useResponseHints = useResponseHints)
+            }
+        }
+
+        fun asset(url: String, type: String = "apk", code: Long = -1, abi: String? = null,
+                  referer: String? = null): HelperFacade.Candidate =
+            HelperFacade.Candidate(url, type, referer, code, abi, null)
+
+        val failures = mutableListOf<String>()
+        fun <T> tryCandidate(key: String, block: () -> T): T? {
+            job?.ensureActive()
+            return try {
+                block()
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                job?.ensureActive()
+                val reason = error.message?.take(180) ?: "unavailable"
+                status("Candidate rejected ($key): $reason")
+                failures += "$activeSource: $reason"
+                null
+            }
+        }
+
+        fun choose(candidates: List<Candidate>): File? {
+            for (candidate in selection.ranked(candidates)) {
+                tryCandidate(candidate.key) { selection.consider(candidate) }?.let { return it }
+            }
+            return null
+        }
+
+        fun chooseAssets(assets: List<HelperFacade.Candidate>): File? =
+            choose(assets.mapNotNull { tryCandidate(it.url) { candidate(it) } })
+
+        val sdk = System.getProperty("morphe.autodl.androidSdk")?.toIntOrNull()?.coerceIn(19, 99) ?: 35
+
+        val fetcher = object : HelperFacade.Fetcher {
+            override fun get(url: String, referer: String?): String = fetchText(url, referer)
+            override fun download(url: String, referer: String?, name: String,
+                                  ver: String, fileType: String): File =
+                throw IOException("Unexpected file transfer during resolution")
+        }
+
+        fun mirrorCandidate(asset: HelperFacade.Candidate): Candidate = candidate(asset) { limit, useResponseHints ->
+            // The upstream helper resolves the variant and key pages just before its transfer.
+            var result: Verified? = null
+            val transfer = object : HelperFacade.Fetcher by fetcher {
+                override fun download(url: String, referer: String?, name: String,
+                                      ver: String, fileType: String): File =
+                    downloadCandidate(url, fileType, referer, limit = limit, useResponseHints = useResponseHints)
+                        .also { result = it }.file
+            }
+            HelperFacade.apkMirrorDownload(asset, pkg, app.displayName, version, sdk, transfer)
+            checkNotNull(result) { "APKMirror did not return a file" }
+        }
+
+        val pure by attemptSource { HelperFacade.apkPure(pkg, version, codes) }
+        val uptodown by attemptSource { HelperFacade.uptodown(pkg, version, codes) { job?.ensureActive() } }
+        val fdroid by attemptSource { HelperFacade.fdroid(pkg, version, codes, fetcher) }
+        val githubResults = mutableMapOf<String?, Lazy<Result<List<HelperFacade.Candidate>>>>()
+        fun github(repo: String? = null): List<HelperFacade.Candidate> =
+            githubResults.getOrPut(repo) {
+                attemptSource { HelperFacade.github(pkg, app.displayName, version, repo) { job?.ensureActive() } }
+            }.value.getOrThrow()
+
+        fun official(): List<HelperFacade.Candidate> {
             val root = json.parseToJsonElement(fetchText(OFFICIAL_INDEX)) as? JsonObject
                 ?: throw IOException("Invalid official-apps index")
-            val entries = root["apps"] as? JsonObject
-                ?: throw IOException("Official-apps index contains no apps")
-            val entry = entries[pkg] as? JsonObject
+            val entry = (root["apps"] as? JsonObject)?.get(pkg) as? JsonObject
                 ?: throw IOException("No official download for this package")
             val allowed = (root["allowedHosts"] as? JsonArray).orEmpty().mapNotNull {
                 (it as? JsonPrimitive)?.contentOrNull?.lowercase()
             }
-            val candidates = mutableListOf<String>()
-            val variants = entry["variants"] as? JsonArray
-            if (variants != null) {
-                val parsed = variants.mapNotNull { it as? JsonObject }
-                candidates += parsed.filter {
-                    it.string("abi") == "arm64-v8a" || it.string("abi") == "universal"
-                }.mapNotNull { it.string("url") }
-            }
-            entry.string("url")?.let(candidates::add)
-            if (candidates.isEmpty()) throw IOException("Official app has no direct APK URL")
             val latestOnly = entry["latestOnly"]?.jsonPrimitive?.booleanOrNull ?: true
             val knownName = entry.string("latestVersionName")
             val knownCode = entry.long("latestVersionCode")
-            if (latestOnly && knownName != null && normalize(knownName) != normalize(version)
+            if (latestOnly && knownName != null && normalizeVersion(knownName) != normalizeVersion(version)
                 && (knownCode == null || knownCode !in codes)) {
                 throw IOException("Official source offers a different app version")
             }
-            var last: Exception? = null
-            for (url in candidates) {
+            val variants = (entry["variants"] as? JsonArray).orEmpty().filterIsInstance<JsonObject>()
+            return (variants + entry).mapNotNull { item ->
+                val url = item.string("url") ?: return@mapNotNull null
                 val host = URI(url).host?.lowercase()
                 if (host == null || allowed.none { host == it || host.endsWith(".$it") }) {
-                    last = IOException("Official download host not allowlisted")
-                    continue
+                    status("Rejected official download host: $host")
+                    return@mapNotNull null
                 }
-                try { return downloadCandidate(url, "apk") }
-                catch (e: Exception) { last = e }
+                asset(url, typeFromUrl(url), item.long("versionCode") ?: -1, item.string("abi"))
             }
-            throw IOException("Official source unavailable: ${last?.message}")
         }
 
-        fun downloadAptoide(): File {
-            // Equivalent to Download Helper's trusted-only v7 Aptoide resolver.
-            val search = json.parseToJsonElement(fetchText(
-                "https://ws75.aptoide.com/api/7/apps/search?query=$pkg&limit=10"))
-                as? JsonObject ?: throw IOException("Aptoide search invalid")
-            val list = ((search["datalist"] as? JsonObject)?.get("list") as? JsonArray).orEmpty()
-            val entry = list.mapNotNull { it as? JsonObject }.firstOrNull {
-                it.string("package") == pkg
-            } ?: throw IOException("Aptoide package missing")
-            fun matches(file: JsonObject?): Boolean {
-                if (file == null) return false
-                val name = file.string("vername")
-                val code = file.long("vercode")
-                return (codes.isEmpty() || (code != null && code in codes)) &&
-                    (name.isNullOrBlank() || normalize(name) == normalize(version))
-            }
-            var file = entry["file"] as? JsonObject
-            if (!matches(file)) {
-                val variants = json.parseToJsonElement(fetchText(
-                    "https://ws75.aptoide.com/api/7/listAppVersions?package_name=$pkg&limit=50"))
-                    as? JsonObject
-                file = (variants?.get("list") as? JsonArray).orEmpty()
-                    .mapNotNull { (it as? JsonObject)?.get("file") as? JsonObject }
-                    .firstOrNull(::matches)
-            }
-            if (!matches(file)) throw IOException("Version not on Aptoide")
-            val rank = (file?.get("malware") as? JsonObject)?.string("rank")
-            if (!rank.equals("TRUSTED", ignoreCase = true)) {
-                throw IOException("Aptoide file is not marked TRUSTED")
-            }
-            val url = file?.string("path") ?: file?.string("path_alt")
-                ?: throw IOException("Aptoide download URL missing")
-            return downloadCandidate(url, "apk", "https://aptoide.com")
+        fun aptoideMatches(file: JsonObject): Boolean {
+            val code = file.long("vercode")
+            val name = file.string("vername")
+            return (codes.isEmpty() || code != null && code in codes) &&
+                (name.isNullOrBlank() || normalizeVersion(name) == normalizeVersion(version)) &&
+                (file["malware"] as? JsonObject)?.string("rank").equals("TRUSTED", ignoreCase = true)
         }
 
-
-        /**
-         * Resolve the exact link advertised by Morphe for this selected version before consulting
-         * any helper provider. HTML landing pages are navigated only through download-related
-         * links discovered on that page; the APK manifest remains the final authority.
-         */
-        fun downloadUptodown(): File {
-            var last: Exception? = null
-            for (type in listOf("apk", "xapk")) {
-                job?.ensureActive()
-                try {
-                    val asset = HelperFacade.uptodown(pkg, version, type)
-                    return downloadCandidate(asset.url, asset.type, sha256 = asset.referer)
-                } catch (e: kotlinx.coroutines.CancellationException) { throw e }
-                catch (e: Exception) { last = e }
+        val aptoide by attemptSource {
+            val searchUrl = "https://ws75.aptoide.com/api/7/apps/search?query=$pkg&limit=10"
+            val search = tryCandidate(searchUrl) {
+                json.parseToJsonElement(fetchText(searchUrl)) as? JsonObject
             }
-            throw IOException("Uptodown unavailable", last)
+            val searchList = ((search?.get("datalist") as? JsonObject)?.get("list") as? JsonArray).orEmpty()
+            val versionsUrl = "https://ws75.aptoide.com/api/7/listAppVersions?package_name=$pkg&limit=50"
+            val versions = tryCandidate(versionsUrl) {
+                json.parseToJsonElement(fetchText(versionsUrl)) as? JsonObject
+            }
+            val versionList = (versions?.get("list") as? JsonArray)
+                ?: ((versions?.get("datalist") as? JsonObject)?.get("list") as? JsonArray)
+            (searchList.filterIsInstance<JsonObject>().filter { it.string("package") == pkg } +
+                versionList.orEmpty().filterIsInstance<JsonObject>()).mapNotNull { item ->
+                if (item.string("package")?.let { it != pkg } == true) return@mapNotNull null
+                val file = item["file"] as? JsonObject ?: return@mapNotNull null
+                if (!aptoideMatches(file)) return@mapNotNull null
+                val code = file.long("vercode") ?: -1
+                val hardware = file["hardware"] as? JsonObject
+                val abi = listOfNotNull(file["abi"], file["architectures"], file["cpu"],
+                    hardware?.get("cpus"), hardware?.get("abi")).joinToString(" ")
+                val url = file.string("path") ?: file.string("path_alt")
+                val id = item.long("id")
+                val details = id?.let { "https://ws75.aptoide.com/api/7/getApp?app_id=$it" }
+                if (url != null) {
+                    candidate(asset(url, typeFromUrl(url), code, abi, "https://aptoide.com"))
+                } else if (details != null) {
+                    candidate(asset(details, code = code, abi = abi)) { limit, useResponseHints ->
+                        val root = json.parseToJsonElement(fetchText(details)) as? JsonObject
+                        val nodes = root?.get("nodes") as? JsonObject
+                        val meta = nodes?.get("meta") as? JsonObject
+                        val upload = meta?.get("data") as? JsonObject
+                        val uploadFile = upload?.get("file") as? JsonObject
+                        if (upload?.string("package") != pkg || uploadFile == null ||
+                            !aptoideMatches(uploadFile) || uploadFile.long("vercode") != code) {
+                            throw IOException("Aptoide upload does not match the requested trusted build")
+                        }
+                        val direct = uploadFile.string("path") ?: uploadFile.string("path_alt")
+                            ?: throw IOException("Aptoide download URL missing")
+                        downloadCandidate(direct, typeFromUrl(direct), "https://aptoide.com",
+                            limit = limit, useResponseHints = useResponseHints)
+                    }
+                } else null
+            }
         }
 
-        fun downloadGitHub(repo: String? = null): File {
-            var last: Exception? = null
-            for (asset in HelperFacade.github(pkg, app.displayName, version, repo)) {
-                job?.ensureActive()
-                try { return downloadCandidate(asset.url, asset.type) }
-                catch (e: kotlinx.coroutines.CancellationException) { throw e }
-                catch (e: Exception) { last = e }
-            }
-            throw IOException("No verified GitHub release", last)
-        }
+        var mirrorReleaseInspected = false
 
-        fun downloadOriginal(): File {
+        fun downloadOriginal(): File? {
             val url = originalUrl?.takeIf(String::isNotBlank) ?: app.downloadUrl(version)
                 ?: throw IOException("Morphe provided no download URL for $pkg $version")
             if (isApkCube(url)) throw IOException("APKCube skipped by policy")
             val resolved = DownloadUrlResolver.resolveRedirects(url, patchSources = patchSourceHeaders)
             if (isApkCube(resolved)) throw IOException("APKCube skipped by policy")
-            val pending = ArrayDeque<Pair<String, String?>>()
+            val pending = ArrayDeque<Triple<String, String?, String?>>()
             status("Original URL: $url -> $resolved")
             val provider = host(resolved)
             fun matchesHost(domain: String) = provider == domain || provider.endsWith(".$domain")
-            val helper: (() -> File)? = when {
+            var originalVariantCovered = false
+            val helper: (() -> File?)? = when {
                 matchesHost("apkmirror.com") -> ({
-                    val sdk = System.getProperty("morphe.autodl.androidSdk")?.toIntOrNull()?.coerceIn(19, 99) ?: 35
-                    HelperFacade.apkMirrorFromUrl(pkg, app.displayName, version, codes,
-                        arrayOf("arm64-v8a", "armeabi-v7a", "universal"), sdk, fetcher, resolved)
+                    val variants = HelperFacade.apkMirror(pkg, app.displayName, version, codes, sdk, fetcher, resolved)
+                    mirrorReleaseInspected = variants.isNotEmpty()
+                    val originalPath = URI(resolved).path.removeSuffix("download/").trimEnd('/')
+                    originalVariantCovered = variants.any { URI(it.url).path.trimEnd('/') == originalPath }
+                    choose(variants.map(::mirrorCandidate))
                 })
-                matchesHost("apkpure.com") || matchesHost("apkpure.net") || matchesHost("winudf.com") -> ({
-                    val asset = HelperFacade.apkPure(pkg, version, codes)
-                    downloadCandidate(asset.url, asset.type, asset.referer)
+                matchesHost("apkpure.com") || matchesHost("apkpure.net") || matchesHost("winudf.com") ->
+                    ({ chooseAssets(pure.getOrThrow()) })
+                matchesHost("uptodown.com") -> ({ chooseAssets(uptodown.getOrThrow()) })
+                matchesHost("github.com") -> ({
+                    chooseAssets(github(URI(resolved).path.trim('/').split('/').take(2).joinToString("/")))
                 })
-                matchesHost("uptodown.com") -> ({ downloadUptodown() })
-                matchesHost("github.com") -> ({ downloadGitHub(URI(resolved).path.trim('/').split('/').take(2).joinToString("/")) })
-                matchesHost("f-droid.org") -> ({ HelperFacade.fdroid(pkg, version, codes, fetcher) })
-                matchesHost("aptoide.com") -> ({ downloadAptoide() })
+                matchesHost("f-droid.org") -> ({ chooseAssets(fdroid.getOrThrow()) })
+                matchesHost("aptoide.com") -> ({ choose(aptoide.getOrThrow()) })
                 else -> null
             }
             if (helper != null) {
                 status("Using Download Helper resolver for $provider")
-                try { return helper() }
-                catch (cancelled: kotlinx.coroutines.CancellationException) { throw cancelled }
-                catch (error: Exception) {
-                    Logger.warn("autoDL helper for $provider failed: ${error.message}")
-                    if (providerKey(resolved) in blockedHosts) throw error
+                tryCandidate(resolved, helper)?.let { return it }
+                if (originalVariantCovered || providerKey(resolved) in blockedHosts) return null
+                if (matchesHost("apkmirror.com") && !mirrorReleaseInspected &&
+                    (resolved.contains("-android-apk-download/") || resolved.contains("/download/?key="))) {
+                    choose(listOf(mirrorCandidate(asset(resolved, "apkm"))))?.let { return it }
                 }
             }
             status("Using targeted generic resolver for $provider")
-            pending.add(resolved.substringBefore('#') to null)
+            pending.add(Triple(resolved.substringBefore('#'), null, null))
             val visited = mutableSetOf<String>()
             val failures = mutableListOf<String>()
 
-            fun landingLinks(pageUrl: String, html: String): List<String> {
+            fun landingLinks(pageUrl: String, html: String): List<Pair<String, String?>> {
                 fun resolve(href: String): String? = runCatching {
                     URI(pageUrl).resolve(href.replace("&amp;", "&").replace("&#38;", "&").replace("\\/", "/"))
                         .toString().substringBefore('#')
                 }.getOrNull()?.takeIf { it.startsWith("https://", true) }
-                val links = mutableListOf<Pair<String, Int>>()
+                val links = mutableListOf<Triple<String, String?, Int>>()
                 val attr = Regex("""(?is)\b([\w-]+)\s*=\s*["']([^"']*)["']""")
                 val tags = Regex("""(?is)<(a|button)\b([^>]*)>(.*?)</\1\s*>""")
                 for (match in tags.findAll(html)) {
@@ -426,137 +544,126 @@ object RecommendedApkDownloader {
                     val explicit = attrs.containsKey("download") || attrs.containsKey("data-download-url")
                     if (!binary && !explicit && !(button && download)) continue
                     if (!sameProvider(pageUrl, link) && !binary && !explicit && !(button && download)) continue
-                    links += link to (if (button && download) 100 else if (explicit) 90 else 80)
+                    val abi = listOfNotNull(label, attrs["data-abi"], attrs["data-architecture"],
+                        attrs["title"], attrs["download"]).joinToString(" ")
+                    links += Triple(link, abi, if (button && download) 100 else if (explicit) 90 else 80)
                 }
                 val embedded = Regex("""(?is)["'](?:downloadUrl|download_url|fileUrl|file_url|apkUrl|apk_url)["']\s*:\s*["']([^"']+)["']""")
-                for (match in embedded.findAll(html)) resolve(match.groupValues[1])?.let { links += it to 85 }
-                return links.sortedByDescending { it.second }.map { it.first }.distinct().take(3)
+                for (match in embedded.findAll(html)) resolve(match.groupValues[1])?.let { links += Triple(it, null, 85) }
+                return links.sortedWith(compareBy<Triple<String, String?, Int>> {
+                    architecture(-1, it.second, it.first)
+                }.thenByDescending { it.third }).distinctBy { it.first }.take(8).map { it.first to it.second }
+            }
+
+            fun transferLandingCandidate(
+                url: String,
+                referer: String?,
+                limit: DownloadAbi,
+                useResponseHints: Boolean,
+                visitedPages: MutableSet<String> = mutableSetOf(),
+            ): Verified {
+                if (visitedPages.size >= 8 || !visitedPages.add(url)) {
+                    throw IOException("Download action traversal limit reached")
+                }
+                try {
+                    return downloadCandidate(url, typeFromUrl(url), referer, followLanding = true,
+                        limit = limit, useResponseHints = useResponseHints)
+                } catch (page: LandingPage) {
+                    if (limit == DownloadAbi.UNKNOWN) throw page
+                    var deferred: ApkCandidateSelection.DeferredArchitecture? = null
+                    for ((link, metadata) in landingLinks(page.url, page.html)) {
+                        val abi = architecture(-1, metadata, link)
+                        if (abi == DownloadAbi.UNSUPPORTED) continue
+                        if (abi == DownloadAbi.ARM32 && limit == DownloadAbi.UNIVERSAL) {
+                            deferred = ApkCandidateSelection.DeferredArchitecture(abi)
+                            continue
+                        }
+                        try {
+                            return transferLandingCandidate(link, page.url, limit,
+                                abi == DownloadAbi.UNKNOWN, visitedPages)
+                        } catch (error: ApkCandidateSelection.DeferredArchitecture) {
+                            deferred = error
+                        } catch (error: IOException) {
+                            status("Download action rejected: ${error.message}")
+                        }
+                    }
+                    throw deferred ?: IOException("No compatible download action on ${page.url}")
+                }
             }
 
             while (pending.isNotEmpty() && visited.size < 8) {
                 job?.ensureActive()
-                val (candidate, referer) = pending.removeFirst()
-                if (!visited.add(candidate)) continue
+                val (url, referer, abi) = pending.removeFirst()
+                if (!visited.add(url)) continue
                 try {
-                    status("Checking $candidate")
-                    val type = Regex("""(?i)\.(xapk|apkm|apks)(?:[?#]|$)""").find(candidate)
-                        ?.groupValues?.get(1) ?: "apk"
-                    return downloadCandidate(candidate, type, referer, followLanding = true)
+                    status("Checking $url")
+                    val type = typeFromUrl(url)
+                    selection.consider(candidate(asset(url, type, abi = abi, referer = referer), mayBeLandingPage = true) { limit, useResponseHints ->
+                        transferLandingCandidate(url, referer, limit, useResponseHints)
+                    })?.let { return it }
                 } catch (page: LandingPage) {
                     visited.add(page.url.substringBefore('#'))
-                    val links = landingLinks(page.url, page.html).filter { it !in visited }
+                    val links = landingLinks(page.url, page.html).filter { it.first !in visited }
                     status("Found ${links.size} explicit download actions on ${page.url}")
-                    for (link in links.asReversed()) pending.addFirst(link to page.url)
+                    for ((link, hint) in links.asReversed()) pending.addFirst(Triple(link, page.url, hint))
                     if (links.isEmpty()) failures += "No explicit download action on ${page.url}"
-                } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                } catch (cancelled: CancellationException) {
                     throw cancelled
                 } catch (error: Exception) {
-                    failures += "${candidate.take(120)}: ${error.message}"
-                    Logger.warn("autoDL [$activeSource] $candidate: ${error.message}")
-                    if (providerKey(candidate) in blockedHosts) throw error
-
+                    status("Candidate rejected ($url): ${error.message}")
+                    failures += "Morphe original link: ${error.message}"
+                    if (providerKey(url) in blockedHosts) throw error
                 }
             }
-            throw IOException("Morphe source did not provide a verified APK: " +
-                failures.takeLast(4).joinToString(" | "))
+            return null
         }
 
         val sources = listOf(
             Source("Morphe original link") { downloadOriginal() },
-            Source("APKPure version API") {
-                val candidate = HelperFacade.apkPure(pkg, version, codes)
-                downloadCandidate(candidate.url, candidate.type, candidate.referer)
-            },
+            Source("APKPure version API") { chooseAssets(pure.getOrThrow()) },
             Source("APKMirror") {
                 if ("apkmirror.com" in blockedHosts) throw IOException("APKMirror rate limited; skipped")
-                val sdk = System.getProperty("morphe.autodl.androidSdk")?.toIntOrNull()
-                    ?.coerceIn(19, 99) ?: 35
-                HelperFacade.apkMirror(pkg, app.displayName, version, codes,
-                    arrayOf("arm64-v8a", "armeabi-v7a", "universal"), sdk, fetcher)
+                if (mirrorReleaseInspected) null else choose(
+                    HelperFacade.apkMirror(pkg, app.displayName, version, codes, sdk, fetcher, null)
+                        .map(::mirrorCandidate))
             },
-            Source("Uptodown") { downloadUptodown() },
-            Source("F-Droid") { HelperFacade.fdroid(pkg, version, codes, fetcher) },
-            Source("Aptoide trusted API") { downloadAptoide() },
+            Source("Uptodown") { chooseAssets(uptodown.getOrThrow()) },
+            Source("F-Droid") { chooseAssets(fdroid.getOrThrow()) },
+            Source("Aptoide trusted API") { choose(aptoide.getOrThrow()) },
             Source("APKPure direct fallback") {
-                val code = codes.firstOrNull()
-                val codePart = if (code != null) "?versionCode=$code" else ""
-                try {
-                    downloadCandidate("https://d.apkpure.com/b/APK/$pkg$codePart", "apk")
-                } catch (_: IOException) {
-                    downloadCandidate("https://d.apkpure.com/b/XAPK/$pkg$codePart", "xapk")
-                }
+                val buildCodes = codes.toList().ifEmpty { listOf(-1L) }
+                chooseAssets(buildCodes.flatMap { code ->
+                    val query = if (code > 0) "?versionCode=$code" else ""
+                    listOf("APK", "XAPK").map { type ->
+                        asset("https://d.apkpure.com/b/$type/$pkg$query", type.lowercase(), code)
+                    }
+                })
             },
-            Source("Official apps registry") { downloadOfficial() },
-            Source("GitHub releases") { downloadGitHub() },
+            Source("Official apps registry") { chooseAssets(official()) },
+            Source("GitHub releases") { chooseAssets(github()) },
         )
 
-        val errors = mutableListOf<String>()
         for (source in sources) {
             job?.ensureActive()
             activeSource = source.name
-            status("Looking for $version")
-            try {
-                val file = source.run()
-                status("Verified and saved ${file.absolutePath}")
-                return@withContext file
-            } catch (cancelled: kotlinx.coroutines.CancellationException) {
-                throw cancelled
-            } catch (e: Exception) {
-                val reason = e.message?.take(180) ?: "unavailable"
-                errors += "${source.name}: $reason"
-                Logger.warn("autoDL ${source.name}: $reason; trying next provider if available")
-            }
+            status("Searching for ARM64 variant of $version")
+            tryCandidate(source.name, source.run)?.let { return@withContext selected(it) }
         }
+        activeSource = "Fallback"
+        selection.fallback { candidate, transfer -> tryCandidate(candidate.key, transfer) }
+            ?.let { return@withContext selected(it) }
+
         throw IOException("No verified build found for $pkg $version. " +
-            errors.joinToString(" | "))
+            failures.distinct().takeLast(16).joinToString(" | "))
     }
 
-    /** Uses Download Helper's archive detection rules, then validates the contained base APK. */
-    private fun inspectBaseOfSplit(archive: File, tempDir: File): ApkInspectionResult? {
-        return try {
-            ZipFile(archive).use { zip ->
-                val entries = zip.entries().asSequence().filter {
-                    !it.isDirectory && it.name.lowercase().endsWith(".apk")
-                }.sortedWith(compareBy<java.util.zip.ZipEntry> {
-                    val name = it.name.substringAfterLast('/').lowercase()
-                    when {
-                        name == "base.apk" -> 0
-                        name.startsWith("base-") -> 1
-                        name.startsWith("split_config") -> 3
-                        else -> 2
-                    }
-                }).take(24).toList()
-                for (entry in entries) {
-                    if (entry.size > MAX_BASE_BYTES) continue
-                    val base = File.createTempFile("morphe-base-", ".apk", tempDir)
-                    try {
-                        var count = 0L
-                        zip.getInputStream(entry).use { input ->
-                            base.outputStream().use { output ->
-                                val buffer = ByteArray(32 * 1024)
-                                while (true) {
-                                    val n = input.read(buffer)
-                                    if (n < 0) break
-                                    count += n
-                                    if (count > MAX_BASE_BYTES) throw IOException("Split base APK too large")
-                                    output.write(buffer, 0, n)
-                                }
-                            }
-                        }
-                        ApkInspector.inspect(base)?.let { return it }
-                    } finally {
-                        base.delete()
-                    }
-                }
-                null
-            }
-        } catch (_: Exception) {
-            null
-        }
+    private fun urlAbi(url: String): DownloadAbi = URI(url).let {
+        DownloadAbi.hint(it.path.orEmpty() + "?" + it.query.orEmpty())
     }
 
-    private fun normalize(s: String?): String =
-        s.orEmpty().trim().replace(" ", "").trimStart('v', 'V')
+    private fun typeFromUrl(url: String): String =
+        URI(url).path.orEmpty().substringAfterLast('.', "apk").lowercase()
+            .takeIf { it in setOf("apk", "apks", "apkm", "xapk") } ?: "apk"
 
     private fun JsonObject.string(key: String): String? =
         (get(key) as? JsonPrimitive)?.contentOrNull

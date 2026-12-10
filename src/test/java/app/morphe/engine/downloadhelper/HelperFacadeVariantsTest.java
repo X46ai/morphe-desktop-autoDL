@@ -1,0 +1,49 @@
+package app.morphe.engine.downloadhelper;
+
+import java.io.File;
+import java.util.ArrayList;
+import java.util.List;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class HelperFacadeVariantsTest {
+    @Test
+    void apkMirrorFindsSiblingVariantsFromTheOriginalVariantLink() throws Exception {
+        String release = "https://www.apkmirror.com/apk/example/app/app-1-2-release/";
+        var requests = new ArrayList<String>();
+        var candidates = HelperFacade.apkMirror("com.example.app", "Example", "1.2", new long[]{101, 102},
+                35, new HelperFacade.Fetcher() {
+                    @Override public String get(String url, String referer) {
+                        requests.add(url);
+                        return row("v7", "APK", 101, "armeabi-v7a")
+                                + row("v8", "BUNDLE", 102, "arm64-v8a")
+                                + row("multi", "APK", 102, "armeabi-v7a, arm64-v8a")
+                                + row("unwanted", "APK", 103, "arm64-v8a");
+                    }
+
+                    @Override public File download(String url, String referer, String pkg,
+                                                   String version, String type) {
+                        throw new AssertionError("Variant resolution must only fetch metadata");
+                    }
+                }, release + "app-v7-android-apk-download/");
+
+        assertEquals(List.of(release), requests);
+        assertEquals(3, candidates.size());
+        assertEquals("armeabi-v7a", candidates.get(0).architecture);
+        assertEquals("apkm", candidates.get(1).type);
+        assertEquals("arm64-v8a", candidates.get(1).architecture);
+        assertTrue(candidates.get(2).architecture.contains("armeabi-v7a, arm64-v8a"));
+    }
+
+    private static String row(String variant, String kind, int code, String abi) {
+        return """
+                <div class="table-row">
+                  <a href="/apk/example/app/app-1-2-release/app-%s-android-apk-download/">Download</a>
+                  <span class="colorLightBlack">%d</span><span class="apkm-badge">%s</span>
+                  <div>%s</div>
+                </div>
+                """.formatted(variant, code, kind, abi);
+    }
+}

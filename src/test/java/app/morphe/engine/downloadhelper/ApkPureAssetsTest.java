@@ -80,4 +80,21 @@ public class ApkPureAssetsTest {
                 instagram(), "", new long[]{385811006L}, true);
         assertEquals("XAPK", asset.type);
     }
+
+    @Test
+    public void exposesAllAllowedBuildsAndNativeCodeBeforeAnyTransfer() throws Exception {
+        JSONArray response = new JSONArray()
+                .put(item("1.2", 101, "APK").put("native_code", new JSONArray().put("armeabi-v7a")))
+                .put(item("1.2", 999, "XAPK").put("native_code", new JSONArray().put("arm64-v8a")))
+                .put(item("1.2", 102, "XAPK").put("native_code", new JSONArray().put("arm64-v8a")))
+                .put(item("1.2", 102, "APK").put("native_code", new JSONArray().put("armeabi-v7a")));
+        var candidates = ApkPureAssets.candidates(response, "1.2", new long[]{102, 101});
+
+        assertEquals(3, candidates.size());
+        assertEquals(101, candidates.get(0).buildCode);
+        assertEquals("xapk", candidates.get(1).type);
+        assertEquals(102, candidates.get(1).buildCode);
+        assertTrue(candidates.get(1).architecture.contains("arm64-v8a"));
+        assertTrue(candidates.get(2).architecture.contains("armeabi-v7a"));
+    }
 }

@@ -2,8 +2,10 @@ package app.morphe.engine.downloadhelper;
 
 import java.io.File;
 import java.io.IOException;
-import java.net.URLDecoder;
-import java.nio.charset.StandardCharsets;
+import java.net.URI;
+import java.util.ArrayList;
+import java.util.List;
+import org.json.JSONObject;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.concurrent.TimeUnit;
@@ -23,7 +25,15 @@ public final class HelperFacade {
         public final String url;
         public final String type;
         public final String referer;
-        public Candidate(String url, String type, String referer) {
+        public final long buildCode;
+        public final String architecture;
+        public final String sha256;
+
+        public Candidate(String url, String type, String referer, long buildCode,
+                         String architecture, String sha256) {
+            this.buildCode = buildCode;
+            this.architecture = architecture;
+            this.sha256 = sha256;
             this.url = url;
             this.type = type;
             this.referer = referer;
@@ -39,25 +49,32 @@ public final class HelperFacade {
 
     private HelperFacade() {}
 
-    public static Candidate apkPure(String pkg, String version, long[] codes)
-            throws IOException {
-        ApkPureAssets.Asset asset = ApkPureSource.resolveAsset(
-            pkg, version, codes, "apk", new ApkPureSource.Host() {
-                @Override public OkHttpClient metadataClient() { return METADATA_HTTP; }
-                @Override public boolean isSplitType(String type) {
-                    return "xapk".equalsIgnoreCase(type) || "apks".equalsIgnoreCase(type)
-                        || "apkm".equalsIgnoreCase(type);
-                }
-                @Override public boolean allowSplitArchive() { return true; }
-                @Override public boolean preferGitHubRelease() { return false; }
-            });
-        return new Candidate(asset.url, asset.type.toLowerCase(java.util.Locale.ROOT),
-                             "https://apkpure.com/");
+    static String abiHint(JSONObject... objects) {
+        List<String> values = new ArrayList<>();
+        for (JSONObject object : objects) {
+            if (object == null) continue;
+            for (String key : List.of("abi", "abis", "architecture", "architectures",
+                    "nativecode", "nativeCode", "native_code", "cpuAbi", "cpu_abi", "cpu", "arch")) {
+                Object value = object.opt(key);
+                if (value != null && !JSONObject.NULL.equals(value)) values.add(value.toString());
+            }
+        }
+        return String.join(" ", values);
     }
 
-    public static File fdroid(String pkg, String version, long[] codes, Fetcher fetcher)
+    public static List<Candidate> apkPure(String pkg, String version, long[] codes)
             throws IOException {
-        return FdroidSource.resolve(pkg, version, codes, "apk", new FdroidSource.Host() {
+        return ApkPureAssets.candidates(ApkPureSource.versions(pkg, new ApkPureSource.Host() {
+            @Override public OkHttpClient metadataClient() { return METADATA_HTTP; }
+            @Override public boolean isSplitType(String type) { return SplitSearchPlan.isSplitType(type); }
+            @Override public boolean allowSplitArchive() { return true; }
+            @Override public boolean preferGitHubRelease() { return false; }
+        }), version, codes);
+    }
+
+    public static List<Candidate> fdroid(String pkg, String version, long[] codes, Fetcher fetcher)
+            throws IOException {
+        return FdroidSource.candidates(pkg, version, codes, new FdroidSource.Host() {
             @Override public String httpGet(String url, String referer) throws IOException {
                 return fetcher.get(url, referer);
             }
@@ -79,16 +96,50 @@ public final class HelperFacade {
         });
     }
 
-    public static File apkMirror(String pkg, String appName, String version, long[] codes,
-                                 String[] abis, int deviceSdk, Fetcher fetcher)
-            throws IOException {
-        return apkMirrorFromUrl(pkg, appName, version, codes, abis, deviceSdk, fetcher, null);
+    private static final class VariantsFound extends IOException {
+        final List<Candidate> candidates;
+        VariantsFound(List<Candidate> candidates) { this.candidates = candidates; }
     }
 
-    public static File apkMirrorFromUrl(String pkg, String appName, String version, long[] codes,
-                                 String[] abis, int deviceSdk, Fetcher fetcher, String originalUrl)
+    public static List<Candidate> apkMirror(String pkg, String name, String version, long[] codes,
+                                            int sdk, Fetcher fetcher, String originalUrl)
             throws IOException {
-        ApkMirrorSource.Host host = new ApkMirrorSource.Host() {
+        String release = null;
+        if (originalUrl != null) {
+            // A Morphe link may already point at a particular variant or its key page.
+            Matcher path = Pattern.compile("^(/apk/[^/]+/[^/]+/[^/]+-release/)").matcher(
+                    URI.create(originalUrl).getPath());
+            if (path.find()) release = URI.create(originalUrl).resolve(path.group(1)).toString();
+            else release = originalUrl;
+        }
+        ApkMirrorSource.Host host = mirrorHost(name, version, pkg, codes, sdk, fetcher);
+        try {
+            if (release == null) {
+                ApkMirrorSource.search(pkg, version, "apk", new String[]{"arm64-v8a"}, host);
+            } else {
+                host.chooseVariant(host.httpGet(release, null), "apk",
+                        new String[]{"arm64-v8a"}, codes, sdk, true);
+            }
+        } catch (VariantsFound found) {
+            return found.candidates;
+        }
+        throw new IOException("No compatible APKMirror variants");
+    }
+
+    public static File apkMirrorDownload(Candidate candidate, String pkg, String name,
+                                         String version, int sdk, Fetcher fetcher)
+            throws IOException {
+        ApkMirrorSource.Host host = mirrorHost(name, version, pkg, new long[0], sdk, fetcher);
+        if (candidate.url.contains("/download/?key=")) {
+            return ApkMirrorSource.keyPage(candidate.url, pkg, version, candidate.type, true, host);
+        }
+        return ApkMirrorSource.variantPage(candidate.url, pkg, version, candidate.type,
+                !"apk".equals(candidate.type), host);
+    }
+
+    private static ApkMirrorSource.Host mirrorHost(String appName, String version, String pkg,
+                                                   long[] codes, int deviceSdk, Fetcher fetcher) {
+        return new ApkMirrorSource.Host() {
                 private String knownAppUrl;
                 @Override public String appName() { return appName; }
                 @Override public long[] versionCodes() { return codes; }
@@ -97,13 +148,21 @@ public final class HelperFacade {
                 @Override public ApkMirrorSearch.Variant chooseVariant(
                     String html, String type, String[] architecture, long[] required,
                     int sdk, boolean allowSplit) throws IOException {
-                    return ApkMirrorSearch.chooseVariantInfo(
-                        html, type, architecture, required, sdk, allowSplit);
+                    List<ApkMirrorSearch.Variant> rows = ApkMirrorSearch.sameBuild(
+                            ApkMirrorSearch.compatibleVariants(html, sdk, allowSplit), required, -1);
+                    List<Candidate> candidates = new ArrayList<>();
+                    for (ApkMirrorSearch.Variant row : rows) {
+                        candidates.add(new Candidate(
+                                URI.create("https://www.apkmirror.com/").resolve(row.url).toString(),
+                                row.bundle ? "apkm" : "apk", null, row.versionCode, row.abi, null));
+                    }
+                    throw new VariantsFound(candidates);
                 }
                 @Override public String httpGet(String url, String referer) throws IOException {
                     String html = fetcher.get(url, referer);
                     // Preserve upstream resolver, but normalize release discovery only on app index pages.
-                    if (url.matches("https://www\\.apkmirror\\.com/apk/[^/]+/[^/]+/?")) {
+                    if (ApkMirrorSearch.findVersionUrl(html, ApkMirrorSearch.appPath(url), version) == null
+                            && url.matches("https://www\\.apkmirror\\.com/apk/[^/]+/[^/]+/?")) {
                         java.util.regex.Matcher m = Pattern.compile(
                             "(/apk/[^/]+/[^/]+/)([^/\\s\"<>]+?)-(\\d+(?:-\\d+)+)(?:-[a-zA-Z0-9-]+)?-release/",
                             Pattern.CASE_INSENSITIVE).matcher(html);
@@ -144,40 +203,27 @@ public final class HelperFacade {
                     return fetcher.download(url, referer, name, ver, type);
                 }
             };
-        if (originalUrl != null) {
-            if (originalUrl.contains("/download/?key=")) {
-                return ApkMirrorSource.keyPage(originalUrl, pkg, version, "apk", true, host);
-            }
-            if (originalUrl.contains("-android-apk-download/")) {
-                return ApkMirrorSource.variantPage(originalUrl, pkg, version, "apk", true, host);
-            }
-            String html = host.httpGet(originalUrl, null);
-            ApkMirrorSearch.Variant variant = host.chooseVariant(html, "apk", abis, codes, deviceSdk, true);
-            if (variant == null) throw new IOException("No matching APKMirror variant on original page");
-            return ApkMirrorSource.variantPage(java.net.URI.create(originalUrl).resolve(variant.url).toString(),
-                pkg, version, "apk", variant.bundle, host);
-        }
-        return ApkMirrorSource.search(pkg, version, "apk", abis, host);
     }
 
-    public static Candidate uptodown(String pkg, String version, String type) throws IOException {
-        UptodownApi.Prepared p = UptodownApi.prepare(pkg, normalize(version), type);
-        return new Candidate(p.download.url, p.release.kindFile, p.download.sha256);
+    public static List<Candidate> uptodown(String pkg, String version, long[] codes,
+                                            Runnable checkActive) throws IOException {
+        return UptodownApi.candidates(pkg, normalize(version), codes, checkActive);
     }
 
     public static boolean verifySha256(File file, String hash) {
         return UptodownApi.verifySha256(file, hash);
     }
 
-    public static java.util.List<Candidate> github(String pkg, String name, String version, String repo)
+    public static java.util.List<Candidate> github(String pkg, String name, String version,
+                                                   String repo, Runnable checkActive)
             throws IOException {
         String[] abis = {"arm64-v8a", "armeabi-v7a", "universal"};
         java.util.List<GitHubReleaseResolver.Candidate> found = repo == null
-            ? GitHubReleaseResolver.search(name, pkg, version, "apk", abis)
+            ? GitHubReleaseResolver.search(name, pkg, version, "apk", abis, true, checkActive)
             : GitHubReleaseResolver.findInRepo(repo, version, "apk", abis);
         java.util.List<Candidate> result = new java.util.ArrayList<>();
         for (GitHubReleaseResolver.Candidate asset : found)
-            result.add(new Candidate(asset.assetUrl, asset.fileType, null));
+            result.add(new Candidate(asset.assetUrl, asset.fileType, null, -1, asset.assetName, null));
         return result;
     }
 

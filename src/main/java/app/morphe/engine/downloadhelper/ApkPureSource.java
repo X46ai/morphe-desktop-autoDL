@@ -42,6 +42,30 @@ final class ApkPureSource {
                                             long[] versionCodes,
                                             String fileType, Host host)
             throws IOException {
+        JSONArray list = versions(pkg, host);
+        boolean splitRequested = host.isSplitType(fileType);
+        ApkPureAssets.Asset best = ApkPureAssets.pick(
+                list, version, versionCodes, splitRequested);
+        if (best == null) {
+            throw new IOException(splitRequested
+                    ? "No split archive found for this version on APKPure"
+                    : "Requested version not found on APKPure");
+        }
+        if (best.split() && !host.allowSplitArchive() && !splitRequested) {
+            throw new IOException(
+                    "APKPure only has a split archive for this version");
+        }
+        if (best.split() && host.preferGitHubRelease() && !splitRequested) {
+            throw new IOException("APKPure only has a split archive; "
+                    + "keeping the GitHub release for this patch source");
+        }
+
+        HelperLog.info("APKPure API asset: " + best.versionName
+                + " code=" + best.versionCode
+                + " type=" + best.type + " size=" + best.size);
+        return best;
+    }
+    static JSONArray versions(String pkg, Host host) throws IOException {
         String url = API + "?package_name="
                 + URLEncoder.encode(pkg, "UTF-8") + "&hl=en";
         Request request = new Request.Builder()
@@ -77,26 +101,6 @@ final class ApkPureSource {
             throw new IOException("APKPure API returned no versions");
         }
 
-        boolean splitRequested = host.isSplitType(fileType);
-        ApkPureAssets.Asset best = ApkPureAssets.pick(
-                list, version, versionCodes, splitRequested);
-        if (best == null) {
-            throw new IOException(splitRequested
-                    ? "No split archive found for this version on APKPure"
-                    : "Requested version not found on APKPure");
-        }
-        if (best.split() && !host.allowSplitArchive() && !splitRequested) {
-            throw new IOException(
-                    "APKPure only has a split archive for this version");
-        }
-        if (best.split() && host.preferGitHubRelease() && !splitRequested) {
-            throw new IOException("APKPure only has a split archive; "
-                    + "keeping the GitHub release for this patch source");
-        }
-
-        HelperLog.info("APKPure API asset: " + best.versionName
-                + " code=" + best.versionCode
-                + " type=" + best.type + " size=" + best.size);
-        return best;
+        return list;
     }
 }

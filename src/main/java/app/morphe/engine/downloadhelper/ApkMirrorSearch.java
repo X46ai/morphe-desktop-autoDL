@@ -598,7 +598,7 @@ final class ApkMirrorSearch {
                     && (contains(requestedCodes, candidate.versionCode)
                     || (!wantsExactBuild && candidate.versionCode == inferredCode));
             boolean hasAbi = preferredAbi != null
-                    && preferredAbi.equalsIgnoreCase(candidate.abi);
+                    && Arrays.stream(candidate.abi.split(", ")).anyMatch(preferredAbi::equalsIgnoreCase);
             boolean universal = "universal".equalsIgnoreCase(candidate.abi);
 
             if (!candidate.bundle) {
@@ -814,8 +814,10 @@ final class ApkMirrorSearch {
     private static String rowAbi(String row) {
         Matcher matcher = Pattern.compile(
                 "(arm64-v8a|armeabi-v7a|x86_64|x86|universal)",
-                Pattern.CASE_INSENSITIVE).matcher(row);
-        return matcher.find() ? matcher.group(1).toLowerCase(Locale.US) : "";
+                Pattern.CASE_INSENSITIVE).matcher(row.replaceAll("<[^>]+>", " "));
+        java.util.Set<String> abis = new java.util.LinkedHashSet<>();
+        while (matcher.find()) abis.add(matcher.group(1).toLowerCase(Locale.US));
+        return String.join(", ", abis);
     }
 
     private static String rowDpi(String row) {

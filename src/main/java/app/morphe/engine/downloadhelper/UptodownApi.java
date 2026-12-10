@@ -93,9 +93,12 @@ final class UptodownApi {
         final String url;
         final String sha256;
 
-        Download(String url, String sha256) {
+        final JSONObject metadata;
+
+        Download(String url, String sha256, JSONObject metadata) {
             this.url = url;
             this.sha256 = sha256;
+            this.metadata = metadata;
         }
     }
 
@@ -195,6 +198,57 @@ final class UptodownApi {
                 : "Requested version " + requested + " not found on Uptodown");
     }
 
+    static java.util.List<HelperFacade.Candidate> candidates(
+            String pkg, String version, long[] codes, Runnable checkActive) throws IOException {
+        checkActive.run();
+        App app = resolve(pkg);
+        String base = app.slug.endsWith("/")
+                ? app.slug.substring(0, app.slug.length() - 1) : app.slug;
+        java.util.List<HelperFacade.Candidate> results = new java.util.ArrayList<>();
+        java.util.Set<Long> seen = new java.util.HashSet<>();
+        boolean sawVersion = false;
+        IOException failure = null;
+        for (int page = 1; page <= 50; page++) {
+            checkActive.run();
+            JSONArray items;
+            try {
+                items = json(browserGet(base + "/apps/" + app.appId
+                        + "/versions/" + page)).optJSONArray("data");
+            } catch (IOException error) {
+                if (results.isEmpty()) throw error;
+                break;
+            }
+            if (items == null || items.length() == 0) break;
+            boolean foundVersion = false;
+            for (int i = 0; i < items.length(); i++) {
+                JSONObject item = items.optJSONObject(i);
+                if (item == null || !version.equalsIgnoreCase(item.optString("version").trim()))
+                    continue;
+                foundVersion = true;
+                long id = item.optLong("fileID", 0);
+                if (id <= 0 || !seen.add(id)) continue;
+                long code = item.optLong("versionCode", item.optLong("version_code", -1));
+                if (code > 0 && codes.length > 0 &&
+                        java.util.Arrays.stream(codes).noneMatch(wanted -> wanted == code)) continue;
+                checkActive.run();
+                try {
+                    Download download = resolveDownload(app, id);
+                    results.add(new HelperFacade.Candidate(download.url,
+                            normalizeKind(item.optString("kindFile", "apk")), null, code,
+                            HelperFacade.abiHint(item, download.metadata), download.sha256));
+                } catch (IOException error) {
+                    if (error.getMessage() != null && error.getMessage().contains("HTTP 429"))
+                        throw error;
+                    failure = error;
+                }
+            }
+            if (sawVersion && !foundVersion) break;
+            sawVersion |= foundVersion;
+        }
+        if (results.isEmpty() && failure != null) throw failure;
+        return results;
+    }
+
     /**
      * Uptodown's web download page only serves the latest release. If the
      * request pins an older version, opening that page can only lead to a
@@ -255,7 +309,7 @@ final class UptodownApi {
         if (TextUtils.isEmpty(url)) {
             throw new IOException("Uptodown returned no download URL");
         }
-        return new Download(url, data.optString("sha256", ""));
+        return new Download(url, data.optString("sha256", ""), data);
     }
 
     static boolean verifySha256(File file, String expected) {

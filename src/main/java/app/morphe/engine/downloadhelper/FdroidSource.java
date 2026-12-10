@@ -31,6 +31,29 @@ final class FdroidSource {
     private FdroidSource() {
     }
 
+    static java.util.List<HelperFacade.Candidate> candidates(String pkg, String version,
+            long[] codes, Host host) throws IOException {
+        String body = host.httpGet("https://f-droid.org/api/v1/packages/"
+                + URLEncoder.encode(pkg, "UTF-8"), null);
+        try {
+            JSONArray packages = new JSONObject(body).getJSONArray("packages");
+            java.util.List<HelperFacade.Candidate> results = new java.util.ArrayList<>();
+            for (int i = 0; i < packages.length(); i++) {
+                JSONObject entry = packages.getJSONObject(i);
+                long code = entry.optLong("versionCode", -1);
+                if (code <= 0 || !host.matchesRequestedVersion(
+                        entry.optString("versionName"), code, version, codes)) continue;
+                String name = entry.optString("apkName", pkg + "_" + code + ".apk");
+                if (!name.matches("[A-Za-z0-9._+-]+\\.apk")) continue;
+                results.add(new HelperFacade.Candidate("https://f-droid.org/repo/" + name, "apk",
+                        "https://f-droid.org", code, HelperFacade.abiHint(entry), null));
+            }
+            return results;
+        } catch (JSONException e) {
+            throw new IOException("F-Droid response parse failed", e);
+        }
+    }
+
     static File resolve(String pkg, String version, long[] versionCodes,
                         String fileType, Host host) throws IOException {
         String apiUrl = "https://f-droid.org/api/v1/packages/"

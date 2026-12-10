@@ -1,0 +1,141 @@
+package app.morphe.engine
+
+import app.morphe.engine.ApkCandidateSelection.Candidate
+import app.morphe.engine.ApkCandidateSelection.Verified
+import app.morphe.engine.apk.DownloadAbi
+import java.io.File
+import java.io.IOException
+import kotlinx.coroutines.CancellationException
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertNull
+
+class ApkCandidateSelectionTest {
+    private val transfers = mutableListOf<String>()
+    private var cancelled = false
+    private val selection = ApkCandidateSelection(
+        { if (cancelled) throw CancellationException("Test cancellation") }, {},
+    )
+
+    private fun candidate(name: String, hint: DownloadAbi, actual: DownloadAbi = hint,
+                          preferred: Boolean = false) = Candidate(name, hint, preferred) {
+        transfers += name
+        Verified(File(name), actual)
+    }
+
+    private fun provider(vararg candidates: Candidate): File? =
+        selection.ranked(candidates.toList()).firstNotNullOfOrNull(selection::consider)
+
+    private fun fallback(): File? = selection.fallback { _, transfer -> transfer() }
+
+    @Test
+    fun `ARM64 split outranks earlier ARM32 standalone when provider metadata is available`() {
+        val result = provider(
+            candidate("v7.apk", DownloadAbi.ARM32),
+            candidate("v8.xapk", DownloadAbi.ARM64),
+        )
+        assertEquals(File("v8.xapk"), result)
+        assertEquals(listOf("v8.xapk"), transfers)
+    }
+
+    @Test
+    fun `known ARM64 build is tried before architecture-only matches`() {
+        assertEquals(File("morphe.apkm"), provider(
+            candidate("plain.apk", DownloadAbi.UNKNOWN, DownloadAbi.ARM64),
+            candidate("labeled.apk", DownloadAbi.ARM64),
+            candidate("morphe.apkm", DownloadAbi.ARM64, preferred = true),
+        ))
+        assertEquals(listOf("morphe.apkm"), transfers)
+    }
+
+    @Test
+    fun `known ARM32 link from first provider is deferred while searching later providers`() {
+        assertNull(provider(candidate("first.apk", DownloadAbi.ARM32)))
+        assertEquals(File("second.apk"), provider(candidate("second.apk", DownloadAbi.ARM64)))
+        assertEquals(listOf("second.apk"), transfers)
+    }
+
+    @Test
+    fun `cached ARM32 is kept during online search and ARM64 cache is immediately reusable`() {
+        selection.cache(Verified(File("cached-v7.apk"), DownloadAbi.ARM32))
+        assertNull(selection.cachedSelection())
+        assertEquals(File("online.apk"), provider(candidate("online.apk", DownloadAbi.ARM64)))
+        assertEquals(File("online.apk"), selection.cachedSelection())
+    }
+
+    @Test
+    fun `cached or already downloaded ARM32 avoids another transfer after search`() {
+        assertNull(provider(candidate("opaque-url", DownloadAbi.UNKNOWN, DownloadAbi.ARM32)))
+        assertNull(provider(candidate("v7.apk", DownloadAbi.ARM32)))
+        assertEquals(File("opaque-url"), fallback())
+        assertEquals(listOf("opaque-url"), transfers)
+    }
+
+    @Test
+    fun `only fallback is downloaded when ARM64 search yields nothing`() {
+        val v7 = candidate("v7.apk", DownloadAbi.ARM32)
+        assertNull(provider(v7, v7))
+        assertEquals(File("v7.apk"), fallback())
+        assertEquals(listOf("v7.apk"), transfers)
+    }
+
+    @Test
+    fun `universal precedes ARM32 and architecture independent remains usable`() {
+        assertNull(provider(candidate("v7.apk", DownloadAbi.ARM32), candidate("universal.apk", DownloadAbi.UNIVERSAL)))
+        assertNull(provider(candidate("no-libs.apk", DownloadAbi.UNKNOWN, DownloadAbi.INDEPENDENT)))
+        assertEquals(File("universal.apk"), fallback())
+        assertEquals(listOf("no-libs.apk", "universal.apk"), transfers)
+    }
+
+    @Test
+    fun `an ARM64 option from a later provider avoids a universal transfer`() {
+        assertNull(provider(candidate("universal.apk", DownloadAbi.UNIVERSAL)))
+        assertEquals(File("v8.apk"), provider(candidate("v8.apk", DownloadAbi.ARM64)))
+        assertEquals(listOf("v8.apk"), transfers)
+    }
+
+    @Test
+    fun `header hint defers opaque URL before reading its payload`() {
+        val opaque = Candidate("opaque", DownloadAbi.UNKNOWN) { limit ->
+            if (limit != DownloadAbi.ARM32) throw ApkCandidateSelection.DeferredArchitecture(DownloadAbi.ARM32)
+            transfers += "opaque"
+            Verified(File("selected.apk"), DownloadAbi.ARM32)
+        }
+        assertNull(provider(opaque))
+        assertNull(provider(opaque))
+        assertEquals(emptyList(), transfers)
+        assertEquals(File("selected.apk"), fallback())
+    }
+
+    @Test
+    fun `unsupported or unverifiable candidates are never accepted`() {
+        assertNull(provider(candidate("x86.apk", DownloadAbi.UNSUPPORTED)))
+        assertFailsWith<IOException> {
+            provider(candidate("unknown.apk", DownloadAbi.UNKNOWN))
+        }
+        assertNull(fallback())
+    }
+
+    @Test
+    fun `cancellation interrupts candidate search and transfer without using fallback`() {
+        assertNull(provider(candidate("v7.apk", DownloadAbi.ARM32)))
+        assertFailsWith<CancellationException> {
+            provider(Candidate("v8.apk", DownloadAbi.ARM64) {
+                cancelled = true
+                Verified(File("v8.apk"), DownloadAbi.ARM64)
+            })
+        }
+        assertFailsWith<CancellationException> { provider(candidate("other.apk", DownloadAbi.ARM64)) }
+        assertFailsWith<CancellationException> { fallback() }
+        assertEquals(emptyList(), transfers)
+    }
+    @Test
+    fun `verified universal avoids speculative opaque transfers while known ARM64 remains eligible`() {
+        assertNull(provider(candidate("first", DownloadAbi.UNKNOWN, DownloadAbi.UNIVERSAL)))
+        assertNull(provider(candidate("opaque-alternative", DownloadAbi.UNKNOWN, DownloadAbi.ARM64)))
+        assertEquals(File("labeled.apk"), provider(candidate("labeled.apk", DownloadAbi.ARM64)))
+        assertEquals(listOf("first", "labeled.apk"), transfers)
+    }
+
+}

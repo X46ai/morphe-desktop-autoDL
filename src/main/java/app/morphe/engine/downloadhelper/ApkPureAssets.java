@@ -85,6 +85,23 @@ final class ApkPureAssets {
         return splitRequested ? null : splitFallback;
     }
 
+    static java.util.List<HelperFacade.Candidate> candidates(
+            JSONArray list, String version, long[] codes) {
+        java.util.List<HelperFacade.Candidate> results = new java.util.ArrayList<>();
+        for (int i = 0; i < list.length(); i++) {
+            JSONObject item = list.optJSONObject(i);
+            if (item == null) continue;
+            long code = parseCode(item.optString("version_code"));
+            if (!matches(item.optString("version_name"), code, version, codes)) continue;
+            JSONObject asset = item.optJSONObject("asset");
+            if (asset == null || asset.optString("url").isBlank()) continue;
+            results.add(new HelperFacade.Candidate(asset.optString("url"),
+                    asset.optString("type", "apk").toLowerCase(java.util.Locale.ROOT),
+                    "https://apkpure.com/", code, HelperFacade.abiHint(item, asset), null));
+        }
+        return results;
+    }
+
     private static boolean matches(String actualName, long actualCode,
                                    String requestedName, long[] requestedCodes) {
         if (requestedCodes != null && requestedCodes.length > 0
