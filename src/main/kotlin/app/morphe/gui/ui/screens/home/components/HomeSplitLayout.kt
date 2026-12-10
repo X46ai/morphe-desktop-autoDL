@@ -54,7 +54,7 @@ internal fun HomeSplitLayout(
     var downloadJob by remember { mutableStateOf<Job?>(null) }
     var downloadStatus by remember { mutableStateOf<ApkDownloadStatus?>(null) }
 
-    val downloadVersion: (SupportedApp, String, String?) -> Unit = { app, version, originalUrl ->
+    val downloadVersion: (SupportedApp, String?, String?) -> Unit = { app, version, originalUrl ->
         if (downloadJob == null) {
             val status = ApkDownloadStatus(app, version)
             downloadStatus = status
