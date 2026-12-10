@@ -50,6 +50,53 @@ class HelperFacadeVariantsTest {
                 url.replace("32-android-apk-download", "32-arm64-android-apk-download"), variant));
     }
 
+    @Test
+    void latestApkMirrorUsesTheStableReleaseOnTheSuppliedAppPage() throws Exception {
+        String appUrl = "https://www.apkmirror.com/apk/example/app/";
+        var requests = new ArrayList<String>();
+        var candidates = HelperFacade.apkMirror("com.example.app", "Example", "", new long[0],
+                99, new HelperFacade.Fetcher() {
+                    @Override public String get(String url, String referer) {
+                        requests.add(url);
+                        if (!url.equals(appUrl)) return row("v8", "APK", 102, "arm64-v8a");
+                        return """
+                                <a class="fontBlack" href="/apk/example/app/app-2-beta-release/">2 beta</a>
+                                <a class="fontBlack" href="/apk/example/app/app-1-2-release/">1.2</a>
+                                """;
+                    }
+                    @Override public File download(String url, String referer, String pkg,
+                                                   String version, String type) {
+                        throw new AssertionError("Only metadata is expected");
+                    }
+                }, appUrl);
+
+        assertEquals(List.of(appUrl, appUrl + "app-1-2-release/"), requests);
+        assertEquals(1, candidates.size());
+        assertEquals("arm64-v8a", candidates.get(0).architecture);
+    }
+
+    @Test
+    void fdroidKeepsTheSuggestedPrereleaseAndItsVariantsForAnExplicitFallback() throws Exception {
+        var candidates = HelperFacade.fdroid("com.example.app", "", new long[0], new HelperFacade.Fetcher() {
+            @Override public String get(String url, String referer) {
+                return """
+                        {"suggestedVersionCode": 12, "packages": [
+                          {"versionName":"3-beta","versionCode":30},
+                          {"versionName":"2-beta","versionCode":11},
+                          {"versionName":"2-beta","versionCode":12},
+                          {"versionName":"1","versionCode":10}
+                        ]}
+                        """;
+            }
+            @Override public File download(String url, String referer, String pkg,
+                                           String version, String type) {
+                throw new AssertionError("Only metadata is expected");
+            }
+        });
+        assertEquals(List.of(12L, 11L, 10L), candidates.stream().map(it -> it.buildCode).toList());
+        assertEquals(List.of("2-beta", "2-beta", "1"), candidates.stream().map(it -> it.version).toList());
+    }
+
     private static String row(String variant, String kind, int code, String abi) {
         return """
                 <div class="table-row">

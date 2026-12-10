@@ -92,12 +92,14 @@ final class ApkPureAssets {
             JSONObject item = list.optJSONObject(i);
             if (item == null) continue;
             long code = parseCode(item.optString("version_code"));
-            if (!matches(item.optString("version_name"), code, version, codes)) continue;
+            String name = item.optString("version_name").trim();
+            if (version.isEmpty() && (!ReleaseVersion.isStable(name) || item.optBoolean("is_beta"))) continue;
+            if (!matches(name, code, version, codes)) continue;
             JSONObject asset = item.optJSONObject("asset");
             if (asset == null || asset.optString("url").isBlank()) continue;
             results.add(new HelperFacade.Candidate(asset.optString("url"),
                     asset.optString("type", "apk").toLowerCase(java.util.Locale.ROOT),
-                    "https://apkpure.com/", code, HelperFacade.abiHint(item, asset), null));
+                    "https://apkpure.com/", code, HelperFacade.abiHint(item, asset), null, name));
         }
         return results;
     }

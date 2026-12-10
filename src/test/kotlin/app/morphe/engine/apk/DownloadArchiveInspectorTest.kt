@@ -77,6 +77,16 @@ class DownloadArchiveInspectorTest {
         assertEquals(DownloadAbi.UNKNOWN, DownloadAbi.hint("standard.apk"))
     }
 
+    @Test
+    fun `latest verifies the package and accepts a concrete stable version`() {
+        val stable = DownloadArchiveInspector.Result("com.example.fixture", "17", 42, DownloadAbi.ARM64)
+        stable.requireTarget("com.example.fixture", null, emptySet())
+        assertFailsWith<IOException> { stable.requireTarget("com.example.other", null, emptySet()) }
+        val beta = stable.copy(version = "17-beta")
+        assertFailsWith<IOException> { beta.requireTarget("com.example.fixture", null, emptySet()) }
+        beta.requireTarget("com.example.fixture", "17-beta", emptySet())
+    }
+
     private fun inspect(name: String, bytes: ByteArray): DownloadArchiveInspector.Result {
         val file = File(dir, name).apply { writeBytes(bytes) }
         return DownloadArchiveInspector.inspect(file, file.extension) {}

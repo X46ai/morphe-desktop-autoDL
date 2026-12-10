@@ -13,6 +13,7 @@ import app.morphe.engine.apk.DownloadArchiveInspector.normalizeVersion
 import app.morphe.engine.ApkCandidateSelection.Candidate
 import app.morphe.engine.ApkCandidateSelection.Verified
 import app.morphe.engine.downloadhelper.HelperFacade
+import app.morphe.engine.downloadhelper.ReleaseVersion
 import app.morphe.engine.model.SupportedApp
 import app.morphe.engine.util.Logger
 import app.morphe.engine.util.DownloadUrlResolver
@@ -55,25 +56,30 @@ object RecommendedApkDownloader {
 
     suspend fun download(
         app: SupportedApp,
-        version: String = app.recommendedVersion ?: throw IOException("No recommended version for ${app.displayName}"),
+        version: String? = app.recommendedVersion,
         originalUrl: String? = null,
         patchSourceHeaders: PatchSourceHeaders? = null,
         onProgress: (downloaded: Long, total: Long?) -> Unit = { _, _ -> },
         onStatus: (String) -> Unit = {},
     ): File = withContext(Dispatchers.IO) {
-        require(version.isNotBlank()) { "Selected APK version must not be blank" }
+        require(version == null || version.isNotBlank()) { "Selected APK version must not be blank" }
         val pkg = app.packageName
         require(pkg.matches(Regex("[A-Za-z0-9_]+(\\.[A-Za-z0-9_]+)+"))) { "Invalid package name" }
-        val wantedCodes = app.requiredBuildCodes(version)
-        val abiCodes = (app.versionAbiBuildCodes[version.removePrefix("v")]
-            ?: app.versionAbiBuildCodes[version]).orEmpty()
+        val requestedVersion = version?.takeUnless { it.equals("any", ignoreCase = true) }
+        val providerVersion = requestedVersion.orEmpty()
+        val versionLabel = requestedVersion ?: "latest stable"
+        val wantedCodes = requestedVersion?.let(app::requiredBuildCodes).orEmpty()
+        val abiCodes = requestedVersion?.let {
+            app.versionAbiBuildCodes[it.removePrefix("v")] ?: app.versionAbiBuildCodes[it]
+        }.orEmpty()
         val preferredArm64 = abiCodes[SupportedAbi.ARM64_V8A]
             ?.takeIf { wantedCodes.isEmpty() || it in wantedCodes }?.toLong()
         val codes = wantedCodes.sorted().map(Int::toLong).toLongArray()
         val destination = File(MorpheData.root, "downloaded-apks").apply {
             check(mkdirs() || isDirectory) { "Unable to create APK download directory" }
         }
-        val prefix = "${pkg.replace(unsafe, "_")}-${version.removePrefix("v").replace(unsafe, "_")}-"
+        fun cachePrefix(actualVersion: String) =
+            "${pkg.replace(unsafe, "_")}-${actualVersion.removePrefix("v").replace(unsafe, "_")}-"
         val job = coroutineContext[Job]
 
         var activeSource = "Morphe original link"
@@ -91,15 +97,15 @@ object RecommendedApkDownloader {
             return x.isNotBlank() && y.isNotBlank() &&
                 (x == y || x.endsWith(".$y") || y.endsWith(".$x"))
         }
-        status("Requested architecture: arm64-v8a for $pkg $version; allowed build codes: $wantedCodes")
+        status("Requested architecture: arm64-v8a for $pkg $versionLabel; allowed build codes: $wantedCodes")
         preferredArm64?.let { status("Preferred ARM64 build code: $it") }
         val selection = ApkCandidateSelection({ job?.ensureActive() }, ::status)
 
-        fun inspect(file: File): Validated {
+        fun inspect(file: File, expectedVersion: String? = requestedVersion): Validated {
             val kind = HelperFacade.detectArchive(file)
                 ?: throw IOException("Source returned a webpage or unrecognized archive")
             val metadata = DownloadArchiveInspector.inspect(file, kind) { job?.ensureActive() }
-            metadata.requireTarget(pkg, version, wantedCodes)
+            metadata.requireTarget(pkg, expectedVersion, wantedCodes)
             return Validated(kind, metadata)
         }
 
@@ -109,21 +115,24 @@ object RecommendedApkDownloader {
         }
 
         activeSource = "Cache"
-        destination.listFiles { file -> file.isFile && file.name.startsWith(prefix) &&
-            file.extension.lowercase() in setOf("apk", "xapk", "apkm", "apks") }
-            ?.sortedByDescending(File::lastModified)?.forEach { file ->
-                try {
-                    val abi = inspect(file).inspection.abi
-                    status("Verified cached architecture: ${abi.label}")
-                    selection.cache(Verified(file, abi))
-                    if (abi == DownloadAbi.ARM64) return@withContext selected(file)
-                    if (abi == DownloadAbi.ARM32) status("Keeping cached armeabi-v7a as fallback")
-                } catch (cancelled: CancellationException) {
-                    throw cancelled
-                } catch (error: Exception) {
-                    status("Rejected cached file ${file.name}: ${error.message}")
+        requestedVersion?.let { pinnedVersion ->
+            destination.listFiles { file ->
+                file.isFile && file.name.startsWith(cachePrefix(pinnedVersion)) &&
+                file.extension.lowercase() in setOf("apk", "xapk", "apkm", "apks") }
+                ?.sortedByDescending(File::lastModified)?.forEach { file ->
+                    try {
+                        val abi = inspect(file).inspection.abi
+                        status("Verified cached architecture: ${abi.label}")
+                        selection.cache(Verified(file, abi))
+                        if (abi == DownloadAbi.ARM64) return@withContext selected(file)
+                        if (abi == DownloadAbi.ARM32) status("Keeping cached armeabi-v7a as fallback")
+                    } catch (cancelled: CancellationException) {
+                        throw cancelled
+                    } catch (error: Exception) {
+                        status("Rejected cached file ${file.name}: ${error.message}")
+                    }
                 }
-            }
+        }
         selection.cachedSelection()?.let { return@withContext selected(it) }
 
         val blockedHosts = mutableSetOf<String>()
@@ -203,6 +212,7 @@ object RecommendedApkDownloader {
             sha256: String? = null,
             limit: DownloadAbi,
             useResponseHints: Boolean,
+            expectedVersion: String? = requestedVersion,
         ): Verified {
             job?.ensureActive()
             val suffix = type.lowercase().takeIf { it in setOf("apk", "xapk", "apkm", "apks") }
@@ -267,11 +277,11 @@ object RecommendedApkDownloader {
                 }
                 status("Validating downloaded archive ($bytes bytes) from ${http.url.host}")
                 if (sha256 != null && !HelperFacade.verifySha256(staging, sha256)) throw IOException("Uptodown SHA-256 mismatch")
-                val validated = inspect(staging)
+                val validated = inspect(staging, expectedVersion)
                 val metadata = validated.inspection
                 Logger.info("autoDL verified package=${metadata.packageName}, version=${metadata.version}, build=${metadata.code}")
                 val finalFile = File(destination,
-                    "$prefix${metadata.code ?: "unknown"}-${metadata.abi.name.lowercase()}.${validated.format}")
+                    "${cachePrefix(metadata.version.orEmpty())}${metadata.code ?: "unknown"}-${metadata.abi.name.lowercase()}.${validated.format}")
                 try {
                     Files.move(staging.toPath(), finalFile.toPath(),
                         StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
@@ -317,6 +327,7 @@ object RecommendedApkDownloader {
 
         fun candidate(
             asset: HelperFacade.Candidate,
+            expectedVersion: String? = requestedVersion,
             transfer: ((DownloadAbi, Boolean) -> Verified)? = null,
         ): Candidate {
             val abi = architecture(asset.buildCode, asset.architecture, asset.url)
@@ -324,7 +335,7 @@ object RecommendedApkDownloader {
                 val useResponseHints = abi == DownloadAbi.UNKNOWN
                 transfer?.invoke(limit, useResponseHints)
                     ?: downloadCandidate(asset.url, asset.type, asset.referer, sha256 = asset.sha256,
-                        limit = limit, useResponseHints = useResponseHints)
+                        limit = limit, useResponseHints = useResponseHints, expectedVersion = expectedVersion)
             }
         }
 
@@ -355,10 +366,14 @@ object RecommendedApkDownloader {
             return null
         }
 
-        fun chooseAssets(assets: List<HelperFacade.Candidate>): File? =
-            choose(assets.mapNotNull { tryCandidate(it.url) { candidate(it) } })
+        fun chooseAssets(assets: List<HelperFacade.Candidate>, expectedVersion: String? = requestedVersion): File? {
+            val releases = if (requestedVersion == null) assets.groupBy { it.version }.values else listOf(assets)
+            return releases.firstNotNullOfOrNull { release ->
+                choose(release.mapNotNull { tryCandidate(it.url) { candidate(it, expectedVersion) } })
+            }
+        }
 
-        val sdk = System.getProperty("morphe.autodl.androidSdk")?.toIntOrNull()?.coerceIn(19, 99) ?: 35
+        val sdk = System.getProperty("morphe.autodl.androidSdk")?.toIntOrNull()?.coerceIn(19, 99) ?: if (requestedVersion == null) 99 else 35
 
         val fetcher = object : HelperFacade.Fetcher {
             override fun get(url: String, referer: String?): String = fetchText(url, referer)
@@ -376,17 +391,20 @@ object RecommendedApkDownloader {
                     downloadCandidate(url, fileType, referer, limit = limit, useResponseHints = useResponseHints)
                         .also { result = it }.file
             }
-            HelperFacade.apkMirrorDownload(asset, pkg, app.displayName, version, sdk, transfer)
+            HelperFacade.apkMirrorDownload(asset, pkg, app.displayName, providerVersion, sdk, transfer)
             checkNotNull(result) { "APKMirror did not return a file" }
         }
 
-        val pure by attemptSource { HelperFacade.apkPure(pkg, version, codes) }
-        val uptodown by attemptSource { HelperFacade.uptodown(pkg, version, codes) { job?.ensureActive() } }
-        val fdroid by attemptSource { HelperFacade.fdroid(pkg, version, codes, fetcher) }
-        val githubResults = mutableMapOf<String?, Lazy<Result<List<HelperFacade.Candidate>>>>()
-        fun github(repo: String? = null): List<HelperFacade.Candidate> =
-            githubResults.getOrPut(repo) {
-                attemptSource { HelperFacade.github(pkg, app.displayName, version, repo) { job?.ensureActive() } }
+        val pure by attemptSource { HelperFacade.apkPure(pkg, providerVersion, codes) }
+        val uptodown by attemptSource { HelperFacade.uptodown(pkg, providerVersion, codes) { job?.ensureActive() } }
+        val fdroid by attemptSource { HelperFacade.fdroid(pkg, providerVersion, codes, fetcher) }
+        fun fdroidStable(): List<HelperFacade.Candidate> = fdroid.getOrThrow().filter {
+            requestedVersion != null || ReleaseVersion.isStable(it.version)
+        }
+        val githubResults = mutableMapOf<Pair<String?, String>, Lazy<Result<List<HelperFacade.Candidate>>>>()
+        fun github(repo: String? = null, release: String = providerVersion): List<HelperFacade.Candidate> =
+            githubResults.getOrPut(repo to release) {
+                attemptSource { HelperFacade.github(pkg, app.displayName, release, repo) { job?.ensureActive() } }
             }.value.getOrThrow()
 
         fun official(): List<HelperFacade.Candidate> {
@@ -400,7 +418,7 @@ object RecommendedApkDownloader {
             val latestOnly = entry["latestOnly"]?.jsonPrimitive?.booleanOrNull ?: true
             val knownName = entry.string("latestVersionName")
             val knownCode = entry.long("latestVersionCode")
-            if (latestOnly && knownName != null && normalizeVersion(knownName) != normalizeVersion(version)
+            if (requestedVersion != null && latestOnly && knownName != null && normalizeVersion(knownName) != normalizeVersion(requestedVersion)
                 && (knownCode == null || knownCode !in codes)) {
                 throw IOException("Official source offers a different app version")
             }
@@ -420,7 +438,8 @@ object RecommendedApkDownloader {
             val code = file.long("vercode")
             val name = file.string("vername")
             return (codes.isEmpty() || code != null && code in codes) &&
-                (name.isNullOrBlank() || normalizeVersion(name) == normalizeVersion(version)) &&
+                (if (requestedVersion == null) ReleaseVersion.isStable(name)
+                    else name.isNullOrBlank() || normalizeVersion(name) == normalizeVersion(requestedVersion)) &&
                 (file["malware"] as? JsonObject)?.string("rank").equals("TRUSTED", ignoreCase = true)
         }
 
@@ -448,7 +467,7 @@ object RecommendedApkDownloader {
                 val url = file.string("path") ?: file.string("path_alt")
                 val id = item.long("id")
                 val details = id?.let { "https://ws75.aptoide.com/api/7/getApp?app_id=$it" }
-                if (url != null) {
+                val candidate = if (url != null) {
                     candidate(asset(url, typeFromUrl(url), code, abi, "https://aptoide.com"))
                 } else if (details != null) {
                     candidate(asset(details, code = code, abi = abi)) { limit, useResponseHints ->
@@ -467,25 +486,41 @@ object RecommendedApkDownloader {
                             limit = limit, useResponseHints = useResponseHints)
                     }
                 } else null
+                candidate?.let { Triple(file.string("vername"), code, it) }
+            }.let { uploads ->
+                if (requestedVersion == null) uploads.sortedByDescending { it.second }.groupBy { it.first }
+                    .values.map { release -> release.map { it.third } }
+                else listOf(uploads.map { it.third })
             }
         }
 
+        fun downloadAptoide(): File? = aptoide.getOrThrow().firstNotNullOfOrNull(::choose)
+
         var mirrorReleaseInspected = false
 
+        fun isGoogleSearch(url: String): Boolean =
+            host(url).matches(Regex("""google\.[a-z]{2,3}(?:\.[a-z]{2})?""")) && URI(url).path == "/search"
+
         fun downloadOriginal(): File? {
-            val url = originalUrl?.takeIf(String::isNotBlank) ?: app.downloadUrl(version)
-                ?: throw IOException("Morphe provided no download URL for $pkg $version")
+            val url = originalUrl?.takeIf(String::isNotBlank) ?: app.downloadUrl(requestedVersion ?: "any")
+                ?: throw IOException("Morphe provided no download URL for $pkg $versionLabel")
             if (isApkCube(url)) throw IOException("APKCube skipped by policy")
-            val resolved = DownloadUrlResolver.resolveRedirects(url, patchSources = patchSourceHeaders)
+            val resolved = if (isGoogleSearch(url)) url
+                else DownloadUrlResolver.resolveRedirects(url, patchSources = patchSourceHeaders)
             if (isApkCube(resolved)) throw IOException("APKCube skipped by policy")
             val pending = ArrayDeque<Triple<String, String?, String?>>()
             status("Original URL: $url -> $resolved")
             val provider = host(resolved)
+            // A Google search is a discovery hint, not an APK provider.
+            if (isGoogleSearch(resolved)) {
+                status("Google search link received; checking APK providers directly for $pkg")
+                return null
+            }
             fun matchesHost(domain: String) = provider == domain || provider.endsWith(".$domain")
             var originalVariantCovered = false
             val helper: (() -> File?)? = when {
                 matchesHost("apkmirror.com") -> ({
-                    val variants = HelperFacade.apkMirror(pkg, app.displayName, version, codes, sdk, fetcher, resolved)
+                    val variants = HelperFacade.apkMirror(pkg, app.displayName, providerVersion, codes, sdk, fetcher, resolved)
                     mirrorReleaseInspected = variants.isNotEmpty()
                     originalVariantCovered = variants.any { HelperFacade.matchesApkMirrorVariant(resolved, it) }
                     choose(variants.map(::mirrorCandidate))
@@ -494,10 +529,17 @@ object RecommendedApkDownloader {
                     ({ chooseAssets(pure.getOrThrow()) })
                 matchesHost("uptodown.com") -> ({ chooseAssets(uptodown.getOrThrow()) })
                 matchesHost("github.com") -> ({
-                    chooseAssets(github(URI(resolved).path.trim('/').split('/').take(2).joinToString("/")))
+                    val path = URI(resolved).path.trim('/').split('/')
+                    val repo = path.take(2).joinToString("/")
+                    val tag = path.getOrNull(4)?.takeIf {
+                        requestedVersion == null && path.getOrNull(2) == "releases" &&
+                            path.getOrNull(3) in setOf("tag", "download") && ReleaseVersion.isStable(it)
+                    }
+                    val fromLink = tag?.let { chooseAssets(github(repo, it)) }
+                    fromLink ?: chooseAssets(github(repo))
                 })
-                matchesHost("f-droid.org") -> ({ chooseAssets(fdroid.getOrThrow()) })
-                matchesHost("aptoide.com") -> ({ choose(aptoide.getOrThrow()) })
+                matchesHost("f-droid.org") -> ({ chooseAssets(fdroidStable()) })
+                matchesHost("aptoide.com") -> ({ downloadAptoide() })
                 else -> null
             }
             if (helper != null) {
@@ -618,12 +660,12 @@ object RecommendedApkDownloader {
             Source("APKMirror") {
                 if ("apkmirror.com" in blockedHosts) throw IOException("APKMirror rate limited; skipped")
                 if (mirrorReleaseInspected) null else choose(
-                    HelperFacade.apkMirror(pkg, app.displayName, version, codes, sdk, fetcher, null)
+                    HelperFacade.apkMirror(pkg, app.displayName, providerVersion, codes, sdk, fetcher, null)
                         .map(::mirrorCandidate))
             },
             Source("Uptodown") { chooseAssets(uptodown.getOrThrow()) },
-            Source("F-Droid") { chooseAssets(fdroid.getOrThrow()) },
-            Source("Aptoide trusted API") { choose(aptoide.getOrThrow()) },
+            Source("F-Droid") { chooseAssets(fdroidStable()) },
+            Source("Aptoide trusted API") { downloadAptoide() },
             Source("APKPure direct fallback") {
                 val buildCodes = codes.toList().ifEmpty { listOf(-1L) }
                 chooseAssets(buildCodes.flatMap { code ->
@@ -640,14 +682,26 @@ object RecommendedApkDownloader {
         for (source in sources) {
             job?.ensureActive()
             activeSource = source.name
-            status("Searching for ARM64 variant of $version")
+            status("Searching for ARM64 variant of $versionLabel")
             tryCandidate(source.name, source.run)?.let { return@withContext selected(it) }
         }
         activeSource = "Fallback"
         selection.fallback { candidate, transfer -> tryCandidate(candidate.key, transfer) }
             ?.let { return@withContext selected(it) }
 
-        throw IOException("No verified build found for $pkg $version. " +
+        if (requestedVersion == null) {
+            val suggested = fdroid.getOrNull().orEmpty().filter { !ReleaseVersion.isStable(it.version) }
+            val suggestedVersion = suggested.firstOrNull()?.version
+            if (suggestedVersion != null) {
+                activeSource = "F-Droid"
+                status("No stable release verified; trying F-Droid's suggested prerelease $suggestedVersion")
+                chooseAssets(suggested, expectedVersion = suggestedVersion)?.let { return@withContext selected(it) }
+                selection.fallback { candidate, transfer -> tryCandidate(candidate.key, transfer) }
+                    ?.let { return@withContext selected(it) }
+            }
+        }
+
+        throw IOException("No verified build found for $pkg $versionLabel. " +
             failures.distinct().takeLast(16).joinToString(" | "))
     }
 

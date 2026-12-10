@@ -86,7 +86,7 @@ internal fun SupportedAppsListPane(
     onSortModeChange: (HomeAppSortMode) -> Unit = {},
     isSimple: Boolean = false,
     onPatchOutdatedAll: () -> Unit = {},
-    onDownloadVersion: (SupportedApp, String, String?) -> Unit = { _, _, _ -> },
+    onDownloadVersion: (SupportedApp, String?, String?) -> Unit = { _, _, _ -> },
     onBatchPatchSelected: (List<String>) -> Unit = {},
     hasPendingBatchQueue: Boolean = false,
     isBatchRunning: Boolean = false,

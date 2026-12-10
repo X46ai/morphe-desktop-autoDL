@@ -16,6 +16,8 @@ The downloader uses resolvers from the MIT-licensed [Morphe Download Helper](htt
 
 APKCube is skipped. The version button's context menu continues to open the original Morphe link.
 
+When the patch accepts any version, the latest-stable button resolves Morphe's original link before consulting other sources. Provider release metadata and the APK manifest supply the version. A Google search link triggers direct package lookups with the download providers. If no stable release can be verified, the downloader can use the version explicitly recommended by F-Droid and reports when it is a prerelease. Cached builds are keyed by their verified version, and a latest request checks provider metadata again.
+
 ## Architecture selection and validation
 
 The desktop selector ranks the known Morphe ARM64 build code first within a provider. Provider metadata distinguishes variants that share a build code. APKPure exposes `native_code`, APKMirror exposes ABI columns, and Aptoide exposes supported CPUs. Uptodown and F-Droid use available ABI and build metadata. Asset names, direct links, and response headers provide hints for sources with less information.

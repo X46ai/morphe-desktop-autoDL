@@ -151,7 +151,6 @@ final class ApkMirrorSearch {
         Matcher m = Pattern.compile(
                 "<a class=\"fontBlack\" href=\"([^\"]+)\"[^>]*>([^<]+)</a>",
                 Pattern.CASE_INSENSITIVE | Pattern.DOTALL).matcher(appHtml);
-        String firstAny = null;
         String firstStable = null;
         String versionMatch = null;
 
@@ -168,13 +167,9 @@ final class ApkMirrorSearch {
                 continue;
             }
 
-            if (firstAny == null) {
-                firstAny = href;
-            }
-
             boolean beta = text.toUpperCase(Locale.US).contains("BETA")
                     || href.toLowerCase(Locale.US).contains("beta");
-            if (!beta && firstStable == null) {
+            if (!beta && ReleaseVersion.isStable(text) && ReleaseVersion.isStable(href) && firstStable == null) {
                 firstStable = href;
             }
 
@@ -198,10 +193,7 @@ final class ApkMirrorSearch {
         if (version != null && !version.isEmpty()) {
             return versionMatch;
         }
-        if (firstStable != null) {
-            return firstStable;
-        }
-        return firstAny;
+        return firstStable;
     }
 
     /** Returns {@code /apk/<developer>/<app>/} for a release or app URL. */

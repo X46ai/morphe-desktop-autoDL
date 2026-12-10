@@ -207,6 +207,7 @@ final class UptodownApi {
         java.util.List<HelperFacade.Candidate> results = new java.util.ArrayList<>();
         java.util.Set<Long> seen = new java.util.HashSet<>();
         boolean sawVersion = false;
+        String requested = version;
         IOException failure = null;
         for (int page = 1; page <= 50; page++) {
             checkActive.run();
@@ -222,8 +223,10 @@ final class UptodownApi {
             boolean foundVersion = false;
             for (int i = 0; i < items.length(); i++) {
                 JSONObject item = items.optJSONObject(i);
-                if (item == null || !version.equalsIgnoreCase(item.optString("version").trim()))
-                    continue;
+                if (item == null) continue;
+                String release = item.optString("version").trim();
+                if (version.isEmpty() && !ReleaseVersion.isStable(release)) continue;
+                if (!requested.isEmpty() && !requested.equalsIgnoreCase(release)) continue;
                 foundVersion = true;
                 long id = item.optLong("fileID", 0);
                 if (id <= 0 || !seen.add(id)) continue;
@@ -235,7 +238,8 @@ final class UptodownApi {
                     Download download = resolveDownload(app, id);
                     results.add(new HelperFacade.Candidate(download.url,
                             normalizeKind(item.optString("kindFile", "apk")), null, code,
-                            HelperFacade.abiHint(item, download.metadata), download.sha256));
+                            HelperFacade.abiHint(item, download.metadata), download.sha256, release));
+                    if (requested.isEmpty()) requested = release;
                 } catch (IOException error) {
                     if (error.getMessage() != null && error.getMessage().contains("HTTP 429"))
                         throw error;
@@ -243,6 +247,10 @@ final class UptodownApi {
                 }
             }
             if (sawVersion && !foundVersion) break;
+            if (version.isEmpty() && !results.isEmpty() && items.length() > 0) {
+                JSONObject last = items.optJSONObject(items.length() - 1);
+                if (last != null && !requested.equalsIgnoreCase(last.optString("version").trim())) break;
+            }
             sawVersion |= foundVersion;
         }
         if (results.isEmpty() && failure != null) throw failure;

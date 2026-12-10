@@ -36,17 +36,37 @@ final class FdroidSource {
         String body = host.httpGet("https://f-droid.org/api/v1/packages/"
                 + URLEncoder.encode(pkg, "UTF-8"), null);
         try {
-            JSONArray packages = new JSONObject(body).getJSONArray("packages");
+            JSONObject root = new JSONObject(body);
+            JSONArray packages = root.getJSONArray("packages");
+            long suggested = root.optLong("suggestedVersionCode", -1);
             java.util.List<HelperFacade.Candidate> results = new java.util.ArrayList<>();
+            String suggestedVersion = "";
+            if (version.isEmpty()) {
+                for (int i = 0; i < packages.length(); i++) {
+                    JSONObject entry = packages.getJSONObject(i);
+                    if (entry.optLong("versionCode", -1) == suggested) {
+                        suggestedVersion = entry.optString("versionName");
+                        break;
+                    }
+                }
+            }
             for (int i = 0; i < packages.length(); i++) {
                 JSONObject entry = packages.getJSONObject(i);
                 long code = entry.optLong("versionCode", -1);
-                if (code <= 0 || !host.matchesRequestedVersion(
-                        entry.optString("versionName"), code, version, codes)) continue;
+                String release = entry.optString("versionName");
+                if (version.isEmpty() && !ReleaseVersion.isStable(release)
+                        && (release.isBlank() || !release.equals(suggestedVersion))) continue;
+                if (code <= 0 || !host.matchesRequestedVersion(release, code, version, codes)) continue;
                 String name = entry.optString("apkName", pkg + "_" + code + ".apk");
                 if (!name.matches("[A-Za-z0-9._+-]+\\.apk")) continue;
                 results.add(new HelperFacade.Candidate("https://f-droid.org/repo/" + name, "apk",
-                        "https://f-droid.org", code, HelperFacade.abiHint(entry), null));
+                        "https://f-droid.org", code, HelperFacade.abiHint(entry), null, release));
+            }
+            if (version.isEmpty()) {
+                results.sort(java.util.Comparator
+                        .comparing((HelperFacade.Candidate entry) -> entry.buildCode != suggested)
+                        .thenComparing(java.util.Comparator.comparingLong(
+                                (HelperFacade.Candidate entry) -> entry.buildCode).reversed()));
             }
             return results;
         } catch (JSONException e) {

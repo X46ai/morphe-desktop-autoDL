@@ -66,11 +66,12 @@ internal fun HomeSplitLayout(
         statusScroll.scrollTo(statusScroll.maxValue)
     }
 
-    val downloadVersion: (SupportedApp, String, String?) -> Unit = { app, version, originalUrl ->
+    val downloadVersion: (SupportedApp, String?, String?) -> Unit = { app, version, originalUrl ->
+        val versionLabel = version ?: "latest stable"
         if (downloadingPackage == null) {
             downloadHistory.clear()
             downloadingPackage = app.packageName
-            downloadStatus = "Downloading ${app.displayName} $version..."
+            downloadStatus = "Downloading ${app.displayName} $versionLabel..."
             downloadJob = scope.launch {
                 var sourceStatus = "Resolving original Morphe link"
                 try {
@@ -82,9 +83,9 @@ internal fun HomeSplitLayout(
                         onProgress = { received, total ->
                             scope.launch {
                                 downloadStatus = if (total != null && total > 0) {
-                                    "$sourceStatus\n${app.displayName} $version: ${received * 100 / total}%"
+                                    "$sourceStatus\n${app.displayName} $versionLabel: ${received * 100 / total}%"
                                 } else {
-                                    "$sourceStatus\n${app.displayName} $version: ${received / 1024 / 1024} MiB"
+                                    "$sourceStatus\n${app.displayName} $versionLabel: ${received / 1024 / 1024} MiB"
                                 }
                             }
                         },

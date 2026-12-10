@@ -1,6 +1,7 @@
 package app.morphe.engine.apk
 
 import com.reandroid.arsc.chunk.xml.AndroidManifestBlock
+import app.morphe.engine.downloadhelper.ReleaseVersion
 import com.reandroid.arsc.value.DataType
 import java.io.File
 import java.io.IOException
@@ -15,10 +16,13 @@ internal object DownloadArchiveInspector {
     private val nativeLibrary = Regex("""lib/([^/]+)/[^/]+\.so""")
 
     data class Result(val packageName: String?, val version: String?, val code: Int?, val abi: DownloadAbi) {
-        fun requireTarget(pkg: String, expectedVersion: String, allowedCodes: Set<Int>) {
+        fun requireTarget(pkg: String, expectedVersion: String?, allowedCodes: Set<Int>) {
             if (packageName != pkg) throw IOException("Wrong package: $packageName; expected $pkg")
-            if (normalizeVersion(version) != normalizeVersion(expectedVersion)) {
+            if (expectedVersion != null && normalizeVersion(version) != normalizeVersion(expectedVersion)) {
                 throw IOException("Wrong version: $version; expected $expectedVersion")
+            }
+            if (expectedVersion == null && !ReleaseVersion.isStable(version)) {
+                throw IOException("APK has no stable version label: $version")
             }
             if (allowedCodes.isNotEmpty() && code !in allowedCodes) {
                 throw IOException("Wrong build code: $code; expected ${allowedCodes.sorted()}")

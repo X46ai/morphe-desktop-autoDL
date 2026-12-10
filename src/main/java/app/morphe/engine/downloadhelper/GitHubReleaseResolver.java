@@ -168,6 +168,8 @@ final class GitHubReleaseResolver {
             if (release == null || release.optBoolean("draft", false)) {
                 continue;
             }
+            if (noVersion(version) && (release.optBoolean("prerelease", false)
+                    || !ReleaseVersion.isStable(release.optString("tag_name")))) continue;
             if (!matchesVersion(release.optString("tag_name"),
                     release.optString("name"), version)) {
                 continue;

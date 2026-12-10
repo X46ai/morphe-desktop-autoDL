@@ -28,9 +28,16 @@ public final class HelperFacade {
         public final long buildCode;
         public final String architecture;
         public final String sha256;
+        public final String version;
 
         public Candidate(String url, String type, String referer, long buildCode,
                          String architecture, String sha256) {
+            this(url, type, referer, buildCode, architecture, sha256, null);
+        }
+
+        public Candidate(String url, String type, String referer, long buildCode,
+                         String architecture, String sha256, String version) {
+            this.version = version;
             this.buildCode = buildCode;
             this.architecture = architecture;
             this.sha256 = sha256;
@@ -117,8 +124,14 @@ public final class HelperFacade {
             if (release == null) {
                 ApkMirrorSource.search(pkg, version, "apk", new String[]{"arm64-v8a"}, host);
             } else {
-                host.chooseVariant(host.httpGet(release, null), "apk",
-                        new String[]{"arm64-v8a"}, codes, sdk, true);
+                String html = host.httpGet(release, null);
+                String appPath = ApkMirrorSearch.appPath(release);
+                if (!appPath.isEmpty() && (URI.create(release).getPath().replaceFirst("/+$", "") + "/").equals(appPath)) {
+                    String link = ApkMirrorSearch.findVersionUrl(html, appPath, version);
+                    if (link == null) throw new IOException("No matching APKMirror release on the app page");
+                    html = host.httpGet(URI.create(release).resolve(link).toString(), release);
+                }
+                host.chooseVariant(html, "apk", new String[]{"arm64-v8a"}, codes, sdk, true);
             }
         } catch (VariantsFound found) {
             return found.candidates;
@@ -233,7 +246,7 @@ public final class HelperFacade {
             : GitHubReleaseResolver.findInRepo(repo, version, "apk", abis);
         java.util.List<Candidate> result = new java.util.ArrayList<>();
         for (GitHubReleaseResolver.Candidate asset : found)
-            result.add(new Candidate(asset.assetUrl, asset.fileType, null, -1, asset.assetName, null));
+            result.add(new Candidate(asset.assetUrl, asset.fileType, null, -1, asset.assetName, null, version.isEmpty() ? asset.repo + ":" + asset.tag : asset.tag));
         return result;
     }
 

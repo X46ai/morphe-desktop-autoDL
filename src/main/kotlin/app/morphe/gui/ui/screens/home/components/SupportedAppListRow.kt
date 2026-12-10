@@ -48,7 +48,7 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun SupportedAppListRow(
     app: SupportedApp,
-    onDownloadVersion: ((String, String?) -> Unit)? = null,
+    onDownloadVersion: ((String?, String?) -> Unit)? = null,
     onClick: () -> Unit = {},
     isExpanded: Boolean = false,
     isSimple: Boolean = false,
@@ -146,10 +146,11 @@ fun SupportedAppListRow(
             VersionCardChip(
                 channelLabel = stringResource(Res.string.version_label_latest_stable),
                 version = app.recommendedVersion,
-                downloadUrl = app.apkDownloadUrl ?: app.downloadUrl(app.recommendedVersion),
+                downloadUrl = app.apkDownloadUrl ?: app.downloadUrl(app.recommendedVersion ?: "any"),
                 onDownloadVersion = onDownloadVersion,
                 packageName = app.packageName,
                 nullLabel = stringResource(Res.string.home_app_row_any),
+                allowLatest = true,
                 buildCodes = app.recommendedVersion?.let { app.requiredBuildCodes(it) }.orEmpty(),
             )
             if (!isSimple) {
@@ -226,10 +227,11 @@ private fun VersionCardChip(
     channelLabel: String,
     version: String?,
     downloadUrl: String?,
-    onDownloadVersion: ((String, String?) -> Unit)?,
+    onDownloadVersion: ((String?, String?) -> Unit)?,
     packageName: String,
     nullLabel: String,
     buildCodes: Set<Int> = emptySet(),
+    allowLatest: Boolean = false,
 ) {
     val uriHandler = LocalUriHandler.current
     val patchSourceHeader = LocalPatchSourceHeader.current
@@ -242,7 +244,7 @@ private fun VersionCardChip(
         text = "$channelLabel · $shown",
         icon = if (downloadUrl != null) MorpheIcons.OpenInNew else null,
         tooltip = tooltip,
-        onClick = if (version != null && onDownloadVersion != null) {
+        onClick = if ((version != null || allowLatest) && onDownloadVersion != null) {
             { onDownloadVersion(version, downloadUrl) }
         } else null,
         onRightClick = downloadUrl?.let { link ->
@@ -255,7 +257,7 @@ private fun VersionCardChip(
 @Composable
 private fun ExpandedBody(
     app: SupportedApp,
-    onDownloadVersion: ((String, String?) -> Unit)?,
+    onDownloadVersion: ((String?, String?) -> Unit)?,
     patchSourceNames: List<String>,
     chipInk: Color,
     isSimple: Boolean = false,
@@ -313,7 +315,7 @@ private fun VersionChipSection(
     versions: List<String>,
     packageName: String,
     onOpenUrl: (String) -> Unit,
-    onDownloadVersion: ((String, String?) -> Unit)?,
+    onDownloadVersion: ((String?, String?) -> Unit)?,
     maxPills: Int = 16,
     requiredBuildCodesFor: (String) -> Set<Int> = { emptySet() },
     downloadUrlFor: (String) -> String? = { SupportedApp.getDownloadUrl(packageName, it) },

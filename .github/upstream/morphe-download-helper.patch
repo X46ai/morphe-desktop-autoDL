@@ -1,6 +1,41 @@
 --- a/src/main/java/app/morphe/engine/downloadhelper/ApkMirrorSearch.java
 +++ b/src/main/java/app/morphe/engine/downloadhelper/ApkMirrorSearch.java
-@@ -598,7 +598,7 @@
+@@ -151,7 +151,6 @@
+         Matcher m = Pattern.compile(
+                 "<a class=\"fontBlack\" href=\"([^\"]+)\"[^>]*>([^<]+)</a>",
+                 Pattern.CASE_INSENSITIVE | Pattern.DOTALL).matcher(appHtml);
+-        String firstAny = null;
+         String firstStable = null;
+         String versionMatch = null;
+
+@@ -168,13 +167,9 @@
+                 continue;
+             }
+
+-            if (firstAny == null) {
+-                firstAny = href;
+-            }
+-
+             boolean beta = text.toUpperCase(Locale.US).contains("BETA")
+                     || href.toLowerCase(Locale.US).contains("beta");
+-            if (!beta && firstStable == null) {
++            if (!beta && ReleaseVersion.isStable(text) && ReleaseVersion.isStable(href) && firstStable == null) {
+                 firstStable = href;
+             }
+
+@@ -198,10 +193,7 @@
+         if (version != null && !version.isEmpty()) {
+             return versionMatch;
+         }
+-        if (firstStable != null) {
+-            return firstStable;
+-        }
+-        return firstAny;
++        return firstStable;
+     }
+
+     /** Returns {@code /apk/<developer>/<app>/} for a release or app URL. */
+@@ -598,7 +590,7 @@
                      && (contains(requestedCodes, candidate.versionCode)
                      || (!wantsExactBuild && candidate.versionCode == inferredCode));
              boolean hasAbi = preferredAbi != null
@@ -9,7 +44,7 @@
              boolean universal = "universal".equalsIgnoreCase(candidate.abi);
 
              if (!candidate.bundle) {
-@@ -814,8 +814,10 @@
+@@ -814,8 +806,10 @@
      private static String rowAbi(String row) {
          Matcher matcher = Pattern.compile(
                  "(arm64-v8a|armeabi-v7a|x86_64|x86|universal)",
@@ -24,7 +59,7 @@
      private static String rowDpi(String row) {
 --- a/src/main/java/app/morphe/engine/downloadhelper/ApkPureAssets.java
 +++ b/src/main/java/app/morphe/engine/downloadhelper/ApkPureAssets.java
-@@ -85,6 +85,23 @@
+@@ -85,6 +85,25 @@
          return splitRequested ? null : splitFallback;
      }
 
@@ -35,12 +70,14 @@
 +            JSONObject item = list.optJSONObject(i);
 +            if (item == null) continue;
 +            long code = parseCode(item.optString("version_code"));
-+            if (!matches(item.optString("version_name"), code, version, codes)) continue;
++            String name = item.optString("version_name").trim();
++            if (version.isEmpty() && (!ReleaseVersion.isStable(name) || item.optBoolean("is_beta"))) continue;
++            if (!matches(name, code, version, codes)) continue;
 +            JSONObject asset = item.optJSONObject("asset");
 +            if (asset == null || asset.optString("url").isBlank()) continue;
 +            results.add(new HelperFacade.Candidate(asset.optString("url"),
 +                    asset.optString("type", "apk").toLowerCase(java.util.Locale.ROOT),
-+                    "https://apkpure.com/", code, HelperFacade.abiHint(item, asset), null));
++                    "https://apkpure.com/", code, HelperFacade.abiHint(item, asset), null, name));
 +        }
 +        return results;
 +    }
@@ -111,7 +148,7 @@
  }
 --- a/src/main/java/app/morphe/engine/downloadhelper/FdroidSource.java
 +++ b/src/main/java/app/morphe/engine/downloadhelper/FdroidSource.java
-@@ -29,6 +29,29 @@
+@@ -29,6 +29,49 @@
      }
 
      private FdroidSource() {
@@ -122,17 +159,37 @@
 +        String body = host.httpGet("https://f-droid.org/api/v1/packages/"
 +                + URLEncoder.encode(pkg, "UTF-8"), null);
 +        try {
-+            JSONArray packages = new JSONObject(body).getJSONArray("packages");
++            JSONObject root = new JSONObject(body);
++            JSONArray packages = root.getJSONArray("packages");
++            long suggested = root.optLong("suggestedVersionCode", -1);
 +            java.util.List<HelperFacade.Candidate> results = new java.util.ArrayList<>();
++            String suggestedVersion = "";
++            if (version.isEmpty()) {
++                for (int i = 0; i < packages.length(); i++) {
++                    JSONObject entry = packages.getJSONObject(i);
++                    if (entry.optLong("versionCode", -1) == suggested) {
++                        suggestedVersion = entry.optString("versionName");
++                        break;
++                    }
++                }
++            }
 +            for (int i = 0; i < packages.length(); i++) {
 +                JSONObject entry = packages.getJSONObject(i);
 +                long code = entry.optLong("versionCode", -1);
-+                if (code <= 0 || !host.matchesRequestedVersion(
-+                        entry.optString("versionName"), code, version, codes)) continue;
++                String release = entry.optString("versionName");
++                if (version.isEmpty() && !ReleaseVersion.isStable(release)
++                        && (release.isBlank() || !release.equals(suggestedVersion))) continue;
++                if (code <= 0 || !host.matchesRequestedVersion(release, code, version, codes)) continue;
 +                String name = entry.optString("apkName", pkg + "_" + code + ".apk");
 +                if (!name.matches("[A-Za-z0-9._+-]+\\.apk")) continue;
 +                results.add(new HelperFacade.Candidate("https://f-droid.org/repo/" + name, "apk",
-+                        "https://f-droid.org", code, HelperFacade.abiHint(entry), null));
++                        "https://f-droid.org", code, HelperFacade.abiHint(entry), null, release));
++            }
++            if (version.isEmpty()) {
++                results.sort(java.util.Comparator
++                        .comparing((HelperFacade.Candidate entry) -> entry.buildCode != suggested)
++                        .thenComparing(java.util.Comparator.comparingLong(
++                                (HelperFacade.Candidate entry) -> entry.buildCode).reversed()));
 +            }
 +            return results;
 +        } catch (JSONException e) {
@@ -181,7 +238,13 @@
              if (!seen.add(repo)) {
                  continue;
              }
-@@ -163,14 +173,10 @@
+@@ -159,18 +169,16 @@
+             if (release == null || release.optBoolean("draft", false)) {
+                 continue;
+             }
++            if (noVersion(version) && (release.optBoolean("prerelease", false)
++                    || !ReleaseVersion.isStable(release.optString("tag_name")))) continue;
+             if (!matchesVersion(release.optString("tag_name"),
                      release.optString("name"), version)) {
                  continue;
              }
@@ -200,7 +263,7 @@
          }
          return candidates;
      }
-@@ -185,6 +191,14 @@
+@@ -185,6 +193,14 @@
                                        String[] abis, String assetFilter,
                                        ReleaseRepo.Kind kind,
                                        boolean allowPlainFallback) {
@@ -215,7 +278,7 @@
          JSONArray assets;
          if (kind == ReleaseRepo.Kind.GITLAB) {
              JSONObject group = release.optJSONObject("assets");
-@@ -192,9 +206,8 @@
+@@ -192,9 +208,8 @@
          } else {
              assets = release.optJSONArray("assets");
          }
@@ -227,7 +290,7 @@
          String requested = fileType == null ? "" : fileType.toLowerCase(Locale.US);
          String[] order;
          if ("apks".equals(requested)) {
-@@ -211,8 +224,7 @@
+@@ -211,8 +226,7 @@
          }
 
          for (String extension : order) {
@@ -237,7 +300,7 @@
              for (int i = 0; i < assets.length(); i++) {
                  JSONObject asset = assets.optJSONObject(i);
                  if (asset == null) {
-@@ -230,18 +242,14 @@
+@@ -230,18 +244,14 @@
                          && !name.toLowerCase(Locale.US).contains(assetFilter)) {
                      continue;
                  }
@@ -280,7 +343,7 @@
          }
      }
 
-@@ -196,6 +199,57 @@
+@@ -196,6 +199,65 @@
                  : "Requested version " + requested + " not found on Uptodown");
      }
 
@@ -293,6 +356,7 @@
 +        java.util.List<HelperFacade.Candidate> results = new java.util.ArrayList<>();
 +        java.util.Set<Long> seen = new java.util.HashSet<>();
 +        boolean sawVersion = false;
++        String requested = version;
 +        IOException failure = null;
 +        for (int page = 1; page <= 50; page++) {
 +            checkActive.run();
@@ -308,8 +372,10 @@
 +            boolean foundVersion = false;
 +            for (int i = 0; i < items.length(); i++) {
 +                JSONObject item = items.optJSONObject(i);
-+                if (item == null || !version.equalsIgnoreCase(item.optString("version").trim()))
-+                    continue;
++                if (item == null) continue;
++                String release = item.optString("version").trim();
++                if (version.isEmpty() && !ReleaseVersion.isStable(release)) continue;
++                if (!requested.isEmpty() && !requested.equalsIgnoreCase(release)) continue;
 +                foundVersion = true;
 +                long id = item.optLong("fileID", 0);
 +                if (id <= 0 || !seen.add(id)) continue;
@@ -321,7 +387,8 @@
 +                    Download download = resolveDownload(app, id);
 +                    results.add(new HelperFacade.Candidate(download.url,
 +                            normalizeKind(item.optString("kindFile", "apk")), null, code,
-+                            HelperFacade.abiHint(item, download.metadata), download.sha256));
++                            HelperFacade.abiHint(item, download.metadata), download.sha256, release));
++                    if (requested.isEmpty()) requested = release;
 +                } catch (IOException error) {
 +                    if (error.getMessage() != null && error.getMessage().contains("HTTP 429"))
 +                        throw error;
@@ -329,6 +396,10 @@
 +                }
 +            }
 +            if (sawVersion && !foundVersion) break;
++            if (version.isEmpty() && !results.isEmpty() && items.length() > 0) {
++                JSONObject last = items.optJSONObject(items.length() - 1);
++                if (last != null && !requested.equalsIgnoreCase(last.optString("version").trim())) break;
++            }
 +            sawVersion |= foundVersion;
 +        }
 +        if (results.isEmpty() && failure != null) throw failure;
@@ -338,7 +409,7 @@
      /**
       * Uptodown's web download page only serves the latest release. If the
       * request pins an older version, opening that page can only lead to a
-@@ -256,7 +310,7 @@
+@@ -256,7 +318,7 @@
          if (TextUtils.isEmpty(url)) {
              throw new IOException("Uptodown returned no download URL");
          }
