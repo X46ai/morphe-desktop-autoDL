@@ -69,6 +69,7 @@ internal fun HomeSplitLayout(
     val downloadVersion: (SupportedApp, String?, String?) -> Unit = { app, version, originalUrl ->
         val versionLabel = version ?: "latest stable"
         if (downloadingPackage == null) {
+            Logger.info("autoDL requested from app list: ${app.packageName}, version=$versionLabel")
             downloadHistory.clear()
             downloadingPackage = app.packageName
             downloadStatus = "Downloading ${app.displayName} $versionLabel..."

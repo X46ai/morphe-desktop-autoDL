@@ -6,6 +6,7 @@
 package app.morphe.gui.ui.screens.home.components
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.material3.Checkbox
@@ -18,6 +19,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.semantics.Role
+import app.morphe.gui.ui.components.handCursor
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.morphe.engine.model.SupportedApp
@@ -73,7 +76,7 @@ fun SupportedAppListRow(
         cornerRadius = MorpheTheme.shapes.mediumDp,
         appIconColorHex = app.appIconColor,
         fill = cardFills[app.packageName],
-        onClick = onClick,
+        interactive = false,
         onCustomise = if (selectionMode) null else {
             {
                 cardFills.requestEdit(app.packageName, app.displayName, app.appIconColor)
@@ -86,7 +89,11 @@ fun SupportedAppListRow(
                 .padding(horizontal = 12.dp, vertical = 10.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            modifier = Modifier.fillMaxWidth().handCursor()
+                .clickable(role = Role.Button, onClick = onClick),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
             if (selectionMode) {
                 Checkbox(
                     checked = isSelected,
@@ -147,10 +154,9 @@ fun SupportedAppListRow(
                 channelLabel = stringResource(Res.string.version_label_latest_stable),
                 version = app.recommendedVersion,
                 downloadUrl = app.apkDownloadUrl ?: app.downloadUrl(app.recommendedVersion ?: "any"),
-                onDownloadVersion = onDownloadVersion,
+                onDownload = onDownloadVersion,
                 packageName = app.packageName,
                 nullLabel = stringResource(Res.string.home_app_row_any),
-                allowLatest = true,
                 buildCodes = app.recommendedVersion?.let { app.requiredBuildCodes(it) }.orEmpty(),
             )
             if (!isSimple) {
@@ -158,7 +164,7 @@ fun SupportedAppListRow(
                     channelLabel = stringResource(Res.string.home_app_row_latest_experimental),
                     version = latestExperimental,
                     downloadUrl = app.experimentalDownloadUrl ?: app.downloadUrl(latestExperimental),
-                    onDownloadVersion = onDownloadVersion,
+                    onDownload = onDownloadVersion.takeIf { latestExperimental != null },
                     packageName = app.packageName,
                     nullLabel = stringResource(Res.string.home_app_row_na),
                     buildCodes = latestExperimental?.let { app.requiredBuildCodes(it) }.orEmpty(),
@@ -227,11 +233,10 @@ private fun VersionCardChip(
     channelLabel: String,
     version: String?,
     downloadUrl: String?,
-    onDownloadVersion: ((String?, String?) -> Unit)?,
+    onDownload: ((String?, String?) -> Unit)?,
     packageName: String,
     nullLabel: String,
     buildCodes: Set<Int> = emptySet(),
-    allowLatest: Boolean = false,
 ) {
     val uriHandler = LocalUriHandler.current
     val patchSourceHeader = LocalPatchSourceHeader.current
@@ -242,11 +247,13 @@ private fun VersionCardChip(
     } else null
     MorpheCardChip(
         text = "$channelLabel · $shown",
-        icon = if (downloadUrl != null) MorpheIcons.OpenInNew else null,
+        icon = when {
+            onDownload != null -> MorpheIcons.Download
+            downloadUrl != null -> MorpheIcons.OpenInNew
+            else -> null
+        },
         tooltip = tooltip,
-        onClick = if ((version != null || allowLatest) && onDownloadVersion != null) {
-            { onDownloadVersion(version, downloadUrl) }
-        } else null,
+        onClick = onDownload?.let { download -> { download(version, downloadUrl) } },
         onRightClick = downloadUrl?.let { link ->
             { openUrlAndFollowRedirects(link, patchSourceHeader(packageName)) { resolved -> uriHandler.openUri(resolved) } }
         },
