@@ -341,7 +341,11 @@ private fun VersionChipSection(
             val tooltip = if (buildCodes.size > 1) "$v (${buildCodes.joinToString(", ")})" else null
             MorpheCardChip(
                 text = chipText,
-                icon = if (url != null) MorpheIcons.OpenInNew else null,
+                icon = when {
+                    onDownloadVersion != null -> MorpheIcons.Download
+                    url != null -> MorpheIcons.OpenInNew
+                    else -> null
+                },
                 tooltip = tooltip,
                 onClick = onDownloadVersion?.let { callback -> { callback(v, url) } },
                 // Right click preserves the original Morphe browser-link behaviour.
