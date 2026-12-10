@@ -29,4 +29,4 @@ cp -- "$jar" "$asset_dir/morphe-desktop-$morphe_version-autoDL-$tag.jar"
 
 gh release create "$tag" "$asset_dir/morphe-desktop-$morphe_version-autoDL-$tag.jar" \
     --target "$commit" --title "Morphe Desktop $morphe_version - autoDL $tag" \
-    --notes-file "$notes" --latest --fail-on-no-commits
+    --notes-file "$notes" --latest
