@@ -8,7 +8,6 @@ package app.morphe.engine
 import app.morphe.engine.network.AccessTokens
 import app.morphe.engine.network.TokenHost
 import app.morphe.engine.util.Logger
-import app.morphe.engine.util.isDevTag
 import app.morphe.engine.util.isNewerVersion
 import app.morphe.engine.util.normalizeVersion
 import java.net.URI
@@ -33,6 +32,7 @@ data class UpdateInfo(
     val assetDownloadUrl: String = UpdateChecker.defaultAssetDownloadUrl(latestVersion),
     val assetName: String = UpdateChecker.defaultAssetName(latestVersion),
     val assetSizeBytes: Long? = null,
+    val assetSha256: String? = null,
 )
 
 /** Outcome of checking GitHub for a newer Desktop release. */
@@ -43,13 +43,14 @@ sealed interface AppUpdateCheck {
 }
 
 object UpdateChecker {
-    private const val REPO_OWNER = "MorpheApp"
-    private const val REPO_NAME = "morphe-desktop"
-    private const val REQUEST_TIMEOUT_SECONDS = 5L
+    const val REPO = "X46ai/morphe-desktop-autoDL"
+    private const val REQUEST_TIMEOUT_SECONDS = 12L
+    private val tagPattern = Regex("""v[0-9]+[.][0-9]+[.][0-9]+(-[A-Za-z0-9.-]+)?""")
+    private val desktopName = Regex("""morphe-desktop-[0-9]+[.][0-9]+[.][0-9]+(-[A-Za-z0-9.-]+)?""")
 
     private val httpClient: HttpClient by lazy {
         HttpClient.newBuilder()
-            .followRedirects(HttpClient.Redirect.NORMAL)
+            .followRedirects(HttpClient.Redirect.NEVER)
             .connectTimeout(Duration.ofSeconds(REQUEST_TIMEOUT_SECONDS))
             .build()
     }
@@ -59,173 +60,78 @@ object UpdateChecker {
         coerceInputValues = true
     }
 
-    private data class ResolvedAsset(
-        val url: String,
-        val name: String,
-        val sizeBytes: Long?,
-    )
-
     @Serializable
     private data class GitHubTagRelease(
+        @SerialName("tag_name") val tag: String,
         val draft: Boolean = false,
+        val prerelease: Boolean = false,
         val assets: List<GitHubTagAsset> = emptyList(),
     )
 
     @Serializable
     private data class GitHubTagAsset(
-        val name: String = "",
-        @SerialName("browser_download_url")
-        val browserDownloadUrl: String = "",
+        val name: String,
+        val digest: String? = null,
         val size: Long = 0L,
     )
 
-    fun defaultAssetName(version: String): String =
-        "morphe-desktop-${version.normalizeVersion()}-all.jar"
+    fun autoDLVersion(): String? = javaClass.getResourceAsStream("/app/morphe/cli/version.properties")
+        ?.use { stream -> Properties().apply { load(stream) }.getProperty("autoDLVersion") }
 
-    fun defaultAssetDownloadUrl(version: String): String {
-        val clean = version.normalizeVersion()
-        return "https://github.com/$REPO_OWNER/$REPO_NAME/releases/download/v$clean/${defaultAssetName(clean)}"
-    }
+    fun defaultAssetName(version: String): String =
+        "morphe-desktop-${currentVersion()}-autoDL-v${version.normalizeVersion()}.jar"
+
+    fun defaultAssetDownloadUrl(version: String): String =
+        "https://github.com/$REPO/releases/download/v${version.normalizeVersion()}/${defaultAssetName(version)}"
 
     fun releasePageUrl(version: String): String =
-        "https://github.com/$REPO_OWNER/$REPO_NAME/releases/tag/v${version.normalizeVersion()}"
+        "https://github.com/$REPO/releases/tag/v${version.normalizeVersion()}"
 
-    fun isEligibleForChannel(version: String, channel: ReleaseChannel): Boolean =
-        !(channel == ReleaseChannel.STABLE && version.isDevTag())
-
-    /** Checks GitHub for newer versions on [channel], defaulting to the current build's channel. */
-    fun checkStatus(channel: ReleaseChannel? = null): AppUpdateCheck {
-        try {
-            val currentVersion = currentVersion() ?: return AppUpdateCheck.Failed
-
-            val isDev = currentVersion.contains("dev")
-            val resolvedChannel = channel ?: if (isDev) ReleaseChannel.DEV else ReleaseChannel.STABLE
-
-            val baseUrl = when (resolvedChannel) {
-                // Probing dev also catches new stables following release merges.
-                ReleaseChannel.DEV ->
-                    "https://raw.githubusercontent.com/$REPO_OWNER/$REPO_NAME/refs/heads/dev/gradle.properties"
-                ReleaseChannel.STABLE ->
-                    "https://raw.githubusercontent.com/$REPO_OWNER/$REPO_NAME/refs/heads/main/gradle.properties"
-            }
-            val minuteBucket = System.currentTimeMillis() / 60_000L
-            val request = HttpRequest.newBuilder(URI("$baseUrl?t=$minuteBucket"))
-                .timeout(Duration.ofSeconds(REQUEST_TIMEOUT_SECONDS))
-                .header("Cache-Control", "no-cache")
-                .GET()
-                .build()
-
-            val response = httpClient.send(request, HttpResponse.BodyHandlers.ofString())
-            if (response.statusCode() !in 200..299) {
-                return AppUpdateCheck.Failed
-            }
-
-            val latestVersion = Properties().apply {
-                load(response.body().byteInputStream())
-            }.getProperty("version")?.trim() ?: return AppUpdateCheck.Failed
-
-            if (!isEligibleForChannel(latestVersion, resolvedChannel)) {
-                return AppUpdateCheck.UpToDate
-            }
-
-            if (latestVersion == currentVersion || !isNewerVersion(latestVersion, currentVersion)) {
-                return AppUpdateCheck.UpToDate
-            }
-
-            val resolvedAsset = resolveReleaseAsset(latestVersion) ?: return AppUpdateCheck.UpToDate
-
-            return AppUpdateCheck.Available(
-                UpdateInfo(
-                    currentVersion = currentVersion,
-                    latestVersion = latestVersion,
-                    crossesDevToStable = isDev && !latestVersion.contains("dev"),
-                    downloadLink = releasePageUrl(latestVersion),
-                    assetDownloadUrl = resolvedAsset.url,
-                    assetName = resolvedAsset.name,
-                    assetSizeBytes = resolvedAsset.sizeBytes,
-                )
+    // autoDL alpha tags are published as regular GitHub releases. Respect GitHub's channel flag.
+    internal fun resolveRelease(body: String, current: String, channel: ReleaseChannel): AppUpdateCheck {
+        val releases = json.decodeFromString<List<GitHubTagRelease>>(body)
+        val release = releases.filter {
+            !it.draft && (!it.prerelease || channel == ReleaseChannel.DEV) && tagPattern.matches(it.tag)
+        }.maxWithOrNull { a, b ->
+            app.morphe.patcher.patch.compareVersions(a.tag.normalizeVersion(), b.tag.normalizeVersion())
+        } ?: return AppUpdateCheck.UpToDate
+        val latest = release.tag.normalizeVersion()
+        if (!isNewerVersion(latest, current)) return AppUpdateCheck.UpToDate
+        val asset = release.assets.singleOrNull {
+            val suffix = "-autoDL-${release.tag}.jar"
+            it.name.endsWith(suffix) && desktopName.matches(it.name.removeSuffix(suffix))
+        } ?: return AppUpdateCheck.Failed
+        val digest = asset.digest?.takeIf { it.matches(Regex("sha256:[0-9a-f]{64}")) }
+            ?.substringAfter(':') ?: return AppUpdateCheck.Failed
+        return AppUpdateCheck.Available(
+            UpdateInfo(
+                currentVersion = current,
+                latestVersion = latest,
+                crossesDevToStable = false,
+                downloadLink = releasePageUrl(latest),
+                assetDownloadUrl = "https://github.com/$REPO/releases/download/${release.tag}/${asset.name}",
+                assetName = asset.name,
+                assetSizeBytes = asset.size,
+                assetSha256 = digest,
             )
-        } catch (ex: Exception) {
-            Logger.debug("Could not check for CLI update: $ex")
-            return AppUpdateCheck.Failed
-        }
+        )
     }
 
-    /**
-     * Resolves the release JAR for [version] via a HEAD check, falling back to the GitHub Releases
-     * API on 404. Returns null if the release is a draft, missing a JAR, or the API returns non-2xx;
-     * transient network errors fall back to the default URL so updates stay visible.
-     */
-    private fun resolveReleaseAsset(version: String): ResolvedAsset? {
-        val deterministicUrl = defaultAssetDownloadUrl(version)
-        val defaultName = defaultAssetName(version)
-
-        try {
-            val headRequest = HttpRequest.newBuilder(URI(deterministicUrl))
-                .timeout(Duration.ofSeconds(REQUEST_TIMEOUT_SECONDS))
-                .method("HEAD", HttpRequest.BodyPublishers.noBody())
-                .build()
-            val headResponse = httpClient.send(headRequest, HttpResponse.BodyHandlers.discarding())
-            when (headResponse.statusCode()) {
-                in 200..299 -> {
-                    val contentLength = headResponse.headers()
-                        .firstValueAsLong("Content-Length")
-                        .let { if (it.isPresent && it.asLong > 0L) it.asLong else null }
-                    return ResolvedAsset(
-                        url = deterministicUrl,
-                        name = defaultName,
-                        sizeBytes = contentLength,
-                    )
-                }
-                404 -> {
-                    return lookupReleaseAssetFromApi(version)
-                }
-                else -> {
-                    return ResolvedAsset(deterministicUrl, defaultName, sizeBytes = null)
-                }
-            }
-        } catch (ex: Exception) {
-            Logger.debug("HEAD check for $deterministicUrl failed, keeping update visible: $ex")
-            return ResolvedAsset(deterministicUrl, defaultName, sizeBytes = null)
-        }
-    }
-
-    @Suppress("UastIncorrectHttpHeaderInspection")
-    private fun lookupReleaseAssetFromApi(version: String): ResolvedAsset? {
-        val clean = version.normalizeVersion()
-        val apiUrl = "https://api.github.com/repos/$REPO_OWNER/$REPO_NAME/releases/tags/v$clean"
-        val pat = runCatching {
-            runBlocking { AccessTokens.shared.usable(TokenHost.GITHUB) }
-        }.getOrNull()
-
+    fun checkStatus(channel: ReleaseChannel? = null): AppUpdateCheck {
+        val current = autoDLVersion() ?: return AppUpdateCheck.Failed
         return try {
-            val builder = HttpRequest.newBuilder(URI(apiUrl))
+            val builder = HttpRequest.newBuilder(URI("https://api.github.com/repos/$REPO/releases"))
                 .timeout(Duration.ofSeconds(REQUEST_TIMEOUT_SECONDS))
                 .header("Accept", "application/vnd.github+json")
-                .header("X-GitHub-Api-Version", "2022-11-28")
-                .GET()
-            if (pat != null) {
-                builder.header("Authorization", "Bearer $pat")
-            }
+                .header("Cache-Control", "no-cache")
+            runCatching { runBlocking { AccessTokens.shared.usable(TokenHost.GITHUB) } }.getOrNull()
+                ?.let { builder.header("Authorization", "Bearer $it") }
             val response = httpClient.send(builder.build(), HttpResponse.BodyHandlers.ofString())
-            if (response.statusCode() !in 200..299) {
-                Logger.debug("Release v$clean not ready on GitHub API (HTTP ${response.statusCode()})")
-                return null
-            }
-            val release = json.decodeFromString<GitHubTagRelease>(response.body())
-            if (release.draft) return null
-            val jarAssets = release.assets.filter { it.name.endsWith(".jar", ignoreCase = true) }
-            val picked = jarAssets.firstOrNull { it.name.endsWith("-all.jar", ignoreCase = true) }
-                ?: jarAssets.firstOrNull()
-                ?: return null
-            ResolvedAsset(
-                url = picked.browserDownloadUrl,
-                name = picked.name,
-                sizeBytes = picked.size.takeIf { it > 0L },
-            )
+            if (response.statusCode() != 200) return AppUpdateCheck.Failed
+            resolveRelease(response.body(), current, channel ?: ReleaseChannel.STABLE)
         } catch (ex: Exception) {
-            Logger.debug("GitHub tag lookup for v$clean failed: $ex")
-            ResolvedAsset(defaultAssetDownloadUrl(version), defaultAssetName(version), sizeBytes = null)
+            Logger.debug("Could not check for autoDL update: $ex")
+            AppUpdateCheck.Failed
         }
     }
 

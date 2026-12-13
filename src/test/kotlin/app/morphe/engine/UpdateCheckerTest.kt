@@ -7,46 +7,41 @@ package app.morphe.engine
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
-import kotlin.test.assertTrue
+import kotlin.test.assertIs
 
 class UpdateCheckerTest {
 
+    private val name = "morphe-desktop-2.8.0-autoDL-v0.4.0-alpha.jar"
+    private val digest = "a".repeat(64)
+    private val body = """[{"tag_name":"v0.4.0-alpha","assets":[{"name":"$name","digest":"sha256:$digest"}]}]"""
+
+    private fun check(json: String, channel: ReleaseChannel = ReleaseChannel.STABLE) =
+        UpdateChecker.resolveRelease(json, "0.3.0-alpha", channel)
+
     @Test
-    fun `asset name, download url, and release page url normalize version prefixes`() {
-        assertEquals("morphe-desktop-2.5.0-all.jar", UpdateChecker.defaultAssetName("v2.5.0"))
-        assertEquals(
-            "https://github.com/MorpheApp/morphe-desktop/releases/download/v2.5.0/morphe-desktop-2.5.0-all.jar",
-            UpdateChecker.defaultAssetDownloadUrl("2.5.0"),
-        )
-        assertEquals(
-            "https://github.com/MorpheApp/morphe-desktop/releases/tag/v2.5.0-dev.1",
-            UpdateChecker.releasePageUrl("v2.5.0-dev.1"),
-        )
+    fun `autoDL tags and asset names are independent of the Desktop version`() {
+        val info = assertIs<AppUpdateCheck.Available>(check(body)).info
+        assertEquals("0.4.0-alpha", info.latestVersion)
+        assertEquals(digest, info.assetSha256)
+        assertEquals("https://github.com/X46ai/morphe-desktop-autoDL/releases/download/v0.4.0-alpha/$name", info.assetDownloadUrl)
+        assertEquals("https://github.com/X46ai/morphe-desktop-autoDL/releases/tag/v0.4.0-alpha", info.downloadLink)
+        assertEquals(AppUpdateCheck.UpToDate, check(body.replace("0.4.0", "0.3.0")))
+        assertEquals(AppUpdateCheck.UpToDate, check(body.replace("0.4.0", "0.2.0")))
     }
 
     @Test
-    fun `stable channel rejects prerelease tags while dev channel accepts all`() {
-        assertTrue(UpdateChecker.isEligibleForChannel("2.5.0", ReleaseChannel.STABLE))
-        assertFalse(UpdateChecker.isEligibleForChannel("2.5.0-dev.1", ReleaseChannel.STABLE))
-        assertFalse(UpdateChecker.isEligibleForChannel("2.5.0-beta.2", ReleaseChannel.STABLE))
-
-        assertTrue(UpdateChecker.isEligibleForChannel("2.5.0", ReleaseChannel.DEV))
-        assertTrue(UpdateChecker.isEligibleForChannel("2.5.0-dev.1", ReleaseChannel.DEV))
+    fun `only published eligible releases are offered`() {
+        val preview = body.replace("{\"tag_name", "{\"prerelease\":true,\"tag_name")
+        assertEquals(AppUpdateCheck.UpToDate, check(preview))
+        assertIs<AppUpdateCheck.Available>(check(preview, ReleaseChannel.DEV))
+        assertEquals(AppUpdateCheck.UpToDate, check(preview.replace("prerelease", "draft"), ReleaseChannel.DEV))
     }
 
     @Test
-    fun `UpdateInfo defaults asset metadata from latestVersion`() {
-        val info = UpdateInfo(
-            currentVersion = "2.4.0",
-            latestVersion = "2.5.0",
-            crossesDevToStable = false,
-            downloadLink = "https://github.com/MorpheApp/morphe-desktop/releases/tag/v2.5.0",
-        )
-        assertEquals("morphe-desktop-2.5.0-all.jar", info.assetName)
-        assertEquals(
-            "https://github.com/MorpheApp/morphe-desktop/releases/download/v2.5.0/morphe-desktop-2.5.0-all.jar",
-            info.assetDownloadUrl,
-        )
+    fun `reject unrelated or unverified assets`() {
+        for (invalid in listOf("morphe-desktop-2.8.0-all.jar", "../$name", name.replace("0.4", "0.5"))) {
+            assertEquals(AppUpdateCheck.Failed, check(body.replace(name, invalid)))
+        }
+        assertEquals(AppUpdateCheck.Failed, check(body.replace(digest, "bad")))
     }
 }

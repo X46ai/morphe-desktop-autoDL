@@ -16,6 +16,9 @@ if [[ ! $tag =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[A-Za-z0-9.-]+)?$ || ! $commit =~ ^[0-
     exit 2
 fi
 
+autodl_version=$(unzip -p "$jar" app/morphe/cli/version.properties | sed -n "s/^autoDLVersion=//p")
+[[ "v$autodl_version" == "$tag" ]] || { echo "autoDL tag does not match JAR" >&2; exit 1; }
+
 morphe_version=$(unzip -p "$jar" META-INF/MANIFEST.MF |
     awk -F ': ' '$1 == "Implementation-Version" { sub(/\r$/, "", $2); print $2 }')
 if [[ ! $morphe_version =~ ^[0-9]+\.[0-9]+\.[0-9]+([+-][A-Za-z0-9.+-]+)?$ ]]; then

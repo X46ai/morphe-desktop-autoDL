@@ -319,6 +319,24 @@ class SelfUpdaterTest {
         assertFalse(updatesDir.exists())
     }
 
+    @Test
+    fun `unsigned autoDL needs matching digest and embedded fork version`(@TempDir tempDir: Path) {
+        val jar = tempDir.resolve("app.jar").toFile()
+        val version = requireNotNull(UpdateChecker.autoDLVersion())
+        writeSyntheticMorpheJar(jar, "2.7.0\nautoDLVersion=$version")
+        val installation = assertIs<AppInstallation.WritableJar>(SelfUpdater.detectInstallation(jar.toURI().toURL()))
+        val digest = app.morphe.engine.util.FileChecksum.sha256(jar)
+        SelfUpdater.verifyUpdateJar(jar, version, installation.signerFingerprints, releaseSha256 = digest)
+        kotlin.test.assertFailsWith<SecurityException> {
+            SelfUpdater.verifyUpdateJar(jar, version, emptySet(), releaseSha256 = "0".repeat(64))
+        }
+        assertFalse(jar.exists())
+        writeSyntheticMorpheJar(jar, "2.7.0")
+        kotlin.test.assertFailsWith<java.io.IOException> {
+            SelfUpdater.verifyUpdateJar(jar, version, emptySet(), releaseSha256 = app.morphe.engine.util.FileChecksum.sha256(jar))
+        }
+    }
+
     private fun writeSyntheticMorpheJar(
         target: File,
         version: String,

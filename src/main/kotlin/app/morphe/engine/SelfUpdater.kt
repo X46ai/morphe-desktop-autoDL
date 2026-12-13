@@ -37,8 +37,6 @@ import kotlinx.serialization.json.Json
 
 object SelfUpdater {
     internal const val LAUNCHER_PID_ENV = "MORPHE_LAUNCHER_PID"
-    private const val REPO_OWNER = "MorpheApp"
-    private const val REPO_NAME = "morphe-desktop"
     private const val LAUNCHER_CLASS_ENTRY = "app/morphe/MorpheLauncherKt.class"
     private const val VERSION_PROPERTIES_ENTRY = "app/morphe/cli/version.properties"
     private const val WAIT_PID_TIMEOUT_MS = 15_000L
@@ -130,7 +128,7 @@ object SelfUpdater {
         }
 
         val signers = runningSignerFingerprints()
-        if (signers.isEmpty()) {
+        if (signers.isEmpty() && !isAutoDLBuild(canonicalFile)) {
             return AppInstallation.UnsignedJar(canonicalFile)
         }
 
@@ -145,6 +143,16 @@ object SelfUpdater {
             signerFingerprints = signers,
         )
     }
+
+    private fun isAutoDLBuild(file: File): Boolean = runCatching {
+        val current = UpdateChecker.autoDLVersion() ?: return false
+        JarFile(file).use { jar ->
+            val entry = jar.getJarEntry(VERSION_PROPERTIES_ENTRY) ?: return false
+            jar.getInputStream(entry).use { stream ->
+                Properties().apply { load(stream) }.getProperty("autoDLVersion") == current
+            }
+        }
+    }.getOrDefault(false)
 
     private fun currentJarSignerFingerprints(): Set<String> =
         signerFingerprintsOf(SelfUpdater::class.java.protectionDomain.codeSource?.codeSigners)
@@ -226,7 +234,7 @@ object SelfUpdater {
         gitHubPat: String?,
     ): String? {
         val clean = version.normalizeVersion()
-        val releaseUrl = "https://api.github.com/repos/$REPO_OWNER/$REPO_NAME/releases/tags/v$clean"
+        val releaseUrl = "https://api.github.com/repos/${UpdateChecker.REPO}/releases/tags/v$clean"
         return try {
             val release: GitHubReleaseDetail = httpService.request(releaseUrl) {
                 header(HttpHeaders.Accept, "application/vnd.github+json")
@@ -235,11 +243,9 @@ object SelfUpdater {
                     header(HttpHeaders.Authorization, "Bearer $it")
                 }
             }
-            val jarAssets = release.assets.filter { it.name.endsWith(".jar", ignoreCase = true) }
-            val picked = jarAssets.firstOrNull { it.name.equals(preferredName, ignoreCase = true) }
-                ?: jarAssets.firstOrNull { it.name.endsWith("-all.jar", ignoreCase = true) }
-                ?: jarAssets.firstOrNull()
-            picked?.url?.takeIf { it.isNotBlank() }
+            release.assets.singleOrNull { it.name == preferredName }?.url?.takeIf {
+                it.startsWith("https://api.github.com/repos/${UpdateChecker.REPO}/releases/assets/")
+            }
         } catch (e: CancellationException) {
             throw e
         } catch (_: Exception) {
@@ -248,7 +254,7 @@ object SelfUpdater {
     }
 
     /**
-     * Validates a downloaded JAR's cryptographic signature against [expectedSignerFingerprints],
+     * Checks the GitHub release digest for autoDL, signer continuity for signed builds,
      * bytecode compatibility, and bundled version before it can replace the running executable.
      * Deletes [file] if any check fails.
      */
@@ -257,9 +263,13 @@ object SelfUpdater {
         expectedVersion: String,
         expectedSignerFingerprints: Set<String>,
         currentJavaFeature: Int = Runtime.version().feature(),
+        releaseSha256: String? = null,
     ) {
         try {
-            if (expectedSignerFingerprints.isEmpty()) {
+            if (releaseSha256 != null && FileChecksum.sha256(file) != releaseSha256) {
+                throw SecurityException("autoDL release SHA-256 mismatch")
+            }
+            if (expectedSignerFingerprints.isEmpty() && releaseSha256 == null) {
                 throw SecurityException("Running JAR has no trusted signer certificates")
             }
             if (!file.exists() || file.length() < 4L) {
@@ -279,7 +289,7 @@ object SelfUpdater {
             }
 
             JarFile(file, true).use { jar ->
-                verifyJarSignatures(jar, expectedSignerFingerprints)
+                if (expectedSignerFingerprints.isNotEmpty()) verifyJarSignatures(jar, expectedSignerFingerprints)
 
                 val launcherEntry = jar.getJarEntry(LAUNCHER_CLASS_ENTRY)
                     ?: throw IOException("Downloaded JAR is missing $LAUNCHER_CLASS_ENTRY")
@@ -309,7 +319,7 @@ object SelfUpdater {
                 val versionEntry = jar.getJarEntry(VERSION_PROPERTIES_ENTRY)
                     ?: throw IOException("Downloaded JAR is missing $VERSION_PROPERTIES_ENTRY")
                 val bundledVersion = jar.getInputStream(versionEntry).use { stream ->
-                    Properties().apply { load(stream) }.getProperty("version")?.normalizeVersion()
+                    Properties().apply { load(stream) }.getProperty(if (releaseSha256 == null) "version" else "autoDLVersion")?.normalizeVersion()
                 }
                 val expectedClean = expectedVersion.normalizeVersion()
                 if (bundledVersion.isNullOrBlank() || bundledVersion != expectedClean) {
@@ -379,9 +389,12 @@ object SelfUpdater {
         installation: AppInstallation.WritableJar,
         currentJavaFeature: Int = Runtime.version().feature(),
     ): StagedUpdate {
-        verifyUpdateJar(stagedFile, info.latestVersion, installation.signerFingerprints, currentJavaFeature)
-        val sha256 = FileChecksum.sha256(stagedFile)
-        val destJar = resolveDestinationJar(installation.jarFile, info.latestVersion, installation.isSymlink)
+        verifyUpdateJar(stagedFile, info.latestVersion, installation.signerFingerprints, currentJavaFeature, info.assetSha256)
+        val sha256 = info.assetSha256 ?: FileChecksum.sha256(stagedFile)
+        val old = installation.jarFile
+        val destJar = if (!installation.isSymlink && info.assetSha256 != null &&
+            (VERSIONED_JAR_REGEX.matches(old.name) || old.name.matches(Regex("morphe-desktop-.+-autoDL-v.+[.]jar")))
+        ) File(old.parentFile, info.assetName) else old
         return StagedUpdate(
             stagedJar = stagedFile,
             oldJar = installation.jarFile,

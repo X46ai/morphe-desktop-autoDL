@@ -60,7 +60,7 @@ internal object UpdateCommand : Callable<Int> {
 
         return when (val status = UpdateChecker.checkStatus(channel)) {
             AppUpdateCheck.UpToDate -> {
-                Logger.info("Morphe Desktop v${UpdateChecker.currentVersion() ?: "unknown"} is already up to date.")
+                Logger.info("autoDL v${UpdateChecker.autoDLVersion() ?: "unknown"} is already up to date.")
                 EXIT_CODE_SUCCESS
             }
             AppUpdateCheck.Failed -> {

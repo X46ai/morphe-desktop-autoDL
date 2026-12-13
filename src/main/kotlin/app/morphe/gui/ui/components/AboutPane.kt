@@ -347,7 +347,7 @@ private fun VersionCard(
 
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
-                    text = displayVersion,
+                    text = "$displayVersion · autoDL v${app.morphe.engine.UpdateChecker.autoDLVersion()}",
                     style = MorpheTheme.typography.headlineSmall,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface,
