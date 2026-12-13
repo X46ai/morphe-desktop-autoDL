@@ -1,6 +1,6 @@
 {
   "upstream": "GeneralZyonix/morphe-download-helper",
-  "commit": "26d04d22b7e9c2ced74d0c5b2a85a4dc7a08f4ae",
+  "commit": "f8baa904d4ecc8f3df665dd34ec7fad0959e4615",
   "files": [
     "ApkPureAssets.java",
     "ApkPureSource.java",
