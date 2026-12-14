@@ -57,6 +57,7 @@ fun SupportedAppListRow(
     isSimple: Boolean = false,
     /** Display names of patch sources targeting this package. */
     patchSourceNames: List<String> = emptyList(),
+    updateState: PatchedAppState? = null,
     patchedState: PatchedAppState = PatchedAppState.NEVER_PATCHED,
     /** Device installation status and version information, if available. */
     deviceInfo: DeviceAppInfo? = null,
@@ -141,7 +142,7 @@ fun SupportedAppListRow(
             }
             if (patchedState != PatchedAppState.NEVER_PATCHED) {
                 Spacer(Modifier.width(8.dp))
-                PatchedStateBadge(patchedState)
+                AppStatusBadges(patchedState, updateState)
             }
         }
 
@@ -197,6 +198,24 @@ fun SupportedAppListRow(
         }
     }
 }
+}
+
+internal fun statusBadges(state: PatchedAppState, update: PatchedAppState?): List<PatchedAppState> =
+    when {
+        update == null -> listOf(state)
+        state == PatchedAppState.APK_MISSING || state == PatchedAppState.MODIFIED_EXTERNALLY -> listOf(state, update)
+        else -> listOf(update)
+    }
+
+@Composable
+internal fun AppStatusBadges(state: PatchedAppState, update: PatchedAppState?, onGradient: Boolean = true) {
+    FlowRow(
+        modifier = Modifier.widthIn(max = 320.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.End),
+        verticalArrangement = Arrangement.spacedBy(3.dp),
+    ) {
+        statusBadges(state, update).forEach { PatchedStateBadge(it, onGradient) }
+    }
 }
 
 /** Status badge displaying the current patching state of an application. */
@@ -338,8 +357,8 @@ private fun VersionChipSection(
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         versions.take(maxPills).forEach { v ->
-            val url = remember(v) { downloadUrlFor(v) }
-            val buildCodes = remember(v) { requiredBuildCodesFor(v) }
+            val url = downloadUrlFor(v)
+            val buildCodes = requiredBuildCodesFor(v)
             val chipText = remember(v, buildCodes) { FormatUtils.formatVersionWithBuild(v, buildCodes) }
             val tooltip = if (buildCodes.size > 1) "$v (${buildCodes.joinToString(", ")})" else null
             MorpheCardChip(

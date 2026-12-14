@@ -22,14 +22,17 @@ class ApkRegistry(private val index: File) {
         val path: String, val size: Long, val modified: Long, val output: Boolean,
         val pkg: String, val version: String?, val code: Int?, val sdk: Int?,
         val label: String?, val abis: Set<String>, val bundle: Boolean,
+        val downloadSource: String? = null,
     ) {
         fun matches(file: File) = file.isFile && size == file.length() && modified == file.lastModified()
         fun result() = ApkInspectionResult(File(path), pkg, version, code, sdk, label, abis, bundle)
     }
 
+    private val json = Json { prettyPrint = true; ignoreUnknownKeys = true }
+
     private val entries by lazy {
         runCatching {
-            if (index.isFile) Json.decodeFromString<List<Entry>>(index.readText()) else emptyList()
+            if (index.isFile) json.decodeFromString<List<Entry>>(index.readText()) else emptyList()
         }.getOrElse {
             Logger.warn("Cannot load APK index: ${it.message}")
             emptyList()
@@ -39,25 +42,37 @@ class ApkRegistry(private val index: File) {
     val changes = revision.asStateFlow()
 
     @Synchronized
-    fun register(info: ApkInspectionResult, output: Boolean = false) {
+    fun register(info: ApkInspectionResult, output: Boolean = false, downloadSource: String? = null) {
         val file = info.file.absoluteFile.normalize()
         if (!file.isFile || info.packageName.isBlank()) return
         val old = entries[file.path]
         val entry = Entry(file.path, file.length(), file.lastModified(),
             output || (old?.output == true && old.matches(file)),
             info.packageName, info.versionName, info.versionCode, info.minSdkVersion,
-            info.applicationLabel, info.architectures, info.isBundle)
+            info.applicationLabel, info.architectures, info.isBundle,
+            if (output) null else downloadSource ?: old?.takeIf { it.matches(file) }?.downloadSource)
         if (entry == old) return
         entries.remove(file.path)
         entries[file.path] = entry
         runCatching {
             index.parentFile.mkdirs()
             val temp = File(index.parentFile, index.name + ".tmp")
-            temp.writeText(Json.encodeToString(entries.values.toList()))
+            temp.writeText(json.encodeToString(entries.values.toList()))
             Files.move(temp.toPath(), index.toPath(), StandardCopyOption.REPLACE_EXISTING)
         }.onFailure { Logger.warn("Cannot persist APK index: ${it.message}") }
         revision.update { it + 1 }
     }
+
+    @Synchronized
+    fun downloadSource(file: File): String? =
+        entries[file.absoluteFile.normalize().path]?.takeIf { it.matches(file) }?.downloadSource
+
+    @Synchronized
+    fun downloads(pkg: String, version: String): List<File> = entries.values.asSequence()
+        .filter { !it.output && it.pkg == pkg && it.downloadSource != null &&
+            it.version?.removePrefix("v") == version.removePrefix("v") }
+        .mapNotNull { entry -> File(entry.path).takeIf(entry::matches) }
+        .sortedByDescending(File::lastModified).toList()
 
     @Synchronized
     fun known(file: File) = entries.containsKey(file.absoluteFile.normalize().path)

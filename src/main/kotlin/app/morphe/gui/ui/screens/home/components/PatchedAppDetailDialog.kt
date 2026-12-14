@@ -83,6 +83,7 @@ fun PatchedAppDetailDialog(
     deviceInfo: DeviceAppInfo?,
     updateInfo: RecallUpdateInfo?,
     supportedApp: SupportedApp? = null,
+    latestApp: SupportedApp? = null,
     activeSources: List<ActivePatchSource> = emptyList(),
     compatibleSources: List<ActivePatchSource> = emptyList(),
     allSources: List<PatchSource> = emptyList(),
@@ -90,6 +91,7 @@ fun PatchedAppDetailDialog(
     onSetSourceEnabled: (String, Boolean) -> Unit = { _, _ -> },
     onAddSource: () -> Unit = {},
     onAddLocalBundle: (String) -> Unit = {},
+    onDownloadedApk: (File) -> Unit,
     onResolveApkVersion: suspend (String) -> String? = { null },
     onIsBundleCached: suspend (sourceName: String, tag: String) -> Boolean = { _, _ -> true },
     onSupportedAppFor: suspend (packageName: String, overrides: Map<String, BundleChoice>) -> BundleSupport? =
@@ -111,7 +113,6 @@ fun PatchedAppDetailDialog(
     val accents = MorpheTheme.colors
     val cardFills = LocalCardFills.current
     val patchCount = record.patchSelectionByBundle.values.sumOf { it.size }
-    val hasUpdate = updateInfo != null && (updateInfo.appOutdated || updateInfo.patchesChanged)
     val installPending = deviceInfo?.installPending == true
 
     Dialog(
@@ -132,6 +133,7 @@ fun PatchedAppDetailDialog(
         var selectedApkPath by remember(record.packageName) {
             mutableStateOf(record.inputApkPath)
         }
+        var explicitlySelected by remember(record.packageName) { mutableStateOf(false) }
         LaunchedEffect(record, supportedApp, updateInfo?.appSuggestedVersion) {
             val candidate = withContext(Dispatchers.IO) {
                 val registry = ApkRegistry.shared
@@ -139,7 +141,7 @@ fun PatchedAppDetailDialog(
                 registry.best(record.packageName, supportedApp, record.outputApkPath, preferred)
                     ?: registry.best(record.packageName, supportedApp, record.outputApkPath)
             }
-            if (candidate != null && selectedApkPath == record.inputApkPath) {
+            if (candidate != null && !explicitlySelected) {
                 selectedApkPath = candidate.file.absolutePath
             }
         }
@@ -247,7 +249,7 @@ fun PatchedAppDetailDialog(
         var bundleDownload by remember(record.packageName) { mutableStateOf<Float?>(null) }
         var supportLoading by remember(record.packageName) { mutableStateOf(false) }
         var bundleDownloadError by remember(record.packageName) { mutableStateOf<String?>(null) }
-        LaunchedEffect(bundleChoices, relevantSources, supportEpoch) {
+        LaunchedEffect(bundleChoices, relevantSources, supportEpoch, supportedApp) {
             supportLoading = true
             bundleSupport = onSupportedAppFor(record.packageName, bundleChoices)
             supportLoading = false
@@ -264,7 +266,20 @@ fun PatchedAppDetailDialog(
             ?.joinToString(", ")
         val support = bundleSupport
         val stagedVersion = selectedApkVersion
-        val effectiveApp = support?.takeIf { it.missing.isEmpty() }?.app ?: supportedApp
+        val effectiveApp = support?.takeIf { !it.isCurrent && it.missing.isEmpty() }?.app ?: supportedApp
+        val updateApp = latestApp ?: supportedApp ?: effectiveApp
+        val downloader = rememberApkDownloader()
+        fun download(version: String?, url: String?, patch: Boolean) {
+            val app = (if (patch) updateApp else effectiveApp) ?: return
+            if (preparingPatch) return
+            downloader.start(app, version, url, stableOnly = patch) { file ->
+                explicitlySelected = true
+                selectedApkPath = file.absolutePath
+                selectedApkVersion = ApkRegistry.shared.cached(file)?.versionName
+                onDownloadedApk(file)
+                if (patch) onPatchWith(file.absolutePath, bundleChoices, if (isSimple) selectedSourceName else null)
+            }
+        }
         val versionUnsupported = support != null &&
             support.missing.isEmpty() &&
             effectiveApp != null &&
@@ -366,7 +381,12 @@ fun PatchedAppDetailDialog(
                                     }
                                 },
                                 downloadError = bundleDownloadError,
-                                onApkSelected = { selectedApkPath = it },
+                                onApkSelected = {
+                                    downloader.cancel()
+                                    explicitlySelected = true
+                                    selectedApkPath = it
+                                },
+                                onDownloadVersion = { version, url -> download(version, url, false) },
                             )
                         }
                         RowDivider()
@@ -507,27 +527,36 @@ fun PatchedAppDetailDialog(
                         downloads.isNullOrEmpty() -> emptyList()
                         else -> downloads.map { "↓  $it" }
                     }
-                    val inputsChanged = selectedApkPath != record.inputApkPath ||
-                        bundleChoices.isNotEmpty() ||
-                        (isSimple && selectedSourceName != null && selectedSourceName != recordedPrimaryName)
-                    ActionBar(
-                        label = when {
-                            patchPrepProgress != null ->
-                                stringResource(Res.string.home_detail_downloading_percent, (patchPrepProgress.second * 100).toInt())
-                            preparingPatch -> stringResource(Res.string.home_action_preparing)
-                            hasUpdate || inputsChanged -> stringResource(Res.string.home_action_update)
-                            else -> stringResource(Res.string.home_action_repatch)
-                        },
-                        icon = null,
-                        color = accents.primary,
-                        filled = !installPending,
-                        sublabels = patchSubs,
-                        progress = if (preparingPatch) (patchPrepProgress?.second ?: 0f) else null,
-                        enabled = canRepatch && !preparingPatch,
-                        onClick = if (preparingPatch || !canRepatch) ({}) else ({
-                            onPatchWith(selectedApkPath, bundleChoices, if (isSimple) selectedSourceName else null)
-                        }),
-                    )
+                    downloader.status?.let { ApkDownloadCard(it, downloader::cancel) }
+                    val available = canRepatch && !preparingPatch && !downloader.busy
+                    val stable = updateApp?.recommendedVersion
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Box(Modifier.weight(1.25f)) {
+                            ActionBar(
+                                label = stringResource(Res.string.home_download_update_patch),
+                                icon = null,
+                                color = accents.primary,
+                                filled = !installPending,
+                                enabled = available && updateApp != null && !supportLoading &&
+                                    (stable != null || updateApp.experimentalVersions.isEmpty()),
+                                onClick = { download(stable, updateApp?.apkDownloadUrl, true) },
+                            )
+                        }
+                        Box(Modifier.weight(1f)) {
+                            ActionBar(
+                                label = stringResource(Res.string.home_patch_input),
+                                icon = null,
+                                color = accents.primary,
+                                filled = false,
+                                sublabels = patchSubs,
+                                progress = if (preparingPatch) (patchPrepProgress?.second ?: 0f) else null,
+                                enabled = available && File(selectedApkPath).isFile,
+                                onClick = {
+                                    onPatchWith(selectedApkPath, bundleChoices, if (isSimple) selectedSourceName else null)
+                                },
+                            )
+                        }
+                    }
 
                     if (deviceInfo?.installed == true) {
                         ActionBar(

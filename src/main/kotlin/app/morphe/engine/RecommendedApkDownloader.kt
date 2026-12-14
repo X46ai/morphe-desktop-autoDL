@@ -8,6 +8,8 @@
 package app.morphe.engine
 
 import app.morphe.engine.apk.DownloadAbi
+import app.morphe.engine.apk.ApkRegistry
+import app.morphe.engine.apk.ApkInspector
 import app.morphe.engine.apk.DownloadArchiveInspector
 import app.morphe.engine.apk.DownloadArchiveInspector.normalizeVersion
 import app.morphe.engine.ApkCandidateSelection.Candidate
@@ -58,6 +60,7 @@ object RecommendedApkDownloader {
         app: SupportedApp,
         version: String? = app.recommendedVersion,
         originalUrl: String? = null,
+        allowPrereleaseFallback: Boolean = true,
         patchSourceHeaders: PatchSourceHeaders? = null,
         onProgress: (downloaded: Long, total: Long?) -> Unit = { _, _ -> },
         onStatus: (String) -> Unit = {},
@@ -76,11 +79,11 @@ object RecommendedApkDownloader {
         val preferredArm64 = abiCodes[SupportedAbi.ARM64_V8A]
             ?.takeIf { wantedCodes.isEmpty() || it in wantedCodes }?.toLong()
         val codes = wantedCodes.sorted().map(Int::toLong).toLongArray()
-        val destination = File(MorpheData.root, "downloaded-apks").apply {
+        val destination = MorpheData.originalApksDir.apply {
             check(mkdirs() || isDirectory) { "Unable to create APK download directory" }
         }
         fun cachePrefix(actualVersion: String) =
-            "${pkg.replace(unsafe, "_")}-${actualVersion.removePrefix("v").replace(unsafe, "_")}-"
+            "download-${pkg.replace(unsafe, "_")}-${actualVersion.removePrefix("v").replace(unsafe, "_")}-"
         val job = coroutineContext[Job]
 
         var activeSource = "Morphe original link"
@@ -134,22 +137,19 @@ object RecommendedApkDownloader {
 
         activeSource = "Cache"
         requestedVersion?.let { pinnedVersion ->
-            destination.listFiles { file ->
-                file.isFile && file.name.startsWith(cachePrefix(pinnedVersion)) &&
-                file.extension.lowercase() in setOf("apk", "xapk", "apkm", "apks") }
-                ?.sortedByDescending(File::lastModified)?.forEach { file ->
-                    try {
-                        val abi = inspect(file).inspection.abi
-                        status("Verified cached architecture: ${abi.label}")
-                        selection.cache(Verified(file, abi))
-                        if (abi == DownloadAbi.ARM64) return@withContext selected(file)
-                        if (abi == DownloadAbi.ARM32) status("Keeping cached armeabi-v7a as fallback")
-                    } catch (cancelled: CancellationException) {
-                        throw cancelled
-                    } catch (error: Exception) {
-                        status("Rejected cached file ${file.name}: ${error.message}")
-                    }
+            ApkRegistry.shared.downloads(pkg, pinnedVersion).forEach { file ->
+                try {
+                    val abi = inspect(file).inspection.abi
+                    status("Verified cached architecture: ${abi.label}")
+                    selection.cache(Verified(file, abi))
+                    if (abi == DownloadAbi.ARM64) return@withContext selected(file)
+                    if (abi == DownloadAbi.ARM32) status("Keeping cached armeabi-v7a as fallback")
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (error: Exception) {
+                    status("Rejected cached file ${file.name}: ${error.message}")
                 }
+            }
         }
         selection.cachedSelection()?.let { return@withContext selected(it) }
 
@@ -308,7 +308,11 @@ object RecommendedApkDownloader {
                     Files.move(staging.toPath(), finalFile.toPath(),
                         StandardCopyOption.REPLACE_EXISTING)
                 }
-                DownloadProvenance.write(finalFile, activeSource)
+                val info = ApkInspector.inspect(finalFile)
+                    ?: throw IOException("Could not read the verified APK manifest")
+                check(info.packageName == pkg && DownloadArchiveInspector.normalizeVersion(info.versionName) ==
+                    DownloadArchiveInspector.normalizeVersion(metadata.version)) { "APK metadata mismatch" }
+                ApkRegistry.shared.register(info, downloadSource = activeSource)
                 onProgress(bytes, total ?: bytes)
                 return Verified(finalFile, metadata.abi)
             } finally {
@@ -736,7 +740,7 @@ object RecommendedApkDownloader {
         tryFallback()
             ?.let { return@withContext selected(it) }
 
-        if (requestedVersion == null) {
+        if (requestedVersion == null && allowPrereleaseFallback) {
             val suggested = fdroid.getOrNull().orEmpty().filter { !ReleaseVersion.isStable(it.version) }
             val suggestedVersion = suggested.firstOrNull()?.version
             if (suggestedVersion != null) {

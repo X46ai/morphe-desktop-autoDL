@@ -129,10 +129,13 @@ internal fun SupportedAppsListPane(
         patchedRecords.associate { it.packageName to File(it.inputApkPath) }
     }
     val deviceId = DeviceMonitor.state.collectAsState().value.selectedDevice?.takeIf { it.isReady }?.id
+    val sortStates = remember(patchedStates, updateInfoByPackage) {
+        patchedStates.mapValues { (pkg, state) -> updateInfoByPackage[pkg]?.updateState ?: state }
+    }
     val order = remember(sortMode) { sortMode.comparator() }
-    val filtered = remember(matching, order, patchedStates, installedPackages, patchedAtByPackage) {
+    val filtered = remember(matching, order, sortStates, installedPackages, patchedAtByPackage) {
         matching.sortedWith(
-            compareBy(order) { it.sortKeys(patchedStates, installedPackages, patchedAtByPackage) }
+            compareBy(order) { it.sortKeys(sortStates, installedPackages, patchedAtByPackage) }
         )
     }
     val matchingRecords = remember(searchQuery, patchedRecords) {
@@ -142,9 +145,9 @@ internal fun SupportedAppsListPane(
             it.packageName.contains(searchQuery, ignoreCase = true)
         }
     }
-    val filteredRecords = remember(matchingRecords, order, patchedStates, installedPackages) {
+    val filteredRecords = remember(matchingRecords, order, sortStates, installedPackages) {
         matchingRecords.sortedWith(
-            compareBy(order) { it.sortKeys(patchedStates, installedPackages) }
+            compareBy(order) { it.sortKeys(sortStates, installedPackages) }
         )
     }
     val activeCount = if (filter == AppListFilter.YOURS) patchedRecords.size else supportedApps.size
@@ -159,7 +162,7 @@ internal fun SupportedAppsListPane(
     Column(
         modifier = modifier.fillMaxWidth(),
     ) {
-        val updateCount = patchedStates.values.count { it.isUpdate }
+        val updateCount = updateInfoByPackage.values.count { it.updateState != null }
         if (filter == AppListFilter.ALL && updateCount > 0) {
             PatchedUpdatesBanner(
                 count = updateCount,
@@ -334,6 +337,7 @@ internal fun SupportedAppsListPane(
                                     }
                                 },
                                 patchSourceNames = sourceNamesByPackage[app.packageName] ?: emptyList(),
+                                updateState = updateInfoByPackage[app.packageName]?.updateState,
                                 patchedState = patchedStates[app.packageName] ?: PatchedAppState.NEVER_PATCHED,
                                 deviceInfo = deviceAppInfo[app.packageName],
                                 icon = rememberAppIcon(

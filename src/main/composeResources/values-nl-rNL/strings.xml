@@ -221,6 +221,8 @@
     <string name="home_app_row_update_available_badge">Patch-update beschikbaar</string>
     <string name="home_app_update">App-update beschikbaar</string>
     <string name="home_both_updates">App- &amp; patch-update beschikbaar</string>
+    <string name="home_download_update_patch">Download update &amp; patch</string>
+    <string name="home_patch_input">Patch bron-apk</string>
     <string name="home_ready_to_patch">Klaar om te patchen</string>
     <string name="home_app_row_modified_badge">Gewijzigd</string>
     <string name="home_app_row_apk_missing_badge">APK ontbreekt</string>

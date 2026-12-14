@@ -522,6 +522,9 @@ class HomeViewModel(
     /** Loads patches from all enabled sources and aggregates their supported apps. */
     private fun loadPatchesAndSupportedApps(forceRefresh: Boolean = false, forceSourceIds: Set<String> = emptySet()) {
         loadJob?.cancel()
+        previewJob?.cancel()
+        latestResolvedApps = null
+        bundleSupportCache.clear()
         sourceUpdateDismissJob?.cancel()
         loadJob = viewModelScope.launch {
             _uiState.update { it.copy(isLoadingPatches = true, patchLoadError = null, showSourcesFailedBanner = false) }
@@ -800,6 +803,10 @@ class HomeViewModel(
 
     // Supported apps parsed from the latest patches to preview upgrade targets.
     private var latestResolvedApps: List<SupportedApp>? = null
+    private var previewJob: Job? = null
+
+    fun latestAppFor(packageName: String): SupportedApp? =
+        (latestResolvedApps ?: _uiState.value.supportedApps).firstOrNull { it.packageName == packageName }
 
     /** Background-resolves the latest patches to preview available app upgrades. */
     private fun eagerlyResolveLatestApps() {
@@ -808,12 +815,12 @@ class HomeViewModel(
                 isNewerVersion(it.latestAvailableVersion ?: it.resolvedVersion, it.resolvedVersion)
         } == true
         if (!anyBehind || patchedRecordsByPackage.isEmpty()) return
-        viewModelScope.launch {
+        previewJob = viewModelScope.launch {
             try {
                 val enabled = patchSourceManager.getEnabledRepositories()
                 val result = EnabledSourcesLoader.loadAll(enabled, emptyMap(), engineConfigRepository.loadConfig().excludedMppPatterns)
                 val (apps, updateInfo) = withContext(Dispatchers.IO) {
-                    val a = SupportedAppCatalog.extractSupportedAppsFromMetadata(result.unionPatches)
+                    val a = SupportedAppCatalog.extractSupportedAppsFromMetadata(cachedPatches + result.unionPatches)
                     val u = buildUpdateInfoMap(a)
                     a to u
                 }
@@ -855,7 +862,7 @@ class HomeViewModel(
                 )
             }
         val app = apps.find { it.packageName == record.packageName }
-        val used = record.apkVersion
+        val used = updateBaseline(record, app)
         val (suggested, channel) = suggestedAppVersion(app, used)
         val latestStable = app?.recommendedVersion
         // Check if the current version remains supported.
@@ -873,23 +880,6 @@ class HomeViewModel(
             latestStableVersion = latestStable,
             stableUpdateAvailable = isNewerVersion(latestStable, used),
         )
-    }
-
-    /** Determines the suggested app version to target, preserving the release channel previously used. */
-    private fun suggestedAppVersion(
-        app: SupportedApp?,
-        used: String,
-    ): Pair<String?, RecallUpdateInfo.AppChannel> {
-        if (app == null) return null to RecallUpdateInfo.AppChannel.UNKNOWN
-        val latestStable = app.recommendedVersion
-        val latestExperimental = app.experimentalVersions.firstOrNull()
-        val onExperimental = app.experimentalVersions.any { it.equals(used, ignoreCase = true) } ||
-            (latestStable != null && isNewerVersion(used, latestStable))
-        return if (onExperimental) {
-            (latestExperimental ?: latestStable) to RecallUpdateInfo.AppChannel.EXPERIMENTAL
-        } else {
-            (latestStable ?: latestExperimental) to RecallUpdateInfo.AppChannel.STABLE
-        }
     }
 
     /** The kept original APK [record] was patched from, or null when it has none in the store. */
@@ -1677,16 +1667,18 @@ class HomeViewModel(
             ApkRegistry.shared.changes.collect {
                 val snapshot = _uiState.value
                 val apps = snapshot.supportedApps.associateBy { it.packageName }
-                val revised = withContext(Dispatchers.IO) {
+                val catalog = latestResolvedApps ?: snapshot.supportedApps
+                val (revised, updates) = withContext(Dispatchers.IO) {
                     snapshot.patchedRecords.mapNotNull { record ->
                         val pkg = record.packageName
                         val app = apps[pkg] ?: return@mapNotNull null
                         pkg to fileState(record, app)
-                    }.toMap()
+                    }.toMap() to buildUpdateInfoMap(catalog)
                 }
                 _uiState.update { current ->
-                    if (revised.isEmpty() || current.patchedStates !== snapshot.patchedStates) current
-                    else current.copy(patchedStates = current.patchedStates + revised)
+                    if (revised.isEmpty() || current.patchedStates !== snapshot.patchedStates ||
+                        current.updateInfoByPackage !== snapshot.updateInfoByPackage) current
+                    else current.copy(patchedStates = current.patchedStates + revised, updateInfoByPackage = updates)
                 }
             }
         }
@@ -1764,6 +1756,36 @@ sealed interface BundleChoice {
     data class Version(val tag: String) : BundleChoice
 
     data class LocalFile(val path: String) : BundleChoice
+}
+
+/** Determines the suggested app version to target, preferring newer stable releases. */
+internal fun suggestedAppVersion(
+    app: SupportedApp?,
+    used: String,
+): Pair<String?, RecallUpdateInfo.AppChannel> {
+    if (app == null) return null to RecallUpdateInfo.AppChannel.UNKNOWN
+    val latestStable = app.recommendedVersion
+    if (isNewerVersion(latestStable, used)) return latestStable to RecallUpdateInfo.AppChannel.STABLE
+    val latestExperimental = app.experimentalVersions.firstOrNull()
+    val onExperimental = app.experimentalVersions.any { it.equals(used, ignoreCase = true) } ||
+        (latestStable != null && isNewerVersion(used, latestStable))
+    return if (onExperimental) {
+        (latestExperimental ?: latestStable) to RecallUpdateInfo.AppChannel.EXPERIMENTAL
+    } else {
+        (latestStable ?: latestExperimental) to RecallUpdateInfo.AppChannel.STABLE
+    }
+}
+
+/** An older available input matters when the last output was removed.
+ * A newer download must never clear a pending update before patching. */
+internal fun updateBaseline(
+    record: PatchedAppRecord,
+    app: SupportedApp?,
+    registry: ApkRegistry = ApkRegistry.shared,
+): String {
+    if (File(record.outputApkPath).isFile) return record.apkVersion
+    val input = registry.best(record.packageName, app, record.outputApkPath)?.versionName
+    return if (input != null && isNewerVersion(record.apkVersion, input)) input else record.apkVersion
 }
 
 internal fun fileState(

@@ -233,6 +233,8 @@
     <string name="home_app_row_update_available_badge">Patch update available</string>
     <string name="home_app_update">App update available</string>
     <string name="home_both_updates">App &amp; patch update available</string>
+    <string name="home_download_update_patch">Download update &amp; patch</string>
+    <string name="home_patch_input">Patch source APK</string>
     <string name="home_ready_to_patch">Ready to patch</string>
     <string name="home_app_row_modified_badge">Modified</string>
     <string name="home_app_row_apk_missing_badge">APK missing</string>

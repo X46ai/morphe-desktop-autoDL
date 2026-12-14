@@ -3,7 +3,14 @@ package app.morphe.engine.apk
 import app.morphe.engine.model.PatchedAppRecord
 import app.morphe.gui.batch.registeredBatchInput
 import app.morphe.gui.ui.screens.home.fileState
+import app.morphe.gui.ui.screens.home.components.statusBadges
 import app.morphe.engine.model.SupportedApp
+import app.morphe.engine.model.PatchMetadata
+import app.morphe.engine.model.CompatiblePackage
+import app.morphe.engine.patches.SupportedAppCatalog
+import app.morphe.engine.util.isNewerVersion
+import app.morphe.gui.ui.screens.home.updateBaseline
+import app.morphe.gui.ui.screens.home.suggestedAppVersion
 import app.morphe.gui.ui.screens.home.PatchedAppState
 import app.morphe.gui.ui.screens.home.RecallUpdateInfo
 import com.reandroid.arsc.chunk.xml.AndroidManifestBlock
@@ -104,6 +111,41 @@ class ApkRegistryTest {
         replacement.delete()
         assertNull(resolve("2.0"))
         assertEquals(old, resolve(null))
+    }
+
+    @Test fun newSourceOffersHigherStableVersionWithoutDiscardingTheOlderInput() {
+        val old = apk("old.apk", "1.0")
+        registry.inspect(old)
+        val record = PatchedAppRecord(pkg, displayName = "Test", apkVersion = "2.0",
+            inputApkPath = old.path, outputApkPath = File(dir, "deleted.apk").path,
+            patchedAt = 1, patchedWithMorpheVersion = "test")
+        fun catalog(vararg versions: String) = SupportedAppCatalog.extractSupportedAppsFromMetadata(
+            versions.map { version ->
+                PatchMetadata("source-$version", compatiblePackages = listOf(
+                    CompatiblePackage(pkg, versions = listOf(version), experimentalVersions = listOf("4.0")),
+                ))
+            },
+        ).single()
+        val before = catalog("1.0")
+        val after = catalog("1.0", "2.0")
+        val used = updateBaseline(record, after, registry)
+        assertEquals("1.0", used)
+        assertFalse(isNewerVersion(suggestedAppVersion(before, used).first, used))
+        assertEquals("2.0", suggestedAppVersion(after, used).first)
+        assertTrue(isNewerVersion(suggestedAppVersion(after, used).first, used))
+        assertEquals(old, registry.best(pkg, after, null, "1.0")?.file)
+        assertEquals("3.0", suggestedAppVersion(catalog("1.0", "3.0"), used).first)
+        File(record.outputApkPath).writeText("patched")
+        assertEquals("2.0", updateBaseline(record, after, registry))
+    }
+
+    @Test fun missingOutputCanShowAllThreeUpdateLabels() {
+        val missing = PatchedAppState.APK_MISSING
+        for (update in PatchedAppState.entries.filter { it.isUpdate }) {
+            assertEquals(listOf(missing, update), statusBadges(missing, update))
+            assertEquals(listOf(update), statusBadges(PatchedAppState.READY, update))
+        }
+        assertEquals(listOf(missing), statusBadges(missing, null))
     }
 
     @Test fun updatesAreIndependentOfLocalFiles() {

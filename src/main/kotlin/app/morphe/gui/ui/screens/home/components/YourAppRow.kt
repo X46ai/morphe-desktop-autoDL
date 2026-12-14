@@ -57,7 +57,7 @@ fun YourAppRow(
     val cardFills = LocalCardFills.current
 
     val versionPart = if (updateInfo?.appOutdated == true && updateInfo.appSuggestedVersion != null) {
-        "v${record.apkVersion.removePrefix("v")} → v${updateInfo.appSuggestedVersion.removePrefix("v")}"
+        "v${updateInfo.appUsedVersion.removePrefix("v")} → v${updateInfo.appSuggestedVersion.removePrefix("v")}"
     } else {
         "v${record.apkVersion.removePrefix("v")}"
     }
@@ -150,7 +150,7 @@ fun YourAppRow(
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                PatchedStateBadge(updateInfo?.updateState ?: state)
+                AppStatusBadges(state, updateInfo?.updateState)
                 if (deviceInfo?.installPending == true) {
                     if (cardColors.isMonochrome) {
                         MorpheBadge(

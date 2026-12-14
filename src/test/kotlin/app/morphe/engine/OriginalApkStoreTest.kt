@@ -35,6 +35,15 @@ class OriginalApkStoreTest {
     private fun keptNames() = storeDir.listFiles().orEmpty().map { it.name }.sorted()
 
     @Test
+    fun `saving a manual original keeps downloaded versions in the same folder`() {
+        storeDir.mkdirs()
+        val download = File(storeDir, "download-com.app-1-42-arm64.apk").apply { writeText("original") }
+        store.save(apk("other.apk"), "com.app", "2.0")
+        assertEquals("original", download.readText())
+        assertNull(store.save(download, "com.app", "1.0"))
+    }
+
+    @Test
     fun `save copies the apk in under its package and version`() {
         val source = apk("youtube.apk", "v1")
 

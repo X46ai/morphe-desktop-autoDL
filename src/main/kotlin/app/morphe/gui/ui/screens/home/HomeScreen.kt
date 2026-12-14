@@ -256,8 +256,8 @@ fun HomeScreenContent(
     var isChangelogOpen by remember { mutableStateOf(false) }
 
     detailRecord?.let { record ->
-        val recordSources = remember(record, allSources) { viewModel.activePatchSourcesFor(record) }
-        val compSources = remember(record, allSources) { viewModel.compatiblePatchSourcesFor(record.packageName) }
+        val recordSources = remember(record, allSources, uiState.supportedApps, uiState.updateInfoByPackage) { viewModel.activePatchSourcesFor(record) }
+        val compSources = remember(record, allSources, uiState.supportedApps, uiState.updateInfoByPackage) { viewModel.compatiblePatchSourcesFor(record.packageName) }
         val updateInfo = uiState.updateInfoByPackage[record.packageName] ?: viewModel.recallUpdateInfo(record)
         PatchedAppDetailDialog(
             record = record,
@@ -265,6 +265,7 @@ fun HomeScreenContent(
             deviceInfo = uiState.deviceAppInfo[record.packageName],
             updateInfo = updateInfo,
             supportedApp = uiState.supportedApps.find { it.packageName == record.packageName },
+            latestApp = viewModel.latestAppFor(record.packageName),
             activeSources = recordSources,
             compatibleSources = compSources,
             allSources = allSources,
@@ -290,6 +291,7 @@ fun HomeScreenContent(
                     viewModel.retryLoadPatches()
                 }
             },
+            onDownloadedApk = viewModel::onFileSelected,
             onResolveApkVersion = { path -> viewModel.apkVersionOf(path) },
             onIsBundleCached = { name, tag -> viewModel.isBundleCached(name, tag) },
             onSupportedAppFor = { pkg, overrides -> viewModel.supportedAppFor(pkg, overrides) },
@@ -315,7 +317,8 @@ fun HomeScreenContent(
                                     val config = viewModel.createSimpleRepatchConfig(record, apkPath, files.map { File(it) }, chosenSource)
                                     navController.navigateComplex(PatchingScreenRoute, config)
                                 } else {
-                                    launchPatch(record, apkPath, files, names)
+                                    val version = viewModel.apkVersionOf(apkPath) ?: record.apkVersion
+                                    launchPatch(record.copy(apkVersion = version), apkPath, files, names)
                                 }
                             }
                             .onFailure {
