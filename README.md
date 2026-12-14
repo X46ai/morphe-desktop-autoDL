@@ -17,7 +17,9 @@ Open **All apps**. When updates are available, choose **View** to open the **You
 | App & patch update available | Both the app and a patch bundle you used have newer versions. |
 | APK missing | A local file is missing. Any available update is shown alongside this status. |
 
-Open an app in **Your apps** and choose **Download update & patch** to use the newest supported stable APK and continue to patch selection. To keep an older supported version, select it under **Source APK** and choose **Patch source APK**.
+A verified, supported APK appears in **Your apps** even before you patch it. Click its row to load the local file again. AutoMorphe shows one row per package and remembers it after a restart.
+
+For a previously patched app, open its details in **Your apps** and choose **Download update & patch** to use the newest supported stable APK and continue to patch selection. To keep an older supported version, select it under **Source APK** and choose **Patch source APK**.
 
 ## First launch
 

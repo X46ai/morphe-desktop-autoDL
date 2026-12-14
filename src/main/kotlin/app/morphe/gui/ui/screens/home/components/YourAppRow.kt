@@ -23,7 +23,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import app.morphe.engine.model.PatchedAppRecord
+import app.morphe.gui.ui.screens.home.YourApp
+import app.morphe.gui.util.AppIconSource
+import app.morphe.gui.util.rememberAppIcon
+import java.io.File
 import app.morphe.gui.ui.components.AppCard
 import app.morphe.gui.ui.components.FormFactorBadge
 import app.morphe.gui.ui.components.LocalCardFills
@@ -41,10 +44,10 @@ import app.morphe.morphe_desktop.generated.resources.*
 import app.morphe.patcher.patch.FormFactor
 import org.jetbrains.compose.resources.stringResource
 
-/** Compact summary row displaying a previously patched application. */
+/** Compact summary row displaying a verified input or previously patched application. */
 @Composable
 fun YourAppRow(
-    record: PatchedAppRecord,
+    record: YourApp,
     state: PatchedAppState,
     deviceInfo: DeviceAppInfo?,
     updateInfo: RecallUpdateInfo?,
@@ -61,7 +64,7 @@ fun YourAppRow(
     } else {
         "v${record.apkVersion.removePrefix("v")}"
     }
-    val datePart = relativeOrShortDate(record.patchedAt)
+    val datePart = record.history?.let { relativeOrShortDate(it.patchedAt) }
     val devicePart = if (deviceInfo != null) {
         when {
             !deviceInfo.installed -> stringResource(Res.string.home_app_row_not_on_device)
@@ -118,7 +121,8 @@ fun YourAppRow(
                 name = record.displayName,
                 size = MorpheAvatarSize.MEDIUM,
                 onGradient = !cardColors.isMonochrome,
-                icon = rememberPatchedAppIcon(record, deviceInfo),
+                icon = if (record.history != null) rememberPatchedAppIcon(record.history, deviceInfo)
+                else rememberAppIcon(listOf(AppIconSource.Apk(File(record.inputApkPath))), packageName = record.packageName),
             )
             Spacer(Modifier.width(12.dp))
             Column(

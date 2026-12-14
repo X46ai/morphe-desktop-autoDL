@@ -1411,15 +1411,11 @@ class HomeViewModel(
 
     fun enqueueOutdatedApps() {
         val state = _uiState.value
-        val outdatedPackages = state.patchedRecords
-            .map { it.packageName }
-            .filter { pkg ->
-                state.updateInfoByPackage[pkg]?.updateState != null
-            }
-            .distinct()
+        val updates = state.yourUpdates()
+        val outdatedPackages = updates.filterValues { it.updateState != null }.keys
         if (outdatedPackages.isEmpty()) return
         enqueueBatchTargets(outdatedPackages.map { pkg ->
-            val info = state.updateInfoByPackage.getValue(pkg)
+            val info = updates.getValue(pkg)
             BatchTarget(pkg, requiredVersion = info.appSuggestedVersion.takeIf { info.appOutdated })
         })
     }
@@ -1681,6 +1677,8 @@ class HomeViewModel(
             patchedAppStore.changes.collect { refreshPatchedState() }
         }
 
+        viewModelScope.launch { observeIndexedInputs(_uiState, ApkRegistry.shared) }
+
         // Refresh file availability without loading patches or querying devices.
         viewModelScope.launch {
             ApkRegistry.shared.changes.collect {
@@ -1920,6 +1918,7 @@ data class HomeUiState(
     /** Per-package recall state for home-screen badges. */
     val patchedStates: Map<String, PatchedAppState> = emptyMap(),
     val patchedRecords: List<PatchedAppRecord> = emptyList(),
+    val indexedInputs: Map<String, IndexedApp> = emptyMap(),
     /** Per-package update info (patch-file + app freshness) for the list/cards. */
     val updateInfoByPackage: Map<String, RecallUpdateInfo> = emptyMap(),
     val appListFilter: AppListFilter = AppListFilter.ALL,

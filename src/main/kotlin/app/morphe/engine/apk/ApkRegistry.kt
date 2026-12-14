@@ -197,10 +197,23 @@ class ApkRegistry(private val index: File) {
         return info
     }
 
+    /** Group indexed inputs once. No directory traversal or APK analysis. */
+    @Synchronized
+    internal fun bestInputs(apps: List<SupportedApp>, excluded: Set<String>): List<Pair<SupportedApp, ApkInspectionResult>> {
+        val inputs = entries.values.filter { !it.output && it.pkg !in excluded }.groupBy { it.pkg }
+        return apps.mapNotNull { app ->
+            val candidates = inputs[app.packageName] ?: return@mapNotNull null
+            bestMatch(candidates, app, null)?.let { app to it }
+        }
+    }
+
     @Synchronized
     fun best(pkg: String, app: SupportedApp?, outputPath: String?, preferred: String? = null): ApkInspectionResult? =
-        entries.values.toList().asReversed().asSequence()
-            .filter { !it.output && it.pkg == pkg && it.path != outputPath && !it.version.isNullOrBlank() }
+        bestMatch(entries.values.filter { !it.output && it.pkg == pkg && it.path != outputPath }, app, preferred)
+
+    private fun bestMatch(inputs: List<Entry>, app: SupportedApp?, preferred: String?): ApkInspectionResult? =
+        inputs.asReversed().asSequence()
+            .filter { !it.version.isNullOrBlank() }
             .filter { preferred == null || it.version == preferred }
             .filter { app == null || resolveVersionStatus(it.version!!, app, it.code).status !in
                 setOf(VersionStatus.UNSUPPORTED, VersionStatus.BUILD_UNSUPPORTED) }

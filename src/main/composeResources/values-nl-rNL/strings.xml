@@ -300,8 +300,8 @@
     <string name="home_date_today">vandaag</string>
     <string name="home_date_yesterday">gisteren</string>
     <string name="home_date_days_ago">%1$dd geleden</string>
-    <string name="home_your_apps_empty_title">Nog geen gepatchte apps</string>
-    <string name="home_your_apps_empty_subtitle">Patch een app en deze verschijnt hier</string>
+    <string name="home_your_apps_empty_title">Nog geen apps</string>
+    <string name="home_your_apps_empty_subtitle">Download of laad een ondersteunde APK om deze hier te zien</string>
     <string name="home_your_apps_no_matches_subtitle">Niets komt overeen met "%1$s"</string>
     <!-- Patches Screen -->
     <string name="patches_dialog_error_title">Fout</string>

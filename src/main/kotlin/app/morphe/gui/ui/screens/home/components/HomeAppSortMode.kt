@@ -6,7 +6,7 @@
 package app.morphe.gui.ui.screens.home.components
 
 import androidx.compose.runtime.Composable
-import app.morphe.engine.model.PatchedAppRecord
+import app.morphe.gui.ui.screens.home.YourApp
 import app.morphe.engine.model.SupportedApp
 import app.morphe.gui.ui.screens.home.PatchedAppState
 import app.morphe.morphe_desktop.generated.resources.*
@@ -59,16 +59,16 @@ fun SupportedApp.sortKeys(
     )
 }
 
-fun PatchedAppRecord.sortKeys(
+fun YourApp.sortKeys(
     states: Map<String, PatchedAppState>,
     installed: Set<String>,
 ): HomeSortKeys = HomeSortKeys(
     displayName = displayName,
     packageName = packageName,
-    isPatched = true,
+    isPatched = history != null,
     isInstalled = packageName in installed,
     hasPatchUpdate = states[packageName]?.isUpdate == true,
-    patchedAt = patchedAt,
+    patchedAt = history?.patchedAt ?: Long.MIN_VALUE,
 )
 
 private val recommended: Comparator<HomeSortKeys> =

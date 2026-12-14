@@ -32,6 +32,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import app.morphe.gui.ui.screens.home.YourApp
 import app.morphe.engine.model.PatchedAppRecord
 import app.morphe.engine.model.SupportedApp
 import app.morphe.gui.LocalShowMoreAppsCard
@@ -70,10 +71,11 @@ import org.koin.compose.koinInject
 internal fun SupportedAppsListPane(
     supportedApps: List<SupportedApp>,
     patchedStates: Map<String, PatchedAppState> = emptyMap(),
-    patchedRecords: List<PatchedAppRecord> = emptyList(),
+    yourApps: List<YourApp> = emptyList(),
     deviceAppInfo: Map<String, DeviceAppInfo> = emptyMap(),
     updateInfoByPackage: Map<String, RecallUpdateInfo> = emptyMap(),
     selectedApk: ApkInfo? = null,
+    onLoadInput: (File) -> Unit,
     onShowDetail: (PatchedAppRecord) -> Unit = {},
     filter: AppListFilter = AppListFilter.ALL,
     onFilterChange: (AppListFilter) -> Unit = {},
@@ -122,11 +124,11 @@ internal fun SupportedAppsListPane(
     val installedPackages = remember(deviceAppInfo) {
         deviceAppInfo.filterValues { it.installed }.keys
     }
-    val patchedAtByPackage = remember(patchedRecords) {
-        patchedRecords.associate { it.packageName to it.patchedAt }
+    val patchedAtByPackage = remember(yourApps) {
+        yourApps.mapNotNull { it.history }.associate { it.packageName to it.patchedAt }
     }
-    val inputApkByPackage = remember(patchedRecords) {
-        patchedRecords.associate { it.packageName to File(it.inputApkPath) }
+    val inputApkByPackage = remember(yourApps) {
+        yourApps.associate { it.packageName to File(it.inputApkPath) }
     }
     val deviceId = DeviceMonitor.state.collectAsState().value.selectedDevice?.takeIf { it.isReady }?.id
     val sortStates = remember(patchedStates, updateInfoByPackage) {
@@ -138,9 +140,9 @@ internal fun SupportedAppsListPane(
             compareBy(order) { it.sortKeys(sortStates, installedPackages, patchedAtByPackage) }
         )
     }
-    val matchingRecords = remember(searchQuery, patchedRecords) {
-        if (searchQuery.isBlank()) patchedRecords
-        else patchedRecords.filter {
+    val matchingRecords = remember(searchQuery, yourApps) {
+        if (searchQuery.isBlank()) yourApps
+        else yourApps.filter {
             it.displayName.contains(searchQuery, ignoreCase = true) ||
             it.packageName.contains(searchQuery, ignoreCase = true)
         }
@@ -150,7 +152,7 @@ internal fun SupportedAppsListPane(
             compareBy(order) { it.sortKeys(sortStates, installedPackages) }
         )
     }
-    val activeCount = if (filter == AppListFilter.YOURS) patchedRecords.size else supportedApps.size
+    val activeCount = if (filter == AppListFilter.YOURS) yourApps.size else supportedApps.size
 
     // Collapse selection if the expanded app no longer matches filters.
     LaunchedEffect(searchQuery, filtered) {
@@ -193,7 +195,7 @@ internal fun SupportedAppsListPane(
                 pinned = pinnedFilter,
                 onPin = onPinFilter,
                 allCount = supportedApps.size,
-                yourCount = patchedRecords.size,
+                yourCount = yourApps.size,
                 modifier = Modifier.weight(1f),
             )
             if (activeCount > 0 && !isBatchRunning) {
@@ -233,7 +235,7 @@ internal fun SupportedAppsListPane(
 
         if (filter == AppListFilter.YOURS) {
             YourAppsListBody(
-                patchedRecords = patchedRecords,
+                yourApps = yourApps,
                 filteredRecords = filteredRecords,
                 searchQuery = searchQuery,
                 patchedStates = patchedStates,
@@ -242,6 +244,7 @@ internal fun SupportedAppsListPane(
                 appIconColorByPackage = supportedApps.associate { it.packageName to (it.appIconColor ?: "") }.filterValues { it.isNotEmpty() },
                 formFactorByPackage = supportedApps.mapNotNull { app -> app.formFactor?.let { app.packageName to it } }.toMap(),
                 onShowDetail = onShowDetail,
+                onLoadInput = onLoadInput,
                 selectionMode = isSelecting,
                 selectedPackages = selectedPackages,
                 onToggleSelect = toggleSelection,

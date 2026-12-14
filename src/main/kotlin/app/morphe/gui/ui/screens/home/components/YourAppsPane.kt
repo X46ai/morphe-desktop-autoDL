@@ -41,6 +41,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import app.morphe.gui.ui.screens.home.YourApp
 import app.morphe.engine.model.PatchedAppRecord
 import app.morphe.patcher.patch.FormFactor
 import app.morphe.gui.ui.components.MorpheBanner
@@ -179,17 +180,18 @@ fun PatchedUpdatesBanner(
     }
 }
 
-/** Scrollable list displaying previously patched applications and update statuses. */
+/** Scrollable list displaying indexed and patched applications and update statuses. */
 @Composable
 internal fun YourAppsListBody(
-    patchedRecords: List<PatchedAppRecord>,
-    filteredRecords: List<PatchedAppRecord>,
+    yourApps: List<YourApp>,
+    filteredRecords: List<YourApp>,
     searchQuery: String,
     patchedStates: Map<String, PatchedAppState>,
     deviceAppInfo: Map<String, DeviceAppInfo>,
     updateInfoByPackage: Map<String, RecallUpdateInfo>,
     appIconColorByPackage: Map<String, String>,
     formFactorByPackage: Map<String, FormFactor>,
+    onLoadInput: (java.io.File) -> Unit,
     onShowDetail: (PatchedAppRecord) -> Unit,
     selectionMode: Boolean = false,
     selectedPackages: Set<String> = emptySet(),
@@ -197,7 +199,7 @@ internal fun YourAppsListBody(
     modifier: Modifier = Modifier,
 ) {
     when {
-        patchedRecords.isEmpty() -> YourAppsEmptyHint(
+        yourApps.isEmpty() -> YourAppsEmptyHint(
             title = stringResource(Res.string.home_your_apps_empty_title),
             subtitle = stringResource(Res.string.home_your_apps_empty_subtitle),
         )
@@ -223,7 +225,8 @@ internal fun YourAppsListBody(
                             updateInfo = updateInfoByPackage[record.packageName],
                             onClick = {
                                 if (selectionMode) onToggleSelect(record.packageName)
-                                else onShowDetail(record)
+                                else if (record.history != null) onShowDetail(record.history)
+                                else onLoadInput(java.io.File(record.inputApkPath))
                             },
                             appIconColorHex = appIconColorByPackage[record.packageName],
                             formFactor = formFactorByPackage[record.packageName] ?: record.formFactor,

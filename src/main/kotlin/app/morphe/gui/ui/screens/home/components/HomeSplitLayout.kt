@@ -7,6 +7,9 @@ package app.morphe.gui.ui.screens.home.components
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import app.morphe.gui.ui.screens.home.yourStates
+import app.morphe.gui.ui.screens.home.yourApps
+import app.morphe.gui.ui.screens.home.yourUpdates
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.*
 import app.morphe.engine.RecommendedApkDownloader
@@ -75,10 +78,13 @@ internal fun HomeSplitLayout(
         ) {
             SupportedAppsListPane(
                 supportedApps = uiState.supportedApps,
-                patchedStates = uiState.patchedStates,
-                patchedRecords = uiState.patchedRecords,
+                patchedStates = remember(uiState.patchedStates, uiState.indexedInputs) {
+                    uiState.yourStates()
+                },
+                yourApps = remember(uiState.patchedRecords, uiState.indexedInputs) { uiState.yourApps() },
+                onLoadInput = onDownloadedApk,
                 deviceAppInfo = uiState.deviceAppInfo,
-                updateInfoByPackage = uiState.updateInfoByPackage,
+                updateInfoByPackage = remember(uiState.updateInfoByPackage, uiState.indexedInputs) { uiState.yourUpdates() },
                 selectedApk = uiState.apkInfo,
                 sortMode = uiState.sortMode,
                 onSortModeChange = onSortModeChange,

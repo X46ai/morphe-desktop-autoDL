@@ -314,8 +314,8 @@
     <string name="home_date_today">today</string>
     <string name="home_date_yesterday">yesterday</string>
     <string name="home_date_days_ago">%1$dd ago</string>
-    <string name="home_your_apps_empty_title">No patched apps yet</string>
-    <string name="home_your_apps_empty_subtitle">Patch an app and it shows up here</string>
+    <string name="home_your_apps_empty_title">No apps yet</string>
+    <string name="home_your_apps_empty_subtitle">Download or load a supported APK to see it here</string>
     <string name="home_your_apps_no_matches_subtitle">Nothing matches "%1$s"</string>
 
     <!-- Patches Screen -->

@@ -4,6 +4,11 @@ import app.morphe.engine.model.PatchedAppRecord
 import app.morphe.engine.util.FileChecksum
 import app.morphe.engine.RecommendedApkDownloader
 import app.morphe.gui.ui.screens.home.newestSourceVersion
+import app.morphe.gui.ui.screens.home.HomeUiState
+import app.morphe.gui.ui.screens.home.indexedApps
+import app.morphe.gui.ui.screens.home.yourApps
+import app.morphe.gui.ui.screens.home.yourStates
+import app.morphe.gui.ui.screens.home.yourUpdates
 import app.morphe.gui.batch.registeredBatchInput
 import app.morphe.gui.ui.screens.home.fileState
 import app.morphe.gui.ui.screens.home.components.statusBadges
@@ -22,6 +27,14 @@ import java.nio.file.Files
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 import kotlin.test.*
+import app.morphe.gui.ui.screens.home.observeIndexedInputs
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 
 class ApkRegistryTest {
     private val dir = Files.createTempDirectory("apk-index").toFile()
@@ -238,6 +251,79 @@ class ApkRegistryTest {
         inputApkPath = file.path, outputApkPath = File(dir, "patched.apk").path,
         patchedAt = 1, patchedWithMorpheVersion = "test",
     )
+
+    @Test fun yourAppsReactsToDownloadsCatalogChangesAndFirstPatch() = runBlocking {
+        val state = MutableStateFlow(HomeUiState(supportedApps = listOf(app)))
+        val observer = launch { observeIndexedInputs(state, registry) }
+        try {
+            withTimeout(10_000) {
+                val input = download("1.0")
+                state.first { it.yourApps().singleOrNull()?.inputApkPath == input.path }
+                state.update { it.copy(supportedApps = emptyList()) }
+                state.first { it.yourApps().isEmpty() }
+                state.update { it.copy(supportedApps = listOf(app)) }
+                state.first { it.yourUpdates()[pkg]?.appOutdated == true }
+                val next = download("2.0")
+                state.first { it.yourApps().singleOrNull()?.inputApkPath == next.path }
+                val patched = history(next)
+                state.update { it.copy(patchedRecords = listOf(patched)) }
+                val final = state.first { it.indexedInputs.isEmpty() }
+                assertEquals(patched, final.yourApps().single().history)
+            }
+        } finally {
+            observer.cancelAndJoin()
+        }
+    }
+
+    @Test fun verifiedDownloadAppearsBeforePatchingAndSurvivesRestart() {
+        val before = registry.changes.value
+        val input = download("2.0")
+        registry.retainOriginals(dir, pkg, null, selectedDownload = input)
+        assertTrue(registry.changes.value > before)
+        for (indexReader in listOf(registry, ApkRegistry(index))) {
+            indexReader.reconcile()
+            val state = HomeUiState(
+                patchedStates = mapOf(pkg to PatchedAppState.NEVER_PATCHED),
+                indexedInputs = indexedApps(indexReader, listOf(app), emptyList()),
+            )
+            val row = state.yourApps().single()
+            assertEquals(input.path, row.inputApkPath)
+            assertNull(row.history)
+            assertEquals(PatchedAppState.READY, state.yourStates()[pkg])
+            assertNull(state.yourUpdates().getValue(pkg).updateState)
+            assertEquals(input, registeredBatchInput(indexReader, pkg, app, null, null)?.file)
+        }
+        input.delete()
+        val restored = ApkRegistry(index)
+        restored.reconcile()
+        assertTrue(indexedApps(restored, listOf(app), emptyList()).isEmpty())
+    }
+
+    @Test fun manualInputAndDownloadShareOneRowUntilPatchHistoryTakesOver() {
+        val old = apk("manual.apk", "1.0")
+        registry.inspect(old)
+        val oldRow = indexedApps(registry, listOf(app), emptyList()).getValue(pkg)
+        assertEquals(PatchedAppState.APP_UPDATE, oldRow.update.updateState)
+        val latest = download("2.0")
+        val inputs = indexedApps(registry, listOf(app), emptyList())
+        assertEquals(latest.path, inputs.values.single().row.inputApkPath)
+        val record = history(old)
+        val state = HomeUiState(patchedRecords = listOf(record), indexedInputs = inputs,
+            patchedStates = mapOf(pkg to PatchedAppState.PATCHED))
+        assertEquals(record, state.yourApps().single().history)
+        assertEquals(PatchedAppState.PATCHED, state.yourStates()[pkg])
+        assertTrue(indexedApps(registry, listOf(app), listOf(record)).isEmpty())
+    }
+
+    @Test fun unverifiedChangedUnsupportedAndOutputFilesDoNotCreateReadyRows() {
+        apk("unindexed.apk", "2.0")
+        registry.inspect(apk("wrong-build.apk", "2.0", 44))
+        registry.inspect(apk("unsupported.apk", "3.0"))
+        registry.register(assertNotNull(ApkInspector.inspect(apk("patched.apk", "2.0"))), output = true)
+        val file = download("1.0")
+        file.appendText("changed")
+        assertTrue(indexedApps(registry, listOf(app), emptyList()).isEmpty())
+    }
 
     @Test fun keepsRollbackAndSelectedDownloadUntilSuccessfulPatch() {
         val first = download("1.0")
