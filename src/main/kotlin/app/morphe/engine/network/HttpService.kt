@@ -60,7 +60,7 @@ class HttpService(
     suspend inline fun <reified T> request(
         url: String,
         crossinline builder: HttpRequestBuilder.() -> Unit = {},
-    ): T = withRetry("request $url") {
+    ): T = withRetry("request $url", url) {
         val response: HttpResponse = http.get(url) { builder() }
         response.throwIfError(url)
         val body = response.bodyAsText()
@@ -97,11 +97,11 @@ class HttpService(
         }
     }
 
-    /** HEAD [url], returning response headers while retrying on HTTP 429. */
+    /** HEAD [url], returning response headers respecting server rate limits. */
     suspend fun head(
         url: String,
         builder: HttpRequestBuilder.() -> Unit = {},
-    ): HttpResponse = withRetry("head $url") {
+    ): HttpResponse = withRetry("head $url", url) {
         val response = http.head(url) { builder() }
         if (response.status == HttpStatusCode.TooManyRequests) {
             throw TooManyRequestsException(response.retryAfterMillis())
@@ -122,7 +122,7 @@ class HttpService(
         saveLocation.parentFile?.mkdirs()
         val part = File(saveLocation.parentFile, "${saveLocation.name}.part")
         try {
-            withRetry("download ${saveLocation.name}") {
+            withRetry("download ${saveLocation.name}", url) {
                 http.prepareGet(url) { builder() }.execute { response ->
                     response.throwIfError(url)
                     val contentLength = response.headers[HttpHeaders.ContentLength]?.toLongOrNull()
@@ -219,7 +219,7 @@ class HttpService(
         saveLocation.parentFile?.mkdirs()
         val part = File(saveLocation.parentFile, "${saveLocation.name}.part")
         try {
-            withRetry("download PR artifact ${saveLocation.name}") {
+            withRetry("download PR artifact ${saveLocation.name}", url) {
                 http.prepareGet(url) {
                     headers {
                         append(HttpHeaders.Authorization, "Bearer $pat")
@@ -324,25 +324,26 @@ class HttpService(
         onProgress?.invoke(total, contentLength)
     }
 
-    /** Executes [block] with exponential backoff on transient errors and HTTP 429. */
+    /** Executes [block] with exponential backoff on transient errors and a shared cooldown on HTTP 429. */
     @PublishedApi
-    internal suspend fun <T> withRetry(operation: String, block: suspend () -> T): T {
+    internal suspend fun <T> withRetry(operation: String, url: String, block: suspend () -> T): T {
+        val host = runCatching { URI(url).host?.lowercase() }.getOrNull() ?: url
         var attempt = 0
         var delayMs = INITIAL_RETRY_DELAY_MS
         while (true) {
+            if ((blockedUntil[host] ?: 0L) > System.currentTimeMillis()) {
+                throw HttpException(HttpStatusCode.TooManyRequests, url)
+            }
             attempt++
             try {
                 return block()
             } catch (t: CancellationException) {
                 throw t
             } catch (t: TooManyRequestsException) {
-                if (attempt >= MAX_RETRY_ATTEMPTS) {
-                    throw HttpException(HttpStatusCode.TooManyRequests, operation, cause = t)
-                }
-                val wait = (t.retryAfterMillis ?: delayMs).coerceAtMost(MAX_RETRY_DELAY_MS)
-                Logger.warn("$operation hit 429 (attempt $attempt/$MAX_RETRY_ATTEMPTS), waiting ${wait}ms")
-                delay(wait.milliseconds)
-                delayMs = (delayMs * 2).coerceAtMost(MAX_RETRY_DELAY_MS)
+                val wait = (t.retryAfterMillis ?: 60_000L).coerceAtLeast(1_000L)
+                blockedUntil.merge(host, System.currentTimeMillis() + wait, ::maxOf)
+                Logger.warn("$operation hit 429. Pausing requests to $host for ${wait}ms")
+                throw HttpException(HttpStatusCode.TooManyRequests, url, cause = t)
             } catch (t: HttpException) {
                 if (!t.isRetryable || attempt >= MAX_RETRY_ATTEMPTS) throw t
                 Logger.warn("$operation attempt $attempt: retryable HTTP error: ${t.message}")
@@ -368,7 +369,13 @@ class HttpService(
 
     @PublishedApi
     internal fun HttpResponse.retryAfterMillis(): Long? =
-        headers[HttpHeaders.RetryAfter]?.toLongOrNull()?.coerceAtLeast(0)?.times(1000)
+        headers[HttpHeaders.RetryAfter]?.trim()?.let { value ->
+            value.toLongOrNull()?.coerceIn(0, Long.MAX_VALUE / 2000)?.times(1000)
+                ?: runCatching {
+                    java.time.ZonedDateTime.parse(value, java.time.format.DateTimeFormatter.RFC_1123_DATE_TIME)
+                        .toInstant().toEpochMilli() - System.currentTimeMillis()
+                }.getOrNull()
+        }
 
     /** HTTP error preserving status, request URL, and response snippet for diagnostics. */
     class HttpException(
@@ -408,6 +415,7 @@ class HttpService(
         Exception("HTTP 429 Too Many Requests")
 
     companion object {
+        private val blockedUntil = java.util.concurrent.ConcurrentHashMap<String, Long>()
         private const val MAX_RETRY_ATTEMPTS = 3
         private const val INITIAL_RETRY_DELAY_MS = 1_000L
         private const val MAX_RETRY_DELAY_MS = 30_000L

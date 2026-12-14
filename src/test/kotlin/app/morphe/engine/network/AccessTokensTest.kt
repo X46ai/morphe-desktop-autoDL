@@ -19,6 +19,24 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 
 class AccessTokensTest {
+    @Test fun serverCooldownCoversOtherPathsAndClientsButNotOtherHosts() = runBlocking {
+        createHttpClient().use { client ->
+            var calls = 0
+            for (path in listOf("manifest", "releases")) {
+                val error = kotlin.test.assertFailsWith<HttpService.HttpException> {
+                    HttpService(client).withRetry<Unit>("test", "https://limited.invalid/$path") {
+                        calls++
+                        throw HttpService.TooManyRequestsException(120_000L)
+                    }
+                }
+                assertEquals(429, error.status?.value)
+            }
+            assertEquals(1, calls)
+            HttpService(client).withRetry("test", "https://other.invalid/releases") { calls++ }
+            assertEquals(2, calls)
+        }
+    }
+
 
     private fun startServer(handler: (HttpExchange) -> Unit): HttpServer =
         HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0).apply {

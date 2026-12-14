@@ -552,6 +552,7 @@
     <string name="batch_patch_dialog_leave_clear">Clear queue</string>
     <string name="batch_patch_dialog_clear_title">Clear batch queue?</string>
     <string name="batch_patch_dialog_clear_message">Remove all apps from the current batch queue?</string>
+    <string name="batch_failure_summary">Batch finished · %1$d unsuccessful</string>
     <string name="batch_patch_dialog_error_title">Patch error · %1$s</string>
     <string name="batch_patch_dialog_source_title">Choose patch source · %1$s</string>
     <string name="batch_patch_drop_hint">Drop APKs to attach or add to the batch queue</string>

@@ -26,7 +26,7 @@ class PatchSourceManager(
     private val httpClient: HttpClient,
     private val configRepository: ConfigRepository
 ) {
-    private val repositories = mutableMapOf<String, PatchRepository>()
+    private val repositories = java.util.concurrent.ConcurrentHashMap<String, PatchRepository>()
 
     private var cachedActiveRepo: PatchRepository? = null
     private var cachedActiveSource: PatchSource? = null
@@ -119,6 +119,15 @@ class PatchSourceManager(
         return PatchRepository(remote)
     }
 
+    // A validated URL becomes a configured source without repeating its network lookup.
+    private val previews = java.util.concurrent.ConcurrentHashMap<String, PatchRepository>()
+
+    fun previewRepository(url: String): PatchRepository? {
+        _allSources.value.firstOrNull { it.url == url }?.let { return getRepositoryForSource(it) }
+        val remote = RemotePatchSourceFactory.from(url, httpClient) ?: return null
+        return previews.computeIfAbsent(url) { PatchRepository(remote) }
+    }
+
     /** Returns cached or newly created [PatchRepository] for [source], or null if local or invalid JSON URL. */
     fun getRepositoryForSource(source: PatchSource): PatchRepository? {
         if (source.type == PatchSourceType.LOCAL) return null
@@ -146,7 +155,9 @@ class PatchSourceManager(
             )
         }
         Logger.info("Creating PatchRepository for source '${source.name}' (repo=${finalRemote.repoPath}, provider=${finalRemote.provider})")
-        return PatchRepository(finalRemote).also { repositories[source.id] = it }
+        return repositories.computeIfAbsent(source.id) {
+            source.url?.let { url -> previews.remove(url) } ?: PatchRepository(finalRemote)
+        }
     }
 
     /** Returns active patch source configuration. */
@@ -165,6 +176,8 @@ class PatchSourceManager(
 
     /** Clears cached repository data and notifies observers. */
     fun notifyCacheCleared() {
+        previews.clear()
+        repositories.values.forEach { it.resetSession() }
         cachedActiveRepo?.clearCache()
         _sourceVersion.value++
     }

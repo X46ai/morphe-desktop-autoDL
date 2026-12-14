@@ -34,20 +34,26 @@ class ChangelogRepository(
     private val mutex = Mutex()
     private val cache = mutableMapOf<String, List<ChangelogEntry>>()
 
+    suspend fun invalidate(source: PatchSource) = mutex.withLock {
+        for (dev in listOf(false, true)) changelogUrl(source, dev)?.let { cache.remove(it) }
+    }
+
     suspend fun entriesFor(source: PatchSource, prerelease: Boolean): List<ChangelogEntry>? =
         withContext(Dispatchers.IO) {
             val url = changelogUrl(source, prerelease) ?: return@withContext null
             mutex.withLock {
-                cache[url]?.let { return@withContext it }
+                cache[url]?.let { return@withContext it.takeIf { list -> list.isNotEmpty() } }
                 val entries = try {
                     ChangelogParser.parse(tokens.rawFileRequest<String>(http, url))
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
+                    cache[url] = emptyList()
                     Logger.debug("Changelog unavailable for '${source.name}' at $url: ${e.message}")
                     return@withContext null
                 }
                 if (entries.isEmpty()) {
+                    cache[url] = emptyList()
                     Logger.debug("Changelog at $url parsed to zero entries, treating as unavailable")
                     return@withContext null
                 }

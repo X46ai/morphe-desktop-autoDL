@@ -84,13 +84,21 @@ class BatchPlanResolver(
         val snapshot = getOrLoadSnapshot()
         val preferredSources = configRepository.loadConfig().preferredPatchSourceByPackage
         targets.map { target ->
-            resolveTarget(
-                target = target,
-                isSimpleMode = isSimpleMode,
-                snapshot = snapshot,
-                preferredSources = preferredSources,
-                preInspected = preInspected,
-            )
+            try {
+                resolveTarget(
+                    target = target,
+                    isSimpleMode = isSimpleMode,
+                    snapshot = snapshot,
+                    preferredSources = preferredSources,
+                    preInspected = preInspected,
+                )
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                BatchPatchItem(target, SupportedApp.getDisplayName(target.packageName),
+                    state = BatchItemState.FAILED, message = error.message ?: error.javaClass.simpleName,
+                    failureDetail = error.stackTraceToString())
+            }
         }
     }
 

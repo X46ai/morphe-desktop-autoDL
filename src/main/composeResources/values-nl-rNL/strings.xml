@@ -533,6 +533,7 @@
     <string name="batch_patch_dialog_leave_clear">Wachtrij wissen</string>
     <string name="batch_patch_dialog_clear_title">Batch-wachtrij wissen?</string>
     <string name="batch_patch_dialog_clear_message">Alle apps uit de huidige batch-wachtrij verwijderen?</string>
+    <string name="batch_failure_summary">Batch afgerond · %1$d niet gelukt</string>
     <string name="batch_patch_dialog_error_title">Patch-fout · %1$s</string>
     <string name="batch_patch_dialog_source_title">Patchbron kiezen · %1$s</string>
     <string name="batch_patch_drop_hint">Sleep APK's hierheen om ze toe te voegen aan de batch-wachtrij</string>

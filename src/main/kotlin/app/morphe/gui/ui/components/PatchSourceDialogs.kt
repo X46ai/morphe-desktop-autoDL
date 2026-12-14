@@ -85,7 +85,7 @@ import app.morphe.gui.util.MorpheFilePicker
 import app.morphe.gui.util.PatchSourceNaming
 import app.morphe.morphe_desktop.generated.resources.*
 import app.morphe.patcher.patch.PatchBundleManifest
-import io.ktor.client.HttpClient
+import app.morphe.gui.data.repository.PatchSourceManager
 import java.awt.datatransfer.DataFlavor
 import java.io.File
 import java.time.Instant
@@ -117,7 +117,7 @@ internal fun PatchSourceDialog(
 ) {
     val scope = rememberCoroutineScope()
     val engineConfigRepository: EngineConfigRepository = koinInject()
-    val httpClient: HttpClient = koinInject()
+    val sourceManager: PatchSourceManager = koinInject()
     val localConfig = rememberLocalSourceConfig(engineConfigRepository)
     val clipboard = LocalClipboard.current
     val colors = MorpheTheme.colors
@@ -162,7 +162,7 @@ internal fun PatchSourceDialog(
         val (url, pre) = lookupKey ?: run { lookup = Lookup.Idle; return@LaunchedEffect }
         lookup = Lookup.Loading
         delay(350.milliseconds)
-        lookup = withContext(Dispatchers.IO) { lookUpLatest(url, pre, httpClient) }
+        lookup = withContext(Dispatchers.IO) { lookUpLatest(url, pre, sourceManager) }
     }
 
     fun pickFile() {
@@ -1316,18 +1316,19 @@ private fun readLocal(target: File, excluded: List<String>): LocalInfo {
     )
 }
 
-private suspend fun lookUpLatest(url: String, preRelease: Boolean, httpClient: HttpClient): Lookup {
-    val remote = RemotePatchSourceFactory.from(url, httpClient) ?: return Lookup.Unreachable
+private suspend fun lookUpLatest(url: String, preRelease: Boolean, manager: PatchSourceManager): Lookup {
+    val repo = manager.previewRepository(url) ?: return Lookup.Unreachable
     return try {
-        val fromManifest = if (remote.provider != PatchProvider.GITHUB_PR) {
-            remote.fetchLatestFromManifest(preRelease).getOrNull()
-        } else {
-            null
+        val result = when {
+            repo.remoteSource.provider == PatchProvider.GITHUB_PR -> repo.fetchReleases().map { it.firstOrNull() }
+            preRelease -> repo.getLatestDevRelease()
+            else -> repo.getLatestStableRelease()
         }
-        val release = fromManifest ?: remote.listReleases().getOrElse { return Lookup.Unreachable }
-            .filter { !it.draft }
-            .let { all -> all.firstOrNull { preRelease || !it.isPrerelease } ?: all.firstOrNull() }
-        release?.toFound() ?: Lookup.Missing
+        val release = result.getOrElse { return Lookup.Unreachable }
+        val fallback = if (release == null && repo.remoteSource.supportsPrerelease) {
+            repo.fetchReleases().getOrNull()?.firstOrNull { !it.draft }
+        } else null
+        (release ?: fallback)?.toFound() ?: Lookup.Missing
     } catch (e: CancellationException) {
         throw e
     } catch (_: Exception) {

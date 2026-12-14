@@ -219,20 +219,12 @@ fun HomeScreenContent(
 
     var detailRecord by remember { mutableStateOf<PatchedAppRecord?>(null) }
     val onShowDetail: (PatchedAppRecord) -> Unit = { detailRecord = it }
-    var bundleVersionsBySource by remember { mutableStateOf(emptyMap<String, List<BundleRelease>>()) }
     var showAddSourceDialog by remember { mutableStateOf(false) }
     var preparingPatch by remember { mutableStateOf(false) }
     var patchPrepProgress by remember { mutableStateOf<Pair<String, Float>?>(null) }
     val activeSources = viewModel.activePatchSources()
     val detailRecordSources = detailRecord?.let { viewModel.activePatchSourcesFor(it) } ?: activeSources
     val detailCompatibleSources = detailRecord?.let { viewModel.compatiblePatchSourcesFor(it.packageName) } ?: emptyList()
-    val allDetailSources = (detailRecordSources + detailCompatibleSources).distinctBy { it.name }
-    LaunchedEffect(detailRecord?.packageName, allDetailSources.map { it.name }) {
-        if (detailRecord == null) return@LaunchedEffect
-        bundleVersionsBySource = allDetailSources.associate { src ->
-            src.name to viewModel.availableBundleVersions(src.name)
-        }
-    }
     if (showAddSourceDialog) {
         PatchSourceDialog(
             sources = allSources,
@@ -269,7 +261,7 @@ fun HomeScreenContent(
             activeSources = recordSources,
             compatibleSources = compSources,
             allSources = allSources,
-            bundleVersionsBySource = bundleVersionsBySource,
+            loadBundleVersions = viewModel::availableBundleVersions,
             isSimple = isSimple,
             onSetSourceEnabled = { id, enabled ->
                 coroutineScope.launch {

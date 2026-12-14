@@ -87,7 +87,7 @@ fun PatchedAppDetailDialog(
     activeSources: List<ActivePatchSource> = emptyList(),
     compatibleSources: List<ActivePatchSource> = emptyList(),
     allSources: List<PatchSource> = emptyList(),
-    bundleVersionsBySource: Map<String, List<BundleRelease>> = emptyMap(),
+    loadBundleVersions: suspend (String) -> List<BundleRelease> = { emptyList() },
     onSetSourceEnabled: (String, Boolean) -> Unit = { _, _ -> },
     onAddSource: () -> Unit = {},
     onAddLocalBundle: (String) -> Unit = {},
@@ -436,7 +436,7 @@ fun PatchedAppDetailDialog(
                                         enabled = src.enabled,
                                         resolvedVersion = active?.resolvedVersion,
                                         sourceUrl = allSources.firstOrNull { it.name == src.name }?.url,
-                                        availableVersions = bundleVersionsBySource[src.name],
+                                        loadVersions = loadBundleVersions,
                                         choice = bundleChoices[src.name],
                                         onChoose = { c ->
                                             bundleChoices = if (c == null) bundleChoices - src.name

@@ -74,6 +74,8 @@ import app.morphe.gui.batch.BatchPhase
 import app.morphe.gui.batch.BatchPlanningProgress
 import app.morphe.gui.batch.BatchPlanningStage
 import app.morphe.gui.batch.BatchRunState
+import app.morphe.gui.batch.BatchInstallOutcome
+import app.morphe.gui.batch.BatchItemState
 import app.morphe.gui.batch.prepareBatchDownloads
 import app.morphe.gui.navigateComplex
 import app.morphe.gui.ui.components.MorpheBanner
@@ -170,8 +172,9 @@ fun BatchPatcherScreen() {
                         } },
                         onSource = { name, value -> scope.launch { status.sourceChanged(name, value) } },
                     )
-                }) {
-                    if (startAfter) coordinator.start(isSimpleMode)
+                }) { failures ->
+                    if (startAfter) coordinator.start(isSimpleMode, failures)
+                    else failures.values.firstOrNull()?.let { snackbarError = "${items.first().appName}: $it" }
                 }
             } catch (cancelled: CancellationException) {
                 throw cancelled
@@ -501,6 +504,43 @@ fun BatchPatcherScreen() {
             },
         ) {
             MorpheDialogText(stringResource(Res.string.batch_patch_dialog_clear_message))
+        }
+    }
+
+    if (state?.phase == BatchPhase.FINISHED && state?.isInstallingBatch == false) {
+        val issues = state?.items.orEmpty().filter {
+            it.state == BatchItemState.FAILED || it.state.needsAttention ||
+                it.installOutcome == BatchInstallOutcome.FAILED
+        }
+        var dismissed by remember(issues) { mutableStateOf(false) }
+        if (issues.isNotEmpty() && !dismissed) {
+            MorpheDialog(
+                onDismiss = { dismissed = true },
+                title = stringResource(Res.string.batch_failure_summary, issues.size),
+                icon = MorpheIcons.Error,
+                accent = MorpheTheme.colors.danger,
+                maxWidth = 600.dp,
+                actions = {
+                    MorpheButton(label = stringResource(Res.string.close), onClick = { dismissed = true })
+                },
+            ) {
+                SelectionContainer {
+                    Column(Modifier.fillMaxWidth().heightIn(max = 360.dp).verticalScroll(rememberScrollState())) {
+                        for (item in issues) {
+                            val reason = when (item.state) {
+                                BatchItemState.NEEDS_APK -> stringResource(Res.string.batch_patch_detail_needs_apk)
+                                BatchItemState.NO_SELECTION -> stringResource(Res.string.batch_patch_detail_no_selection)
+                                BatchItemState.NO_PATCHES -> stringResource(Res.string.batch_patch_detail_no_patches)
+                                BatchItemState.VERSION_MISMATCH ->
+                                    stringResource(Res.string.batch_patch_detail_version_mismatch, item.version.orEmpty())
+                                else -> item.installMessage ?: item.message ?: stringResource(Res.string.error_patching_unknown)
+                            }
+                            Text(item.appName, fontWeight = FontWeight.Bold)
+                            Text(reason, modifier = Modifier.padding(bottom = 12.dp))
+                        }
+                    }
+                }
+            }
         }
     }
 

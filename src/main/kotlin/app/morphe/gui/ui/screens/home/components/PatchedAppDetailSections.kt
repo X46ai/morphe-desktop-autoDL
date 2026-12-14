@@ -322,7 +322,7 @@ internal fun PatchSourceSection(
     sourceUrl: String?,
     enabled: Boolean,
     resolvedVersion: String?,
-    availableVersions: List<BundleRelease>?,
+    loadVersions: suspend (String) -> List<BundleRelease>,
     choice: BundleChoice?,
     onChoose: (BundleChoice?) -> Unit,
     onSetEnabled: (Boolean) -> Unit,
@@ -335,6 +335,11 @@ internal fun PatchSourceSection(
 
     val cardHover = remember { MutableInteractionSource() }
     val open = enabled && expanded
+    val availableVersions = androidx.compose.runtime.produceState<List<BundleRelease>?>(
+        null, open, sourceName, sourceUrl, resolvedVersion,
+    ) {
+        value = if (open) loadVersions(sourceName) else null
+    }.value
     val shape = MorpheTheme.shapes.small
     Column(
         verticalArrangement = Arrangement.spacedBy(if (open) 8.dp else 0.dp),

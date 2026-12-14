@@ -29,7 +29,7 @@ class BatchPatchModelsTest {
         assertFalse(older.copy(state = BatchItemState.NO_PATCHES).needsDownload)
     }
 
-    @Test fun downloadsFinishInOrderAndFailurePreventsBatchStart() = kotlinx.coroutines.runBlocking {
+    @Test fun downloadsFinishInOrderAndOnlyFailedAppsAreSkipped() = kotlinx.coroutines.runBlocking {
         fun pending(pkg: String) = item(pkg, BatchItemState.NEEDS_APK).copy(
             downloadApp = app.morphe.engine.model.SupportedApp(pkg, pkg, listOf("1.0"), recommendedVersion = "1.0"),
         )
@@ -42,10 +42,28 @@ class BatchPatchModelsTest {
         }) { events += "start" }
         assertEquals(listOf("begin a", "end a", "begin b", "end b", "start"), events)
         events.clear()
-        kotlin.test.assertFailsWith<IllegalStateException> {
-            prepareBatchDownloads(queue, { events += it.id; error("failed") }) { events += "start" }
+        prepareBatchDownloads(queue, {
+            events += it.id
+            if (it.id == "a") error("failed")
+        }) { failures ->
+            events += "start"
+            assertEquals(mapOf("a" to "failed"), failures)
+            val selected = listOf(item("a"), queue[1], item("b")).withDownloadFailures(failures)
+            assertEquals(listOf("b"), selected.filter { it.state.isRunnable }.map { it.id })
+            assertEquals("failed", selected.first().message)
+            assertEquals(BatchItemState.EXCLUDED, selected[1].state)
         }
-        assertEquals(listOf("a"), events)
+        assertEquals(listOf("a", "b", "start"), events)
+        var finished = false
+        prepareBatchDownloads(queue, { error("offline") }) { failures ->
+            assertEquals(2, queue.withDownloadFailures(failures).count { it.state == BatchItemState.FAILED })
+            finished = true
+        }
+        assertTrue(finished)
+        kotlin.test.assertFailsWith<kotlinx.coroutines.CancellationException> {
+            prepareBatchDownloads(queue, { throw kotlinx.coroutines.CancellationException() }) { error("started") }
+        }
+        Unit
     }
 
     private val json = Json {

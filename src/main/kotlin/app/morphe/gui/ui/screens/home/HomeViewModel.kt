@@ -566,6 +566,9 @@ class HomeViewModel(
                         ),
                     )
                 }
+                enabled.filter { forceRefresh || it.first.id in forceSourceIds }.forEach { (source, _) ->
+                    changelogRepository.invalidate(source)
+                }
                 val snapshotKeys = resolveKeys.mapValues { it.value.toString() }
                 // Nothing is shown yet, so show what the sources loaded last time while they refresh.
                 if (!forceRefresh && cachedSourcesResult == null) {
@@ -817,8 +820,14 @@ class HomeViewModel(
         if (!anyBehind || patchedRecordsByPackage.isEmpty()) return
         previewJob = viewModelScope.launch {
             try {
-                val enabled = patchSourceManager.getEnabledRepositories()
-                val result = EnabledSourcesLoader.loadAll(enabled, emptyMap(), engineConfigRepository.loadConfig().excludedMppPatterns)
+                val behind = cachedSourcesResult?.resolved.orEmpty().filter {
+                    it.patchFile != null && isNewerVersion(it.latestAvailableVersion, it.resolvedVersion)
+                }.associateBy { it.source.id }
+                val enabled = patchSourceManager.getEnabledRepositories().filter { it.first.id in behind }
+                val targets = behind.mapValues { (_, source) ->
+                    SourceVersionPref(mode = FollowMode.PINNED, pinnedTag = source.latestAvailableVersion)
+                }
+                val result = EnabledSourcesLoader.loadAll(enabled, targets, engineConfigRepository.loadConfig().excludedMppPatterns)
                 val (apps, updateInfo) = withContext(Dispatchers.IO) {
                     val a = SupportedAppCatalog.extractSupportedAppsFromMetadata(cachedPatches + result.unionPatches)
                     val u = buildUpdateInfoMap(a)
