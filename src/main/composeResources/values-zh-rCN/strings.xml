@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Common Components -->
-    <string name="morphe_logo_content_description">Morphe 徽标</string>
+    <string name="morphe_logo_content_description">AutoMorphe 徽标</string>
     <string name="dismiss">忽略</string>
     <string name="ok">确定</string>
     <string name="retry">重试</string>
@@ -216,8 +216,8 @@
     <string name="home_app_row_not_on_device">不在此设备上</string>
     <string name="home_app_row_on_device">在设备上</string>
     <string name="home_app_row_on_device_with_version">在设备上 · v%1$s</string>
-    <string name="home_app_row_on_device_not_signed">在设备上 · 未由 Morphe 签名</string>
-    <string name="home_app_row_on_device_with_version_not_signed">在设备上 · v%1$s · 未由 Morphe 签名</string>
+    <string name="home_app_row_on_device_not_signed">在设备上 · 未由 AutoMorphe 签名</string>
+    <string name="home_app_row_on_device_with_version_not_signed">在设备上 · v%1$s · 未由 AutoMorphe 签名</string>
     <string name="home_app_row_update_available_badge">有可用更新</string>
     <string name="home_app_row_modified_badge">已修改</string>
     <string name="home_app_row_apk_missing_badge">APK 缺失</string>
@@ -615,8 +615,8 @@
     <string name="source_error_failed_to_load">加载失败</string>
     <string name="source_error_github_pat_required">下载拉取请求源需要 GitHub PAT。</string>
     <string name="source_error_pr_no_artifact">未找到拉取请求的构件。</string>
-    <string name="source_error_patcher_incompatible">此补丁源需要修补器版本 %1$s，而 Morphe %2$s 内置修补器版本为 %3$s 。需要更新 Morphe 才能应用该补丁</string>
-    <string name="source_error_bundle_linkage">此来源无法与 Morphe %1$s 配合使用：无法加载 %2$s。其作者可能需要对其进行更新</string>
+    <string name="source_error_patcher_incompatible">此补丁源需要修补器版本 %1$s，而 AutoMorphe %2$s 内置修补器版本为 %3$s 。需要更新 AutoMorphe 才能应用该补丁</string>
+    <string name="source_error_bundle_linkage">此来源无法与 AutoMorphe %1$s 配合使用：无法加载 %2$s。其作者可能需要对其进行更新</string>
     <string name="version_label_local">本地</string>
     <string name="add_source">添加来源</string>
     <string name="source_sheet_title">补丁来源</string>
@@ -764,7 +764,7 @@
     <string name="device_indicator_no_device">无设备</string>
     <string name="device_indicator_details_description">设备详情</string>
     <string name="device_indicator_adb_is_off_title">ADB 已关闭</string>
-    <string name="device_indicator_adb_is_off_subtitle">Morphe 未在监视已连接的设备</string>
+    <string name="device_indicator_adb_is_off_subtitle">AutoMorphe 未在监视已连接的设备</string>
     <string name="device_indicator_adb_not_found_title">未找到 ADB</string>
     <string name="device_indicator_adb_not_found_subtitle">安装 Android SDK Platform Tools</string>
     <string name="device_indicator_no_devices_title">未检测到设备</string>
@@ -793,10 +793,10 @@
     <string name="update_banner_verifying">正在验证更新 · v%1$s</string>
     <string name="update_banner_verifying_subtitle">正在检查下载的安装包……</string>
     <string name="update_banner_ready">更新就绪 · v%1$s</string>
-    <string name="update_banner_ready_subtitle">重启 Morphe Desktop 以完成更新</string>
+    <string name="update_banner_ready_subtitle">重启 AutoMorphe 以完成更新</string>
     <string name="update_banner_ready_patching_subtitle">在重启前完成补丁修复</string>
     <string name="update_banner_applying">正在安装更新 · v%1$s</string>
-    <string name="update_banner_applying_subtitle">正在重启 Morphe Desktop……</string>
+    <string name="update_banner_applying_subtitle">正在重启 AutoMorphe……</string>
     <string name="update_banner_failed">更新失败</string>
     <string name="update_banner_restart_button">立即重启</string>
     <string name="update_banner_open_releases">打开发布版本</string>
@@ -845,8 +845,8 @@
     <string name="settings_theme_dark">深色</string>
     <string name="settings_theme_amoled">Amoled</string>
     <string name="settings_appearance_color_style">颜色样式</string>
-    <string name="settings_appearance_color_style_description">有色 Morphe 调色板或灰度单色风格</string>
-    <string name="settings_appearance_style_morphe">Morphe</string>
+    <string name="settings_appearance_color_style_description">有色 AutoMorphe 调色板或灰度单色风格</string>
+    <string name="settings_appearance_style_morphe">AutoMorphe</string>
     <string name="settings_appearance_monochrome">单色</string>
     <string name="settings_toggle_sharp_corners_label">锐利边角</string>
     <string name="settings_toggle_sharp_corners_desc">将卡片、对话框和按钮变为方形</string>
@@ -889,7 +889,7 @@
     <string name="settings_section_signing">签名</string>
     <string name="settings_section_strip_libs">剥离库</string>
     <string name="settings_toggle_developer_options_label">开发者选项</string>
-    <string name="settings_toggle_developer_options_desc">供补丁开发者使用。解锁一系列用于构建和测试补丁的工作流选项（完整列表请参阅文档）。目前，这是将本地来源指向一个文件夹，以便 Morphe 始终加载其中最新的 .mpp</string>
+    <string name="settings_toggle_developer_options_desc">供补丁开发者使用。解锁一系列用于构建和测试补丁的工作流选项（完整列表请参阅文档）。目前，这是将本地来源指向一个文件夹，以便 AutoMorphe 始终加载其中最新的 .mpp</string>
     <string name="settings_dev_validate_label">指纹验证</string>
     <string name="settings_dev_validate_desc">验证每个 match() 仅匹配一个方法（补丁速度较慢，用于补丁测试）</string>
     <string name="settings_dev_verify_sdk_label">Android SDK 验证</string>
@@ -920,10 +920,10 @@
     <string name="settings_original_apks_kept_title">已保留的原始 APK</string>
     <string name="settings_original_apks_open_button">打开文件夹</string>
     <string name="settings_original_apks_confirm_title">删除保留的原始 APK？</string>
-    <string name="settings_original_apks_confirm_message">这将删除 Morphe 保留的所有原始 APK。重新修补应用将再次需要其 APK</string>
+    <string name="settings_original_apks_confirm_message">这将删除 AutoMorphe 保留的所有原始 APK。重新修补应用将再次需要其 APK</string>
     <string name="settings_section_adb_install">ADB &amp; 安装</string>
     <string name="settings_toggle_auto_start_adb_label">自动启动 ADB</string>
-    <string name="settings_toggle_auto_start_adb_desc">启动时生成 ADB 守护进程，以监视已连接的设备。关闭时，Morphe 不会启动服务器，安装/推送功能将被禁用</string>
+    <string name="settings_toggle_auto_start_adb_desc">启动时生成 ADB 守护进程，以监视已连接的设备。关闭时，AutoMorphe 不会启动服务器，安装/推送功能将被禁用</string>
     <string name="settings_toggle_auto_install_label">补丁后自动安装</string>
     <string name="settings_toggle_auto_install_desc">补丁完成后，自动在选定的 ADB 设备上安装或挂载已修补的应用程序</string>
     <string name="settings_section_storage">存储 &amp; 缓存</string>
@@ -971,8 +971,8 @@
     <string name="settings_signing_picker_title">选择密钥库</string>
     <string name="settings_signing_not_found">未找到密钥库，在您恢复、选择其他密钥库或重置之前，修补将失败</string>
     <string name="settings_signing_invalid_file_type">无效的文件类型。应为：%1$s</string>
-    <string name="settings_signing_using_default">正在使用 %1$s 处的 Morphe 默认密钥库</string>
-    <string name="settings_signing_will_create_default">将在 %1$s 处创建 Morphe 默认密钥库</string>
+    <string name="settings_signing_using_default">正在使用 %1$s 处的 AutoMorphe 默认密钥库</string>
+    <string name="settings_signing_will_create_default">将在 %1$s 处创建 AutoMorphe 默认密钥库</string>
     <string name="settings_signing_keystore_password_label">密钥库密码</string>
     <string name="settings_signing_key_alias_label">密钥别名</string>
     <string name="settings_signing_key_password_label">密钥密码</string>

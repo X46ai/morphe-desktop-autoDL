@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Common Components -->
-    <string name="morphe_logo_content_description">לוגו Morphe</string>
+    <string name="morphe_logo_content_description">לוגו AutoMorphe</string>
     <string name="dismiss">דחה</string>
     <string name="ok">אישור</string>
     <string name="retry">נסה שוב</string>
@@ -216,8 +216,8 @@
     <string name="home_app_row_not_on_device">לא במכשיר זה</string>
     <string name="home_app_row_on_device">במכשיר</string>
     <string name="home_app_row_on_device_with_version">במכשיר · v%1$s</string>
-    <string name="home_app_row_on_device_not_signed">במכשיר · לא חתום על ידי Morphe</string>
-    <string name="home_app_row_on_device_with_version_not_signed">במכשיר · v%1$s · לא חתום על ידי Morphe</string>
+    <string name="home_app_row_on_device_not_signed">במכשיר · לא חתום על ידי AutoMorphe</string>
+    <string name="home_app_row_on_device_with_version_not_signed">במכשיר · v%1$s · לא חתום על ידי AutoMorphe</string>
     <string name="home_app_row_update_available_badge">עדכון זמין</string>
     <string name="home_app_row_modified_badge">שונה</string>
     <string name="home_app_row_apk_missing_badge">APK חסר</string>
@@ -615,8 +615,8 @@
     <string name="source_error_failed_to_load">הטעינה נכשלה</string>
     <string name="source_error_github_pat_required">נדרש GitHub PAT כדי להוריד מקורות של בקשת משיכה</string>
     <string name="source_error_pr_no_artifact">לא נמצאו ארטיפקטים עבור בקשת המשיכה</string>
-    <string name="source_error_patcher_incompatible">מקור זה נבנה עבור patcher %1$s, אך Morphe %2$s כולל את patcher %3$s. עדכן את Morphe כדי להשתמש בו</string>
-    <string name="source_error_bundle_linkage">מקור זה אינו עובד עם Morphe %1$s: לא ניתן היה לטעון את %2$s. ייתכן שהמחבר שלו צריך לעדכן אותו</string>
+    <string name="source_error_patcher_incompatible">מקור זה נבנה עבור patcher %1$s, אך AutoMorphe %2$s כולל את patcher %3$s. עדכן את AutoMorphe כדי להשתמש בו</string>
+    <string name="source_error_bundle_linkage">מקור זה אינו עובד עם AutoMorphe %1$s: לא ניתן היה לטעון את %2$s. ייתכן שהמחבר שלו צריך לעדכן אותו</string>
     <string name="version_label_local">מקומי</string>
     <string name="add_source">הוסף מקור</string>
     <string name="source_sheet_title">מקורות תיקונים</string>
@@ -733,7 +733,7 @@
     <string name="device_indicator_no_device">אין מכשיר</string>
     <string name="device_indicator_details_description">פרטי מכשיר</string>
     <string name="device_indicator_adb_is_off_title">ADB כבוי</string>
-    <string name="device_indicator_adb_is_off_subtitle">Morphe אינו עוקב אחר מכשירים מחוברים</string>
+    <string name="device_indicator_adb_is_off_subtitle">AutoMorphe אינו עוקב אחר מכשירים מחוברים</string>
     <string name="device_indicator_adb_not_found_title">ADB לא נמצא</string>
     <string name="device_indicator_adb_not_found_subtitle">התקן את Android SDK Platform Tools</string>
     <string name="device_indicator_no_devices_title">לא זוהו מכשירים</string>
@@ -762,10 +762,10 @@
     <string name="update_banner_verifying">מאמת עדכון · גרסה %1$s</string>
     <string name="update_banner_verifying_subtitle">בודק את החבילה שהורדה...</string>
     <string name="update_banner_ready">עדכון מוכן · v%1$s</string>
-    <string name="update_banner_ready_subtitle">הפעל מחדש את Morphe Desktop כדי להשלים את העדכון</string>
+    <string name="update_banner_ready_subtitle">הפעל מחדש את AutoMorphe כדי להשלים את העדכון</string>
     <string name="update_banner_ready_patching_subtitle">השלם את התיקון לפני ההפעלה מחדש</string>
     <string name="update_banner_applying">מתקין עדכון · v%1$s</string>
-    <string name="update_banner_applying_subtitle">מפעיל מחדש את Morphe Desktop…</string>
+    <string name="update_banner_applying_subtitle">מפעיל מחדש את AutoMorphe…</string>
     <string name="update_banner_failed">העדכון נכשל</string>
     <string name="update_banner_restart_button">הפעלה מחדש עכשיו</string>
     <string name="update_banner_open_releases">פתח גרסאות</string>
@@ -814,8 +814,8 @@
     <string name="settings_theme_dark">כהה</string>
     <string name="settings_theme_amoled">Amoled</string>
     <string name="settings_appearance_color_style">סגנון צבע</string>
-    <string name="settings_appearance_color_style_description">פלטת Morphe צבעונית או סגנון מונוכרומטי בגווני אפור</string>
-    <string name="settings_appearance_style_morphe">Morphe</string>
+    <string name="settings_appearance_color_style_description">פלטת AutoMorphe צבעונית או סגנון מונוכרומטי בגווני אפור</string>
+    <string name="settings_appearance_style_morphe">AutoMorphe</string>
     <string name="settings_appearance_monochrome">מונוכרום</string>
     <string name="settings_toggle_sharp_corners_label">פינות חדות</string>
     <string name="settings_toggle_sharp_corners_desc">הפוך כרטיסים, חלונות וכפתורים למרובעים</string>
@@ -858,7 +858,7 @@
     <string name="settings_section_signing">חתימה</string>
     <string name="settings_section_strip_libs">הסרת ספריות</string>
     <string name="settings_toggle_developer_options_label">אפשרויות מפתח</string>
-    <string name="settings_toggle_developer_options_desc">למפתחי טלאים. פותח חבילת אפשרויות עבודה לבנייה ובדיקה של טלאים (ראה תיעוד לרשימה המלאה). כרגע זה כולל הפניית מקור מקומי לתיקייה כך ש-Morphe תמיד יטען את קובץ ה-.mpp החדש ביותר שלה</string>
+    <string name="settings_toggle_developer_options_desc">למפתחי טלאים. פותח חבילת אפשרויות עבודה לבנייה ובדיקה של טלאים (ראה תיעוד לרשימה המלאה). כרגע זה כולל הפניית מקור מקומי לתיקייה כך ש-AutoMorphe תמיד יטען את קובץ ה-.mpp החדש ביותר שלה</string>
     <string name="settings_dev_validate_label">אימות טביעת אצבע</string>
     <string name="settings_dev_validate_desc">אימות שכל match() תואם למתודה אחת בלבד (תיקון איטי יותר, לבדיקת תיקונים)</string>
     <string name="settings_dev_verify_sdk_label">אימות Android SDK</string>
@@ -889,10 +889,10 @@
     <string name="settings_original_apks_kept_title">קבצי APK מקוריים שנשמרו</string>
     <string name="settings_original_apks_open_button">פתח תיקייה</string>
     <string name="settings_original_apks_confirm_title">למחוק את קבצי ה-APK המקוריים שנשמרו?</string>
-    <string name="settings_original_apks_confirm_message">פעולה זו תמחק כל APK מקורי ש-Morphe שמרה. כדי לבצע פאטץ' מחדש לאפליקציה, יהיה צורך ב-APK שלה שוב</string>
+    <string name="settings_original_apks_confirm_message">פעולה זו תמחק כל APK מקורי ש-AutoMorphe שמרה. כדי לבצע פאטץ' מחדש לאפליקציה, יהיה צורך ב-APK שלה שוב</string>
     <string name="settings_section_adb_install">ADB &amp; התקנה</string>
     <string name="settings_toggle_auto_start_adb_label">הפעל ADB אוטומטית</string>
-    <string name="settings_toggle_auto_start_adb_desc">הפעל את דמון ה-ADB בעת ההשקה כדי שמכשירים מחוברים יהיו במעקב. כשזה כבוי, Morphe לעולם לא מתחיל את השרת, ותכונות ההתקנה/דחיפה מושבתות</string>
+    <string name="settings_toggle_auto_start_adb_desc">הפעל את דמון ה-ADB בעת ההשקה כדי שמכשירים מחוברים יהיו במעקב. כשזה כבוי, AutoMorphe לעולם לא מתחיל את השרת, ותכונות ההתקנה/דחיפה מושבתות</string>
     <string name="settings_toggle_auto_install_label">התקנה אוטומטית לאחר תיקון</string>
     <string name="settings_toggle_auto_install_desc">התקן או עגן אוטומטית אפליקציות מתוקנות במכשיר ה-ADB שנבחר ברגע שהתיקון מסתיים</string>
     <string name="settings_section_storage">אחסון &amp; מטמון</string>
@@ -940,8 +940,8 @@
     <string name="settings_signing_picker_title">בחר מאגר מפתחות</string>
     <string name="settings_signing_not_found">מאגר המפתחות לא נמצא, התיקון ייכשל עד שתשחזר אותו, תבחר אחר, או תאפס</string>
     <string name="settings_signing_invalid_file_type">סוג קובץ לא חוקי. צפוי: %1$s</string>
-    <string name="settings_signing_using_default">משתמש במאגר המפתחות ברירת המחדל של Morphe ב-%1$s</string>
-    <string name="settings_signing_will_create_default">ייווצר מאגר המפתחות ברירת המחדל של Morphe ב-%1$s</string>
+    <string name="settings_signing_using_default">משתמש במאגר המפתחות ברירת המחדל של AutoMorphe ב-%1$s</string>
+    <string name="settings_signing_will_create_default">ייווצר מאגר המפתחות ברירת המחדל של AutoMorphe ב-%1$s</string>
     <string name="settings_signing_keystore_password_label">סיסמת מאגר המפתחות</string>
     <string name="settings_signing_key_alias_label">כינוי מפתח</string>
     <string name="settings_signing_key_password_label">סיסמת מפתח</string>

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Common Components -->
-    <string name="morphe_logo_content_description">Morphe Logo</string>
+    <string name="morphe_logo_content_description">AutoMorphe Logo</string>
     <string name="dismiss">Descartar</string>
     <string name="ok">OK</string>
     <string name="retry">Reintentar</string>
@@ -216,8 +216,8 @@
     <string name="home_app_row_not_on_device">No està en aquest dispositiu</string>
     <string name="home_app_row_on_device">Al dispositiu</string>
     <string name="home_app_row_on_device_with_version">Al dispositiu · v%1$s</string>
-    <string name="home_app_row_on_device_not_signed">Al dispositiu · no signat per Morphe</string>
-    <string name="home_app_row_on_device_with_version_not_signed">Al dispositiu · v%1$s · no signat per Morphe</string>
+    <string name="home_app_row_on_device_not_signed">Al dispositiu · no signat per AutoMorphe</string>
+    <string name="home_app_row_on_device_with_version_not_signed">Al dispositiu · v%1$s · no signat per AutoMorphe</string>
     <string name="home_app_row_update_available_badge">Actualització disponible</string>
     <string name="home_app_row_modified_badge">Modificat</string>
     <string name="home_app_row_apk_missing_badge">Falta l'APK</string>
@@ -615,8 +615,8 @@
     <string name="source_error_failed_to_load">Error en la càrrega</string>
     <string name="source_error_github_pat_required">Cal un PAT de GitHub per descarregar les fonts de la sol·licitud d'extracció</string>
     <string name="source_error_pr_no_artifact">No s'han trobat artefactes per a la sol·licitud d'extracció</string>
-    <string name="source_error_patcher_incompatible">Aquesta font s'ha construït per al patcher %1$s, però Morphe %2$s inclou el patcher %3$s. Actualitza Morphe per utilitzar-lo</string>
-    <string name="source_error_bundle_linkage">Aquesta font no funciona amb Morphe %1$s: no s'ha pogut carregar %2$s. Potser l'autor hauria d'actualitzar-la</string>
+    <string name="source_error_patcher_incompatible">Aquesta font s'ha construït per al patcher %1$s, però AutoMorphe %2$s inclou el patcher %3$s. Actualitza AutoMorphe per utilitzar-lo</string>
+    <string name="source_error_bundle_linkage">Aquesta font no funciona amb AutoMorphe %1$s: no s'ha pogut carregar %2$s. Potser l'autor hauria d'actualitzar-la</string>
     <string name="version_label_local">Local</string>
     <string name="add_source">Afegir font</string>
     <string name="source_sheet_title">Fonts de pegats</string>
@@ -764,7 +764,7 @@
     <string name="device_indicator_no_device">No hi ha dispositiu</string>
     <string name="device_indicator_details_description">Detalls del dispositiu</string>
     <string name="device_indicator_adb_is_off_title">L'ADB està desactivat</string>
-    <string name="device_indicator_adb_is_off_subtitle">Morphe no està monitoritzant els dispositius connectats</string>
+    <string name="device_indicator_adb_is_off_subtitle">AutoMorphe no està monitoritzant els dispositius connectats</string>
     <string name="device_indicator_adb_not_found_title">No s'ha trobat l'ADB</string>
     <string name="device_indicator_adb_not_found_subtitle">Instal·la els Android SDK Platform Tools</string>
     <string name="device_indicator_no_devices_title">No s'han detectat dispositius</string>
@@ -793,10 +793,10 @@
     <string name="update_banner_verifying">Verificant l'actualització · v%1$s</string>
     <string name="update_banner_verifying_subtitle">Comprovant el paquet descarregat…</string>
     <string name="update_banner_ready">Actualització disponible · v%1$s</string>
-    <string name="update_banner_ready_subtitle">Reinicia Morphe Desktop per acabar l'actualització</string>
+    <string name="update_banner_ready_subtitle">Reinicia AutoMorphe per acabar l'actualització</string>
     <string name="update_banner_ready_patching_subtitle">Acaba el pegat abans de reiniciar</string>
     <string name="update_banner_applying">Instal·lant l'actualització · v%1$s</string>
-    <string name="update_banner_applying_subtitle">Reiniciant Morphe Desktop…</string>
+    <string name="update_banner_applying_subtitle">Reiniciant AutoMorphe…</string>
     <string name="update_banner_failed">Actualització fallida</string>
     <string name="update_banner_restart_button">Reinicia ara</string>
     <string name="update_banner_open_releases">Obre versions</string>
@@ -845,8 +845,8 @@
     <string name="settings_theme_dark">Fosc</string>
     <string name="settings_theme_amoled">Amoled</string>
     <string name="settings_appearance_color_style">Estil de color</string>
-    <string name="settings_appearance_color_style_description">Paleta Morphe amb tint o estil monocromàtic en escala de griss</string>
-    <string name="settings_appearance_style_morphe">Morphe</string>
+    <string name="settings_appearance_color_style_description">Paleta AutoMorphe amb tint o estil monocromàtic en escala de griss</string>
+    <string name="settings_appearance_style_morphe">AutoMorphe</string>
     <string name="settings_appearance_monochrome">Monocrom</string>
     <string name="settings_toggle_sharp_corners_label">Cantonades vives</string>
     <string name="settings_toggle_sharp_corners_desc">Cantonades quadrades a les targetes, els diàlegs i els botons</string>
@@ -889,7 +889,7 @@
     <string name="settings_section_signing">Signatura</string>
     <string name="settings_section_strip_libs">Eliminar libs</string>
     <string name="settings_toggle_developer_options_label">Opcions per a desenvolupadors</string>
-    <string name="settings_toggle_developer_options_desc">Per a desenvolupadors de patches. Desbloqueja un conjunt d'opcions de flux de treball per a la creació i prova de patches (consulta la documentació per a obtenir la llista completa). Per ara, això consisteix a apuntar una font local a una carpeta perquè Morphe sempre carregui el seu .mpp més recent</string>
+    <string name="settings_toggle_developer_options_desc">Per a desenvolupadors de patches. Desbloqueja un conjunt d'opcions de flux de treball per a la creació i prova de patches (consulta la documentació per a obtenir la llista completa). Per ara, això consisteix a apuntar una font local a una carpeta perquè AutoMorphe sempre carregui el seu .mpp més recent</string>
     <string name="settings_dev_validate_label">Validació de l'empremta</string>
     <string name="settings_dev_validate_desc">Valida que cada match() coincideixi amb un sol mètode (patxat més lent, per a proves de patxes)</string>
     <string name="settings_dev_verify_sdk_label">Verificació de l'SDK d'Android</string>
@@ -920,10 +920,10 @@
     <string name="settings_original_apks_kept_title">APK originals conservats</string>
     <string name="settings_original_apks_open_button">Obre la carpeta</string>
     <string name="settings_original_apks_confirm_title">Esborren els APK originals conservats?</string>
-    <string name="settings_original_apks_confirm_message">Això esborrarà tots els APK originals que Morphe ha conservat. Per tornar a patxar una aplicació, caldrà el seu APK novament</string>
+    <string name="settings_original_apks_confirm_message">Això esborrarà tots els APK originals que AutoMorphe ha conservat. Per tornar a patxar una aplicació, caldrà el seu APK novament</string>
     <string name="settings_section_adb_install">ADB &amp; instal·lació</string>
     <string name="settings_toggle_auto_start_adb_label">Inici automàtic d'ADB</string>
-    <string name="settings_toggle_auto_start_adb_desc">Inicia el daemon d'ADB en l'arrencada perquè es monitoritzin els dispositius connectats. Quan està desactivat, Morphe mai inicia el servidor i les funcions d'instal·lació/push es desactiven</string>
+    <string name="settings_toggle_auto_start_adb_desc">Inicia el daemon d'ADB en l'arrencada perquè es monitoritzin els dispositius connectats. Quan està desactivat, AutoMorphe mai inicia el servidor i les funcions d'instal·lació/push es desactiven</string>
     <string name="settings_toggle_auto_install_label">Auto-instal·lació després del patxat</string>
     <string name="settings_toggle_auto_install_desc">Installa o munta automàticament les aplicacions patxades al dispositiu ADB seleccionat un cop que s'hagi completat el patxat</string>
     <string name="settings_section_storage">Espai &amp; memòria cau</string>
@@ -971,8 +971,8 @@
     <string name="settings_signing_picker_title">Selecciona el keystore</string>
     <string name="settings_signing_not_found">Keystore no trobat, el patxatge fallarà fins que el restaureu, n'escolliu un altre o el restableixeu</string>
     <string name="settings_signing_invalid_file_type">Tipus de fitxer no vàlid. S'esperava: %1$s</string>
-    <string name="settings_signing_using_default">Utilitzant el magatzem de claus per defecte de Morphe a %1$s</string>
-    <string name="settings_signing_will_create_default">Es crearà el magatzem de claus per defecte de Morphe a %1$s</string>
+    <string name="settings_signing_using_default">Utilitzant el magatzem de claus per defecte de AutoMorphe a %1$s</string>
+    <string name="settings_signing_will_create_default">Es crearà el magatzem de claus per defecte de AutoMorphe a %1$s</string>
     <string name="settings_signing_keystore_password_label">Contrasenya del magatzem de claus</string>
     <string name="settings_signing_key_alias_label">Àlias de la clau</string>
     <string name="settings_signing_key_password_label">Contrasenya de la clau</string>

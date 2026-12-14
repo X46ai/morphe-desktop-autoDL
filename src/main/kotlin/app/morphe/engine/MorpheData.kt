@@ -64,19 +64,19 @@ object MorpheData {
     private fun resolveRoot(): Resolution {
         // Allow explicit override via MORPHE_DATA_DIR.
         envOverrideRoot()?.let { override ->
-            Logger.info("Morphe data root: ${override.absolutePath} (MORPHE_DATA_DIR override)")
+            Logger.info("AutoMorphe data root: ${override.absolutePath} (MORPHE_DATA_DIR override)")
             override.mkdirs()
             return Resolution(root = override, bundleRoot = null)
         }
         val (jarAdjacent, fallbackReason) = tryJarAdjacent()
         if (jarAdjacent != null) {
-            Logger.info("Morphe data root: ${jarAdjacent.absolutePath} (JAR-adjacent)")
+            Logger.info("AutoMorphe data root: ${jarAdjacent.absolutePath} (JAR-adjacent)")
             jarAdjacent.mkdirs()
             return Resolution(root = jarAdjacent, bundleRoot = jarAdjacent.parentFile)
         }
         val fallback = userHomeFallback()
         Logger.warn(
-            "Morphe data root falling back to ${fallback.absolutePath}, " +
+            "AutoMorphe data root falling back to ${fallback.absolutePath}, " +
                 "primary (JAR-adjacent) unavailable: ${fallbackReason?.message ?: "unknown"}"
         )
         fallback.mkdirs()

@@ -23,7 +23,7 @@ object PatcherCompatibility {
         val current = currentPatcherVersion ?: "?"
         Logger.info("Bundle ${mpp.name} needs patcher $required, this build ships $current")
         return "This patch bundle needs Morphe patcher $required, but this build ships $current. " +
-            "Update Morphe to use it."
+            "Update AutoMorphe to use it."
     }
 }
 

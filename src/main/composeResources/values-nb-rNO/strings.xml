@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Common Components -->
-    <string name="morphe_logo_content_description">Morphe-logo</string>
+    <string name="morphe_logo_content_description">AutoMorphe-logo</string>
     <string name="dismiss">Avvis</string>
     <string name="ok">OK</string>
     <string name="retry">Prøv igjen</string>
@@ -216,8 +216,8 @@
     <string name="home_app_row_not_on_device">Ikke på denne enheten</string>
     <string name="home_app_row_on_device">På enheten</string>
     <string name="home_app_row_on_device_with_version">På enheten · v%1$s</string>
-    <string name="home_app_row_on_device_not_signed">På enheten · ikke Morphe-signert</string>
-    <string name="home_app_row_on_device_with_version_not_signed">På enheten · v%1$s · ikke Morphe-signert</string>
+    <string name="home_app_row_on_device_not_signed">På enheten · ikke AutoMorphe-signert</string>
+    <string name="home_app_row_on_device_with_version_not_signed">På enheten · v%1$s · ikke AutoMorphe-signert</string>
     <string name="home_app_row_update_available_badge">Oppdatering tilgjengelig</string>
     <string name="home_app_row_modified_badge">Endret</string>
     <string name="home_app_row_apk_missing_badge">APK mangler</string>
@@ -615,8 +615,8 @@
     <string name="source_error_failed_to_load">Kunne ikke laste inn</string>
     <string name="source_error_github_pat_required">En GitHub PAT er påkrevd for å laste ned pull request-kilder.</string>
     <string name="source_error_pr_no_artifact">Ingen artefakter funnet for pull request.</string>
-    <string name="source_error_patcher_incompatible">Denne kilden er bygget for patcher %1$s, men Morphe %2$s inkluderer patcher %3$s. Oppdater Morphe for å bruke den</string>
-    <string name="source_error_bundle_linkage">Denne kilden fungerer ikke med Morphe %1$s: den kunne ikke laste %2$s. Forfatteren må muligens oppdatere den</string>
+    <string name="source_error_patcher_incompatible">Denne kilden er bygget for patcher %1$s, men AutoMorphe %2$s inkluderer patcher %3$s. Oppdater AutoMorphe for å bruke den</string>
+    <string name="source_error_bundle_linkage">Denne kilden fungerer ikke med AutoMorphe %1$s: den kunne ikke laste %2$s. Forfatteren må muligens oppdatere den</string>
     <string name="version_label_local">Lokal</string>
     <string name="add_source">Legg til kilde</string>
     <string name="source_sheet_title">Patch-kilder</string>
@@ -764,7 +764,7 @@
     <string name="device_indicator_no_device">Ingen enhet</string>
     <string name="device_indicator_details_description">Enhetsdetaljer</string>
     <string name="device_indicator_adb_is_off_title">ADB er av</string>
-    <string name="device_indicator_adb_is_off_subtitle">Morphe overvåker ikke tilkoblede enheter</string>
+    <string name="device_indicator_adb_is_off_subtitle">AutoMorphe overvåker ikke tilkoblede enheter</string>
     <string name="device_indicator_adb_not_found_title">ADB ble ikke funnet</string>
     <string name="device_indicator_adb_not_found_subtitle">Installer Android SDK Platform Tools</string>
     <string name="device_indicator_no_devices_title">Ingen enheter oppdaget</string>
@@ -793,10 +793,10 @@
     <string name="update_banner_verifying">Verifiserer oppdatering · v%1$s</string>
     <string name="update_banner_verifying_subtitle">Kontrollerer nedlastet pakke…</string>
     <string name="update_banner_ready">Oppdatering klar · v%1$s</string>
-    <string name="update_banner_ready_subtitle">Start Morphe Desktop på nytt for å fullføre oppdateringen</string>
+    <string name="update_banner_ready_subtitle">Start AutoMorphe på nytt for å fullføre oppdateringen</string>
     <string name="update_banner_ready_patching_subtitle">Fullfør patching før omstart</string>
     <string name="update_banner_applying">Installerer oppdatering · v%1$s</string>
-    <string name="update_banner_applying_subtitle">Starter Morphe Desktop på nytt…</string>
+    <string name="update_banner_applying_subtitle">Starter AutoMorphe på nytt…</string>
     <string name="update_banner_failed">Oppdatering mislyktes</string>
     <string name="update_banner_restart_button">Start på nytt nå</string>
     <string name="update_banner_open_releases">Åpne utgivelser</string>
@@ -845,8 +845,8 @@
     <string name="settings_theme_dark">Mørk</string>
     <string name="settings_theme_amoled">Amoled</string>
     <string name="settings_appearance_color_style">Fargestil</string>
-    <string name="settings_appearance_color_style_description">Farget Morphe-palett eller gråskala monokrom stil</string>
-    <string name="settings_appearance_style_morphe">Morphe</string>
+    <string name="settings_appearance_color_style_description">Farget AutoMorphe-palett eller gråskala monokrom stil</string>
+    <string name="settings_appearance_style_morphe">AutoMorphe</string>
     <string name="settings_appearance_monochrome">Monokrom</string>
     <string name="settings_toggle_sharp_corners_label">Skarpe hjørner</string>
     <string name="settings_toggle_sharp_corners_desc">Gjør kort, dialoger og knapper firkantede</string>
@@ -889,7 +889,7 @@
     <string name="settings_section_signing">Signering</string>
     <string name="settings_section_strip_libs">Stripp biblioteker</string>
     <string name="settings_toggle_developer_options_label">Utvikleralternativer</string>
-    <string name="settings_toggle_developer_options_desc">For patch-utviklere. Låser opp en rekke arbeidsflytalternativer for å bygge og teste patcher (se dokumentasjonen for full liste). Foreløpig handler det om å peke en lokal kilde til en mappe slik at Morphe alltid laster dens nyeste .mpp</string>
+    <string name="settings_toggle_developer_options_desc">For patch-utviklere. Låser opp en rekke arbeidsflytalternativer for å bygge og teste patcher (se dokumentasjonen for full liste). Foreløpig handler det om å peke en lokal kilde til en mappe slik at AutoMorphe alltid laster dens nyeste .mpp</string>
     <string name="settings_dev_validate_label">Validering av fingeravtrykk</string>
     <string name="settings_dev_validate_desc">Valider at hver match() kun samsvarer med én metode (tregere patching, for testing av patcher)</string>
     <string name="settings_dev_verify_sdk_label">Verifisering av Android SDK</string>
@@ -920,10 +920,10 @@
     <string name="settings_original_apks_kept_title">Beholdte originale APK-er</string>
     <string name="settings_original_apks_open_button">Åpne mappe</string>
     <string name="settings_original_apks_confirm_title">Slett bevarte originale APK-er?</string>
-    <string name="settings_original_apks_confirm_message">Dette vil slette alle originale APK-er som Morphe har bevart. Ompatching av en app vil kreve APK-en på nytt</string>
+    <string name="settings_original_apks_confirm_message">Dette vil slette alle originale APK-er som AutoMorphe har bevart. Ompatching av en app vil kreve APK-en på nytt</string>
     <string name="settings_section_adb_install">ADB &amp; installasjon</string>
     <string name="settings_toggle_auto_start_adb_label">Autostart ADB</string>
-    <string name="settings_toggle_auto_start_adb_desc">Start ADB-demonen ved oppstart slik at tilkoblede enheter overvåkes. Når av, starter Morphe aldri serveren, og installasjons-/push-funksjoner er deaktivert</string>
+    <string name="settings_toggle_auto_start_adb_desc">Start ADB-demonen ved oppstart slik at tilkoblede enheter overvåkes. Når av, starter AutoMorphe aldri serveren, og installasjons-/push-funksjoner er deaktivert</string>
     <string name="settings_toggle_auto_install_label">Auto-installer etter patching</string>
     <string name="settings_toggle_auto_install_desc">Installer eller monter patchede apper automatisk på den valgte ADB-enheten når patching er fullført</string>
     <string name="settings_section_storage">Lagring &amp; mellomlager</string>

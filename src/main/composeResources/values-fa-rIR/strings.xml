@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Common Components -->
-    <string name="morphe_logo_content_description">لوگوی Morphe</string>
+    <string name="morphe_logo_content_description">لوگوی AutoMorphe</string>
     <string name="dismiss">رد کردن</string>
     <string name="ok">تأیید</string>
     <string name="retry">تلاش دوباره</string>
@@ -216,8 +216,8 @@
     <string name="home_app_row_not_on_device">روی این دستگاه نیست</string>
     <string name="home_app_row_on_device">روی دستگاه</string>
     <string name="home_app_row_on_device_with_version">روی دستگاه · v%1$s</string>
-    <string name="home_app_row_on_device_not_signed">روی دستگاه · بدون امضای Morphe</string>
-    <string name="home_app_row_on_device_with_version_not_signed">روی دستگاه · v%1$s · بدون امضای Morphe</string>
+    <string name="home_app_row_on_device_not_signed">روی دستگاه · بدون امضای AutoMorphe</string>
+    <string name="home_app_row_on_device_with_version_not_signed">روی دستگاه · v%1$s · بدون امضای AutoMorphe</string>
     <string name="home_app_row_update_available_badge">به‌روزرسانی موجود است</string>
     <string name="home_app_row_modified_badge">تغییریافته</string>
     <string name="home_app_row_apk_missing_badge">APK موجود نیست</string>
@@ -615,8 +615,8 @@
     <string name="source_error_failed_to_load">بارگذاری ناموفق بود</string>
     <string name="source_error_github_pat_required">برای دانلود منابع درخواست کشش، یک PAT گیت‌هاب الزامی است</string>
     <string name="source_error_pr_no_artifact">هیچ آرتیفکتی برای درخواست کشش یافت نشد</string>
-    <string name="source_error_patcher_incompatible">این منبع برای پچ‌کننده %1$s ساخته شده است، اما Morphe %2$s شامل پچ‌کننده %3$s است. برای استفاده از آن، Morphe را به‌روز کنید</string>
-    <string name="source_error_bundle_linkage">این منبع با Morphe %1$s کار نمی‌کند: %2$s بارگذاری نشد. ممکن است نویسنده آن نیاز به به‌روزرسانی داشته باشد</string>
+    <string name="source_error_patcher_incompatible">این منبع برای پچ‌کننده %1$s ساخته شده است، اما AutoMorphe %2$s شامل پچ‌کننده %3$s است. برای استفاده از آن، AutoMorphe را به‌روز کنید</string>
+    <string name="source_error_bundle_linkage">این منبع با AutoMorphe %1$s کار نمی‌کند: %2$s بارگذاری نشد. ممکن است نویسنده آن نیاز به به‌روزرسانی داشته باشد</string>
     <string name="version_label_local">محلی</string>
     <string name="add_source">افزودن منبع</string>
     <string name="source_sheet_title">منابع پچ </string>
@@ -764,7 +764,7 @@
     <string name="device_indicator_no_device">بدون دستگاه</string>
     <string name="device_indicator_details_description">جزئیات دستگاه</string>
     <string name="device_indicator_adb_is_off_title">ADB خاموش است</string>
-    <string name="device_indicator_adb_is_off_subtitle">Morphe در حال نظارت بر دستگاه‌های متصل نیست</string>
+    <string name="device_indicator_adb_is_off_subtitle">AutoMorphe در حال نظارت بر دستگاه‌های متصل نیست</string>
     <string name="device_indicator_adb_not_found_title">ADB پیدا نشد</string>
     <string name="device_indicator_adb_not_found_subtitle">Android SDK Platform Tools را نصب کنید</string>
     <string name="device_indicator_no_devices_title">هیچ دستگاهی شناسایی نشد</string>
@@ -793,10 +793,10 @@
     <string name="update_banner_verifying">در حال تأیید به‌روزرسانی · v%1$s</string>
     <string name="update_banner_verifying_subtitle">در حال بررسی بسته‌ی دانلود شده…</string>
     <string name="update_banner_ready">به‌روزرسانی آماده است · v%1$s</string>
-    <string name="update_banner_ready_subtitle">برای اتمام به‌روزرسانی، Morphe Desktop را مجدداً راه‌اندازی کنید</string>
+    <string name="update_banner_ready_subtitle">برای اتمام به‌روزرسانی، AutoMorphe را مجدداً راه‌اندازی کنید</string>
     <string name="update_banner_ready_patching_subtitle">قبل از راه‌اندازی مجدد، وصله کردن را به پایان برسانید</string>
     <string name="update_banner_applying">در حال نصب به‌روزرسانی · v%1$s</string>
-    <string name="update_banner_applying_subtitle">در حال راه‌اندازی مجدد Morphe Desktop…</string>
+    <string name="update_banner_applying_subtitle">در حال راه‌اندازی مجدد AutoMorphe…</string>
     <string name="update_banner_failed">به‌روزرسانی ناموفق بود</string>
     <string name="update_banner_restart_button">اکنون مجدداً راه‌اندازی شود</string>
     <string name="update_banner_open_releases">باز کردن نسخه‌ها</string>
@@ -845,8 +845,8 @@
     <string name="settings_theme_dark">تیره</string>
     <string name="settings_theme_amoled">آمولد</string>
     <string name="settings_appearance_color_style">سبک رنگ</string>
-    <string name="settings_appearance_color_style_description">پالت رنگی Morphe یا استایل تک‌رنگ خاکستری</string>
-    <string name="settings_appearance_style_morphe">Morphe</string>
+    <string name="settings_appearance_color_style_description">پالت رنگی AutoMorphe یا استایل تک‌رنگ خاکستری</string>
+    <string name="settings_appearance_style_morphe">AutoMorphe</string>
     <string name="settings_appearance_monochrome">تک‌رنگ</string>
     <string name="settings_toggle_sharp_corners_label">گوشه‌های تیز</string>
     <string name="settings_toggle_sharp_corners_desc">کارت‌ها، دیالوگ‌ها و دکمه‌ها را چهارگوش کنید</string>
@@ -889,7 +889,7 @@
     <string name="settings_section_signing">امضا</string>
     <string name="settings_section_strip_libs">حذف کتابخانه‌ها</string>
     <string name="settings_toggle_developer_options_label">گزینه‌های توسعه‌دهنده</string>
-    <string name="settings_toggle_developer_options_desc">برای توسعه‌دهندگان پچ. مجموعه‌ای از گزینه‌های گردش کار برای ساخت و آزمایش پچ‌ها را باز می‌کند (برای فهرست کامل به مستندات مراجعه کنید). در حال حاضر، یعنی اشاره کردن یک منبع محلی به یک پوشه تا Morphe همیشه جدیدترین فایل .mpp را بارگذاری کند</string>
+    <string name="settings_toggle_developer_options_desc">برای توسعه‌دهندگان پچ. مجموعه‌ای از گزینه‌های گردش کار برای ساخت و آزمایش پچ‌ها را باز می‌کند (برای فهرست کامل به مستندات مراجعه کنید). در حال حاضر، یعنی اشاره کردن یک منبع محلی به یک پوشه تا AutoMorphe همیشه جدیدترین فایل .mpp را بارگذاری کند</string>
     <string name="settings_dev_validate_label">اعتبارسنجی اثر انگشت</string>
     <string name="settings_dev_validate_desc">تأیید اینکه هر match() تنها با یک متد مطابقت دارد (پچ کردن کندتر، برای تست پچ)</string>
     <string name="settings_dev_verify_sdk_label">تأیید SDK اندروید</string>
@@ -920,10 +920,10 @@
     <string name="settings_original_apks_kept_title">APKهای اصلی نگه داشته شده</string>
     <string name="settings_original_apks_open_button">باز کردن پوشه</string>
     <string name="settings_original_apks_confirm_title">APKهای اصلی ذخیره‌شده حذف شوند؟</string>
-    <string name="settings_original_apks_confirm_message">این کار تمام APKهای اصلی که Morphe ذخیره کرده است را حذف می‌کند. برای 패چ کردن مجدد یک برنامه، دوباره به APK آن نیاز خواهد بود</string>
+    <string name="settings_original_apks_confirm_message">این کار تمام APKهای اصلی که AutoMorphe ذخیره کرده است را حذف می‌کند. برای 패چ کردن مجدد یک برنامه، دوباره به APK آن نیاز خواهد بود</string>
     <string name="settings_section_adb_install">ADB &amp; نصب</string>
     <string name="settings_toggle_auto_start_adb_label">شروع خودکار ADB</string>
-    <string name="settings_toggle_auto_start_adb_desc">هنگام راه‌اندازی، سرویس پس‌زمینهٔ ADB اجرا می‌شود تا دستگاه‌های متصل پایش شوند. وقتی خاموش باشد، Morphe هرگز سرور را شروع نمی‌کند و قابلیت‌های نصب/ارسال غیرفعال هستند</string>
+    <string name="settings_toggle_auto_start_adb_desc">هنگام راه‌اندازی، سرویس پس‌زمینهٔ ADB اجرا می‌شود تا دستگاه‌های متصل پایش شوند. وقتی خاموش باشد، AutoMorphe هرگز سرور را شروع نمی‌کند و قابلیت‌های نصب/ارسال غیرفعال هستند</string>
     <string name="settings_toggle_auto_install_label">نصب خودکار پس از پچ‌کردن</string>
     <string name="settings_toggle_auto_install_desc">به محض پایان پچ‌کردن، برنامه‌های پچ‌شده را به‌طور خودکار روی دستگاه ADB انتخاب‌شده نصب یا مونت کنید</string>
     <string name="settings_section_storage">ذخیره‌سازی و حافظه پنهان</string>
@@ -971,8 +971,8 @@
     <string name="settings_signing_picker_title">انتخاب کیاستور</string>
     <string name="settings_signing_not_found">مخزن کلید یافت نشد؛ پچ کردن تا زمانی که آن را بازیابی نکنید، گزینهٔ دیگری انتخاب نکنید یا بازنشانی نکنید، ناموفق خواهد بود</string>
     <string name="settings_signing_invalid_file_type">نوع فایل نامعتبر است. مورد انتظار: %1$s</string>
-    <string name="settings_signing_using_default">در حال استفاده از کیاستور پیش‌فرض Morphe در %1$s</string>
-    <string name="settings_signing_will_create_default">کیاستور پیش‌فرض Morphe در %1$s ایجاد خواهد شد</string>
+    <string name="settings_signing_using_default">در حال استفاده از کیاستور پیش‌فرض AutoMorphe در %1$s</string>
+    <string name="settings_signing_will_create_default">کیاستور پیش‌فرض AutoMorphe در %1$s ایجاد خواهد شد</string>
     <string name="settings_signing_keystore_password_label">رمز کیاستور</string>
     <string name="settings_signing_key_alias_label">نام مستعار کلید</string>
     <string name="settings_signing_key_password_label">رمز کلید</string>

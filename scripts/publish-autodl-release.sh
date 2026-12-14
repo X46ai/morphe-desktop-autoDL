@@ -1,35 +1,41 @@
 #!/usr/bin/env bash
-# Publish a verified autoDL build using the Morphe version embedded in its JAR.
+# Publish the tested AutoMorphe JAR. Keep an identical legacy asset for alpha updaters.
 set -euo pipefail
 
 if [[ $# != 4 ]]; then
-    echo "Usage: $0 <autoDL tag> <commit SHA> <executable JAR> <release notes file>" >&2
+    echo "Usage: $0 <version tag> <commit SHA> <executable JAR> <release notes file>" >&2
     exit 2
 fi
 tag=$1
 commit=$2
 jar=$3
 notes=$4
+[[ $commit =~ ^[0-9a-f]{40}$ ]]
+[[ $tag =~ ^v([0-9]+\.[0-9]+\.[0-9]+)(-b([1-9][0-9]*))?$ ]]
+upstream=${BASH_REMATCH[1]}
+beta=${BASH_REMATCH[3]:-}
+version=${tag#v}
+props=$(unzip -p "$jar" app/morphe/cli/version.properties | tr -d '\r')
+for property in "version=$version" "autoDLVersion=$version" "upstreamVersion=$upstream"; do
+    grep -Fxq "$property" <<< "$props" || { echo "JAR does not contain $property" >&2; exit 1; }
+done
+manifest=$(unzip -p "$jar" META-INF/MANIFEST.MF | tr -d '\r')
+grep -Fxq "Implementation-Version: $version" <<< "$manifest"
 
-if [[ ! $tag =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[A-Za-z0-9.-]+)?$ || ! $commit =~ ^[0-9a-f]{40}$ ]]; then
-    echo 'Expected an autoDL version tag and a full commit SHA.' >&2
-    exit 2
+flags=(--latest)
+if [[ -n $beta ]]; then
+    # Count across upstream versions. Ignore drafts and historical upstream dev tags.
+    tags=$(gh api --paginate 'repos/{owner}/{repo}/releases?per_page=100' --jq '.[] | select(.draft == false) | .tag_name')
+    last=$(sed -nE 's/^v[0-9]+\.[0-9]+\.[0-9]+-b([1-9][0-9]*)$/\1/p' <<< "$tags" | sort -n | tail -1)
+    expected=$((${last:-0} + 1))
+    [[ $beta == "$expected" ]] || { echo "Expected beta b$expected, got b$beta" >&2; exit 1; }
+    flags=(--prerelease)
 fi
-
-autodl_version=$(unzip -p "$jar" app/morphe/cli/version.properties | sed -n "s/^autoDLVersion=//p")
-[[ "v$autodl_version" == "$tag" ]] || { echo "autoDL tag does not match JAR" >&2; exit 1; }
-
-morphe_version=$(unzip -p "$jar" META-INF/MANIFEST.MF |
-    awk -F ': ' '$1 == "Implementation-Version" { sub(/\r$/, "", $2); print $2 }')
-if [[ ! $morphe_version =~ ^[0-9]+\.[0-9]+\.[0-9]+([+-][A-Za-z0-9.+-]+)?$ ]]; then
-    echo 'The Morphe implementation version could not be read from the JAR.' >&2
-    exit 1
-fi
-
 asset_dir=$(mktemp -d)
 trap 'rm -rf -- "$asset_dir"' EXIT
-cp -- "$jar" "$asset_dir/morphe-desktop-$morphe_version-autoDL-$tag.jar"
-
-gh release create "$tag" "$asset_dir/morphe-desktop-$morphe_version-autoDL-$tag.jar" \
-    --target "$commit" --title "Morphe Desktop $morphe_version - autoDL $tag" \
-    --notes-file "$notes" --latest
+primary="$asset_dir/AutoMorphe-$version.jar"
+legacy="$asset_dir/morphe-desktop-$upstream-autoDL-$tag.jar"
+cp -- "$jar" "$primary"
+cp -- "$jar" "$legacy"
+gh release create "$tag" "$primary" "$legacy" --target "$commit" \
+    --title "AutoMorphe $version" --notes-file "$notes" "${flags[@]}"

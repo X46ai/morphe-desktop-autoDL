@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Common Components -->
-    <string name="morphe_logo_content_description">Логотип Morphe</string>
+    <string name="morphe_logo_content_description">Логотип AutoMorphe</string>
     <string name="dismiss">Закрыть</string>
     <string name="ok">ОК</string>
     <string name="retry">Повторить</string>
@@ -216,8 +216,8 @@
     <string name="home_app_row_not_on_device">Не на этом устройстве</string>
     <string name="home_app_row_on_device">На устройстве</string>
     <string name="home_app_row_on_device_with_version">На устройстве · v%1$s</string>
-    <string name="home_app_row_on_device_not_signed">На устройстве · не подписано Morphe</string>
-    <string name="home_app_row_on_device_with_version_not_signed">На устройстве · v%1$s · не подписано Morphe</string>
+    <string name="home_app_row_on_device_not_signed">На устройстве · не подписано AutoMorphe</string>
+    <string name="home_app_row_on_device_with_version_not_signed">На устройстве · v%1$s · не подписано AutoMorphe</string>
     <string name="home_app_row_update_available_badge">Доступно обновление</string>
     <string name="home_app_row_modified_badge">Изменено</string>
     <string name="home_app_row_apk_missing_badge">APK отсутствует</string>
@@ -331,7 +331,7 @@
     <string name="patch_selection_icon_none">Свой значок не задан</string>
     <string name="patch_selection_icon_dialog_delete_title">Удалить свой значок?</string>
     <string name="patch_selection_icon_dialog_delete_message">Значок, его сохранённый проект и сгенерированные файлы будут удалены. Это действие необратимо</string>
-    <string name="patch_selection_custom_icon_hint">Не нужно создавать эту папку вручную! Нажмите на значок создания или изменения, чтобы сделать значок в редакторе значков, или импортируйте его из Morphe Manager</string>
+    <string name="patch_selection_custom_icon_hint">Не нужно создавать эту папку вручную! Нажмите на значок создания или изменения, чтобы сделать значок в редакторе значков, или импортируйте его из AutoMorphe Manager</string>
     <string name="patch_selection_option_enabled">Включено</string>
     <string name="patch_selection_option_disabled">Выключено</string>
     <string name="patch_selection_mode_your_defaults">Ваши настройки по умолчанию</string>
@@ -615,8 +615,8 @@
     <string name="source_error_failed_to_load">Не удалось загрузить</string>
     <string name="source_error_github_pat_required">Для загрузки источников из pull request требуется GitHub PAT</string>
     <string name="source_error_pr_no_artifact">Для этого pull request не найдено артефактов</string>
-    <string name="source_error_patcher_incompatible">Этот источник собран для патчера %1$s, но Morphe %2$s включает патчер %3$s. Обновите Morphe, чтобы использовать его</string>
-    <string name="source_error_bundle_linkage">Этот источник не работает с Morphe %1$s: не удалось загрузить %2$s. Возможно, автору потребуется обновить его</string>
+    <string name="source_error_patcher_incompatible">Этот источник собран для патчера %1$s, но AutoMorphe %2$s включает патчер %3$s. Обновите AutoMorphe, чтобы использовать его</string>
+    <string name="source_error_bundle_linkage">Этот источник не работает с AutoMorphe %1$s: не удалось загрузить %2$s. Возможно, автору потребуется обновить его</string>
     <string name="version_label_local">Локальный</string>
     <string name="add_source">Добавить источник</string>
     <string name="source_sheet_title">Источники патчей</string>
@@ -764,7 +764,7 @@
     <string name="device_indicator_no_device">Нет устройства</string>
     <string name="device_indicator_details_description">Сведения об устройстве</string>
     <string name="device_indicator_adb_is_off_title">ADB выключен</string>
-    <string name="device_indicator_adb_is_off_subtitle">Morphe не отслеживает подключенные устройства</string>
+    <string name="device_indicator_adb_is_off_subtitle">AutoMorphe не отслеживает подключенные устройства</string>
     <string name="device_indicator_adb_not_found_title">ADB не найден</string>
     <string name="device_indicator_adb_not_found_subtitle">Установите Android SDK Platform Tools</string>
     <string name="device_indicator_no_devices_title">Устройства не обнаружены</string>
@@ -793,10 +793,10 @@
     <string name="update_banner_verifying">Проверка обновления · v%1$s</string>
     <string name="update_banner_verifying_subtitle">Проверка загруженного пакета…</string>
     <string name="update_banner_ready">Обновление готово · v%1$s</string>
-    <string name="update_banner_ready_subtitle">Перезапустите Morphe Desktop, чтобы завершить обновление</string>
+    <string name="update_banner_ready_subtitle">Перезапустите AutoMorphe, чтобы завершить обновление</string>
     <string name="update_banner_ready_patching_subtitle">Перед перезапуском дождитесь завершения патчинга</string>
     <string name="update_banner_applying">Установка обновления · v%1$s</string>
-    <string name="update_banner_applying_subtitle">Перезапуск Morphe Desktop…</string>
+    <string name="update_banner_applying_subtitle">Перезапуск AutoMorphe…</string>
     <string name="update_banner_failed">Обновление не удалось</string>
     <string name="update_banner_restart_button">Перезапустить сейчас</string>
     <string name="update_banner_open_releases">Открыть релизы</string>
@@ -845,8 +845,8 @@
     <string name="settings_theme_dark">Тёмная</string>
     <string name="settings_theme_amoled">Amoled</string>
     <string name="settings_appearance_color_style">Цветовой стиль</string>
-    <string name="settings_appearance_color_style_description">Цветная палитра Morphe или монохромный стиль в оттенках серого</string>
-    <string name="settings_appearance_style_morphe">Morphe</string>
+    <string name="settings_appearance_color_style_description">Цветная палитра AutoMorphe или монохромный стиль в оттенках серого</string>
+    <string name="settings_appearance_style_morphe">AutoMorphe</string>
     <string name="settings_appearance_monochrome">Монохромный</string>
     <string name="settings_toggle_sharp_corners_label">Острые углы</string>
     <string name="settings_toggle_sharp_corners_desc">Сделать карточки, диалоги и кнопки квадратными</string>
@@ -889,7 +889,7 @@
     <string name="settings_section_signing">Подпись</string>
     <string name="settings_section_strip_libs">Удаление библиотек</string>
     <string name="settings_toggle_developer_options_label">Параметры разработчика</string>
-    <string name="settings_toggle_developer_options_desc">Для разработчиков патчей. Открывает набор параметров рабочего процесса для создания и тестирования патчей (см. документацию для полного списка). Сейчас это позволяет указать локальный источник на папку, чтобы Morphe всегда загружал его новейший .mpp</string>
+    <string name="settings_toggle_developer_options_desc">Для разработчиков патчей. Открывает набор параметров рабочего процесса для создания и тестирования патчей (см. документацию для полного списка). Сейчас это позволяет указать локальный источник на папку, чтобы AutoMorphe всегда загружал его новейший .mpp</string>
     <string name="settings_dev_validate_label">Валидация отпечатков</string>
     <string name="settings_dev_validate_desc">Проверка того, что каждый match() соответствует только одному методу (более медленный патчинг, для тестирования патчей)</string>
     <string name="settings_dev_verify_sdk_label">Верификация Android SDK</string>
@@ -920,10 +920,10 @@
     <string name="settings_original_apks_kept_title">Сохраненные оригинальные APK</string>
     <string name="settings_original_apks_open_button">Открыть папку</string>
     <string name="settings_original_apks_confirm_title">Удалить сохраненные оригинальные APK?</string>
-    <string name="settings_original_apks_confirm_message">Это удалит все оригинальные APK, которые сохранил Morphe. Для повторного патчинга приложения снова потребуется его APK</string>
+    <string name="settings_original_apks_confirm_message">Это удалит все оригинальные APK, которые сохранил AutoMorphe. Для повторного патчинга приложения снова потребуется его APK</string>
     <string name="settings_section_adb_install">ADB и установка</string>
     <string name="settings_toggle_auto_start_adb_label">Автозапуск ADB</string>
-    <string name="settings_toggle_auto_start_adb_desc">Запускать демон ADB при запуске, чтобы отслеживать подключенные устройства. Когда выключено, Morphe никогда не запускает сервер, и функции установки/отправки отключены</string>
+    <string name="settings_toggle_auto_start_adb_desc">Запускать демон ADB при запуске, чтобы отслеживать подключенные устройства. Когда выключено, AutoMorphe никогда не запускает сервер, и функции установки/отправки отключены</string>
     <string name="settings_toggle_auto_install_label">Автоустановка после патчинга</string>
     <string name="settings_toggle_auto_install_desc">Автоматически устанавливать или монтировать пропатченные приложения на выбранном ADB-устройстве после завершения патчинга</string>
     <string name="settings_section_storage">Хранилище и кэш</string>
@@ -971,8 +971,8 @@
     <string name="settings_signing_picker_title">Выберите хранилище ключей</string>
     <string name="settings_signing_not_found">Хранилище ключей не найдено. Патчинг будет завершаться ошибкой, пока вы не восстановите его, не выберете другое или не сбросите настройку</string>
     <string name="settings_signing_invalid_file_type">Недействительный тип файла. Ожидается: %1$s</string>
-    <string name="settings_signing_using_default">Используется хранилище ключей Morphe по умолчанию: %1$s</string>
-    <string name="settings_signing_will_create_default">Будет создано хранилище ключей Morphe по умолчанию: %1$s</string>
+    <string name="settings_signing_using_default">Используется хранилище ключей AutoMorphe по умолчанию: %1$s</string>
+    <string name="settings_signing_will_create_default">Будет создано хранилище ключей AutoMorphe по умолчанию: %1$s</string>
     <string name="settings_signing_keystore_password_label">Пароль хранилища ключей</string>
     <string name="settings_signing_key_alias_label">Псевдоним ключа</string>
     <string name="settings_signing_key_password_label">Пароль ключа</string>

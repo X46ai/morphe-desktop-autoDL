@@ -1,3 +1,11 @@
+# [2.7.0-b1](https://github.com/X46ai/morphe-desktop-autoDL/releases/tag/v2.7.0-b1) (2026-12-14)
+
+### Features
+
+* AutoMorphe replaces the autoDL name with an AM icon and matching light and dark wordmarks.
+* The version now combines the upstream Desktop version with a continuous beta number.
+* The updater recognizes AutoMorphe releases and legacy autoDL filenames. Existing data and signing keys stay in place.
+
 # [2.7.0](https://github.com/MorpheApp/morphe-desktop/compare/v2.6.3...v2.7.0) (2026-12-11)
 
 

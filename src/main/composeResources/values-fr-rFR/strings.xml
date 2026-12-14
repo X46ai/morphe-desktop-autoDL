@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Common Components -->
-    <string name="morphe_logo_content_description">Logo Morphe</string>
+    <string name="morphe_logo_content_description">Logo AutoMorphe</string>
     <string name="dismiss">Ignorer</string>
     <string name="ok">OK</string>
     <string name="retry">Réessayer</string>
@@ -216,8 +216,8 @@
     <string name="home_app_row_not_on_device">Pas sur cet appareil</string>
     <string name="home_app_row_on_device">Sur l'appareil</string>
     <string name="home_app_row_on_device_with_version">Sur l'appareil · v%1$s</string>
-    <string name="home_app_row_on_device_not_signed">Sur l'appareil · non signée par Morphe</string>
-    <string name="home_app_row_on_device_with_version_not_signed">Sur l'appareil · v%1$s · non signée par Morphe</string>
+    <string name="home_app_row_on_device_not_signed">Sur l'appareil · non signée par AutoMorphe</string>
+    <string name="home_app_row_on_device_with_version_not_signed">Sur l'appareil · v%1$s · non signée par AutoMorphe</string>
     <string name="home_app_row_update_available_badge">Mise à jour disponible</string>
     <string name="home_app_row_modified_badge">Modifié</string>
     <string name="home_app_row_apk_missing_badge">APK manquant</string>
@@ -617,8 +617,8 @@
     <string name="source_error_failed_to_load">Échec du chargement</string>
     <string name="source_error_github_pat_required">Un PAT GitHub est nécessaire pour télécharger les sources d'une pull request</string>
     <string name="source_error_pr_no_artifact">Aucun artefact trouvé pour la demande de tirage</string>
-    <string name="source_error_patcher_incompatible">Cette source est conçue pour le patcheur %1$s, mais Morphe %2$s inclut le patcheur %3$s. Mettez Morphe à jour pour l'utiliser</string>
-    <string name="source_error_bundle_linkage">Cette source n'est pas compatible avec Morphe %1$s : impossible de charger %2$s. Son auteur devra peut-être la mettre à jour</string>
+    <string name="source_error_patcher_incompatible">Cette source est conçue pour le patcheur %1$s, mais AutoMorphe %2$s inclut le patcheur %3$s. Mettez AutoMorphe à jour pour l'utiliser</string>
+    <string name="source_error_bundle_linkage">Cette source n'est pas compatible avec AutoMorphe %1$s : impossible de charger %2$s. Son auteur devra peut-être la mettre à jour</string>
     <string name="version_label_local">Locale</string>
     <string name="add_source">Ajouter une source</string>
     <string name="source_sheet_title">Sources de patchs</string>
@@ -766,7 +766,7 @@
     <string name="device_indicator_no_device">Aucun appareil</string>
     <string name="device_indicator_details_description">Détails de l'appareil</string>
     <string name="device_indicator_adb_is_off_title">ADB est désactivé</string>
-    <string name="device_indicator_adb_is_off_subtitle">Morphe ne surveille pas les appareils connectés</string>
+    <string name="device_indicator_adb_is_off_subtitle">AutoMorphe ne surveille pas les appareils connectés</string>
     <string name="device_indicator_adb_not_found_title">ADB introuvable</string>
     <string name="device_indicator_adb_not_found_subtitle">Installez Android SDK Platform Tools</string>
     <string name="device_indicator_no_devices_title">Aucun appareil détecté</string>
@@ -795,10 +795,10 @@
     <string name="update_banner_verifying">Vérification de la mise à jour · v%1$s</string>
     <string name="update_banner_verifying_subtitle">Vérification du paquet téléchargé…</string>
     <string name="update_banner_ready">Mise à jour prête · v%1$s</string>
-    <string name="update_banner_ready_subtitle">Redémarrez Morphe Desktop pour terminer la mise à jour</string>
+    <string name="update_banner_ready_subtitle">Redémarrez AutoMorphe pour terminer la mise à jour</string>
     <string name="update_banner_ready_patching_subtitle">Terminez le patching avant de redémarrer</string>
     <string name="update_banner_applying">Installation de la mise à jour · v%1$s</string>
-    <string name="update_banner_applying_subtitle">Redémarrage de Morphe Desktop…</string>
+    <string name="update_banner_applying_subtitle">Redémarrage de AutoMorphe…</string>
     <string name="update_banner_failed">Échec de la mise à jour</string>
     <string name="update_banner_restart_button">Redémarrer maintenant</string>
     <string name="update_banner_open_releases">Ouvrir les versions</string>
@@ -847,8 +847,8 @@
     <string name="settings_theme_dark">Sombre</string>
     <string name="settings_theme_amoled">Amoled</string>
     <string name="settings_appearance_color_style">Style de couleur</string>
-    <string name="settings_appearance_color_style_description">Palette teintée de Morphe ou style monochrome en niveaux de gris</string>
-    <string name="settings_appearance_style_morphe">Morphe</string>
+    <string name="settings_appearance_color_style_description">Palette teintée de AutoMorphe ou style monochrome en niveaux de gris</string>
+    <string name="settings_appearance_style_morphe">AutoMorphe</string>
     <string name="settings_appearance_monochrome">Monochrome</string>
     <string name="settings_toggle_sharp_corners_label">Coins pointus</string>
     <string name="settings_toggle_sharp_corners_desc">Rendre carrés les cartes, les boîtes de dialogue et les boutons</string>
@@ -891,7 +891,7 @@
     <string name="settings_section_signing">Signature</string>
     <string name="settings_section_strip_libs">Supprimer les bibliothèques</string>
     <string name="settings_toggle_developer_options_label">Options de développeur</string>
-    <string name="settings_toggle_developer_options_desc">Pour les développeurs de patchs. Déverrouille une suite d'options de workflow pour créer et tester des patchs (voir la documentation pour la liste complète). Pour l'instant, cela consiste à pointer une source locale vers un dossier afin que Morphe charge toujours son fichier .mpp le plus récent</string>
+    <string name="settings_toggle_developer_options_desc">Pour les développeurs de patchs. Déverrouille une suite d'options de workflow pour créer et tester des patchs (voir la documentation pour la liste complète). Pour l'instant, cela consiste à pointer une source locale vers un dossier afin que AutoMorphe charge toujours son fichier .mpp le plus récent</string>
     <string name="settings_dev_validate_label">Validation de l'empreinte numérique</string>
     <string name="settings_dev_validate_desc">Valider que chaque match() ne correspond qu'à une seule méthode (patching plus lent, pour les tests de patch)</string>
     <string name="settings_dev_verify_sdk_label">Vérification du SDK Android</string>
@@ -922,10 +922,10 @@
     <string name="settings_original_apks_kept_title">APK d'origine conservés</string>
     <string name="settings_original_apks_open_button">Ouvrir le dossier</string>
     <string name="settings_original_apks_confirm_title">Supprimer les APK d'origine conservés ?</string>
-    <string name="settings_original_apks_confirm_message">Cela supprimera tous les APK d'origine conservés par Morphe. Le re-patching d'une application nécessitera à nouveau son APK</string>
+    <string name="settings_original_apks_confirm_message">Cela supprimera tous les APK d'origine conservés par AutoMorphe. Le re-patching d'une application nécessitera à nouveau son APK</string>
     <string name="settings_section_adb_install">ADB &amp; Installation</string>
     <string name="settings_toggle_auto_start_adb_label">Démarrage automatique d'ADB</string>
-    <string name="settings_toggle_auto_start_adb_desc">Lance le démon ADB au démarrage pour surveiller les appareils connectés. Lorsqu'il est désactivé, Morphe ne démarre jamais le serveur, et les fonctionnalités d'installation/envoi sont désactivées</string>
+    <string name="settings_toggle_auto_start_adb_desc">Lance le démon ADB au démarrage pour surveiller les appareils connectés. Lorsqu'il est désactivé, AutoMorphe ne démarre jamais le serveur, et les fonctionnalités d'installation/envoi sont désactivées</string>
     <string name="settings_toggle_auto_install_label">Installer automatiquement après le patching</string>
     <string name="settings_toggle_auto_install_desc">Installer automatiquement ou monter les applications patchées sur l'appareil ADB sélectionné une fois le patching terminé</string>
     <string name="settings_section_storage">Stockage &amp; cache</string>
@@ -973,8 +973,8 @@
     <string name="settings_signing_picker_title">Sélectionner le keystore</string>
     <string name="settings_signing_not_found">Keystore introuvable, le patching échouera jusqu'à ce que vous le restauriez, en sélectionniez un autre ou le réinitialisiez</string>
     <string name="settings_signing_invalid_file_type">Type de fichier invalide. Attendu : %1$s</string>
-    <string name="settings_signing_using_default">Utilisation du keystore par défaut de Morphe à l'emplacement %1$s</string>
-    <string name="settings_signing_will_create_default">Le keystore par défaut de Morphe sera créé à l'emplacement %1$s</string>
+    <string name="settings_signing_using_default">Utilisation du keystore par défaut de AutoMorphe à l'emplacement %1$s</string>
+    <string name="settings_signing_will_create_default">Le keystore par défaut de AutoMorphe sera créé à l'emplacement %1$s</string>
     <string name="settings_signing_keystore_password_label">Mot de passe du keystore</string>
     <string name="settings_signing_key_alias_label">Alias de la clé</string>
     <string name="settings_signing_key_password_label">Mot de passe de la clé</string>

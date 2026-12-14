@@ -1,3 +1,5 @@
+> **AutoMorphe** is an independent fork. See the [AutoMorphe guide](../README.md) for downloads, version selection, updates and beta installation. The upstream reference below describes the shared desktop and CLI features.
+
 <h1 align="center">🛠️ Morphe Desktop Documentation</h1>
 
 This is the complete documentation for Morphe Desktop. Morphe desktop offers both a GUI and a CLI. The [GUI](#gui) is how most people will use it, with a powerful [CLI](#cli) underneath for power users and automation. This documentation covers both, plus common workflows. If you’re brand new, start with the [first-run guide](../README.md#first-run), then come back here.
@@ -44,7 +46,7 @@ Now that you've done your first run, let's dig deeper into how the magic happens
 <h2 id="prerequisites">🤝 Prerequisites</h2>
 
 1. Java Runtime Environment 21 or above ([Azul Zulu JRE](https://www.azul.com/downloads/?version=java-21-lts&package=jre#zulu), [Temurin](https://adoptium.net/temurin/releases?version=21&os=any&arch=any) or [OpenJDK](https://jdk.java.net/archive/)).
-2. Morphe Desktop jar file (morphe-desktop-*-all.jar). Download the latest from [here](https://github.com/MorpheApp/morphe-desktop/releases/latest).
+2. [AutoMorphe executable JAR](https://github.com/X46ai/morphe-desktop-autoDL/releases) (Java 21 or newer).
 
    **Alternative: Homebrew (macOS/Linux).** Install [Homebrew](https://brew.sh), then run `brew install morphe`. Homebrew installs OpenJDK as a dependency. Run `morphe --help` to get started. See the [Morphe formula](https://formulae.brew.sh/formula/morphe).
 3. If using CLI: Patches MPP file (patches-*.mpp). Download the latest Morphe official patch files from [here](https://github.com/MorpheApp/morphe-patches/releases/latest).

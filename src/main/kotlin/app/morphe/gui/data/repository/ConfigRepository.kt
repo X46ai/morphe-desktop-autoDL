@@ -238,7 +238,7 @@ open class ConfigRepository {
         if (current.userDidChooseUpdateChannel && saved != null) {
             return saved
         }
-        val derived = if (currentVersion.contains("dev")) {
+        val derived = if (currentVersion.contains("dev") || currentVersion.matches(Regex(""".+-b[0-9]+"""))) {
             UpdateChannelPreference.DEV
         } else {
             UpdateChannelPreference.STABLE

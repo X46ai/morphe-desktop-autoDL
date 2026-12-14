@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Common Components -->
-    <string name="morphe_logo_content_description">„Morphe“ logotipas</string>
+    <string name="morphe_logo_content_description">„AutoMorphe“ logotipas</string>
     <string name="dismiss">Atmesti</string>
     <string name="ok">Gerai</string>
     <string name="retry">Pakartoti</string>
@@ -216,8 +216,8 @@
     <string name="home_app_row_not_on_device">Nėra šiame įrenginyje</string>
     <string name="home_app_row_on_device">Įrenginyje</string>
     <string name="home_app_row_on_device_with_version">Įrenginyje · v%1$s</string>
-    <string name="home_app_row_on_device_not_signed">Įrenginyje · be „Morphe“ parašo</string>
-    <string name="home_app_row_on_device_with_version_not_signed">Įrenginyje · v%1$s · be „Morphe“ parašo</string>
+    <string name="home_app_row_on_device_not_signed">Įrenginyje · be „AutoMorphe“ parašo</string>
+    <string name="home_app_row_on_device_with_version_not_signed">Įrenginyje · v%1$s · be „AutoMorphe“ parašo</string>
     <string name="home_app_row_update_available_badge">Galimas naujinimas</string>
     <string name="home_app_row_modified_badge">Modifikuota</string>
     <string name="home_app_row_apk_missing_badge">APK trūksta</string>
@@ -613,8 +613,8 @@
     <string name="source_error_failed_to_load">Nepavyko įkelti</string>
     <string name="source_error_github_pat_required">Norint atsisiųsti pull request šaltinius, reikalingas GitHub PAT</string>
     <string name="source_error_pr_no_artifact">Nerasta pull request artefaktų</string>
-    <string name="source_error_patcher_incompatible">Šis šaltinis sukurtas pataisikliu %1$s, tačiau Morphe %2$s apima pataisiklį %3$s. Atnaujinkite Morphe, kad galėtumėte juo naudotis</string>
-    <string name="source_error_bundle_linkage">Šis šaltinis neveikia su "Morphe %1$s": nepavyko užkrauti %2$s. Galbūt autorius turėtų jį atnaujinti</string>
+    <string name="source_error_patcher_incompatible">Šis šaltinis sukurtas pataisikliu %1$s, tačiau AutoMorphe %2$s apima pataisiklį %3$s. Atnaujinkite AutoMorphe, kad galėtumėte juo naudotis</string>
+    <string name="source_error_bundle_linkage">Šis šaltinis neveikia su "AutoMorphe %1$s": nepavyko užkrauti %2$s. Galbūt autorius turėtų jį atnaujinti</string>
     <string name="version_label_local">Vietinis</string>
     <string name="add_source">Pridėti šaltinį</string>
     <string name="source_sheet_title">Pataisų šaltiniai</string>
@@ -730,7 +730,7 @@
     <string name="device_indicator_no_device">Nėra įrenginio</string>
     <string name="device_indicator_details_description">Įrenginio informacija</string>
     <string name="device_indicator_adb_is_off_title">ADB išjungtas</string>
-    <string name="device_indicator_adb_is_off_subtitle">Morphe nestebi prijungtų įrenginių</string>
+    <string name="device_indicator_adb_is_off_subtitle">AutoMorphe nestebi prijungtų įrenginių</string>
     <string name="device_indicator_adb_not_found_title">ADB nerastas</string>
     <string name="device_indicator_adb_not_found_subtitle">Įdiekite Android SDK Platform Tools</string>
     <string name="device_indicator_no_devices_title">Įrenginių neaptikta</string>
@@ -759,10 +759,10 @@
     <string name="update_banner_verifying">Atnaujinimas tikrinamas · v%1$s</string>
     <string name="update_banner_verifying_subtitle">Tikrinama parsisiųsta paketė…</string>
     <string name="update_banner_ready">Atnaujinimas pasiruošęs · v%1$s</string>
-    <string name="update_banner_ready_subtitle">Perkūrkite „Morphe Desktop“, kad užbaigtumėte atnaujinimą</string>
+    <string name="update_banner_ready_subtitle">Perkūrkite „AutoMorphe“, kad užbaigtumėte atnaujinimą</string>
     <string name="update_banner_ready_patching_subtitle">Prieš perkūrimą užbaigkite patch'avimą</string>
     <string name="update_banner_applying">Diegiamas atnaujinimas · v%1$s</string>
-    <string name="update_banner_applying_subtitle">Perkuriama „Morphe Desktop“…</string>
+    <string name="update_banner_applying_subtitle">Perkuriama „AutoMorphe“…</string>
     <string name="update_banner_failed">Nepavyko atnaujinti</string>
     <string name="update_banner_restart_button">Perkurti dabar</string>
     <string name="update_banner_open_releases">Atidaryti versijas</string>
@@ -811,8 +811,8 @@
     <string name="settings_theme_dark">Tamsi</string>
     <string name="settings_theme_amoled">Amoled</string>
     <string name="settings_appearance_color_style">Spalvų stilius</string>
-    <string name="settings_appearance_color_style_description">Spalvota Morphe paletė arba skalutinė monochrominė stiliaus</string>
-    <string name="settings_appearance_style_morphe">Morphe</string>
+    <string name="settings_appearance_color_style_description">Spalvota AutoMorphe paletė arba skalutinė monochrominė stiliaus</string>
+    <string name="settings_appearance_style_morphe">AutoMorphe</string>
     <string name="settings_appearance_monochrome">Vienspalvė</string>
     <string name="settings_toggle_sharp_corners_label">Aštrūs kampai</string>
     <string name="settings_toggle_sharp_corners_desc">Suteikti kortelėms, dialogams ir mygtukams stačius kampus</string>
@@ -855,7 +855,7 @@
     <string name="settings_section_signing">Pasirašymas</string>
     <string name="settings_section_strip_libs">Pašalinti bibliotekas</string>
     <string name="settings_toggle_developer_options_label">Kūrėjo parinktys</string>
-    <string name="settings_toggle_developer_options_desc">Pataisų kūrėjams. Atveria darbo eigos parinkčių rinkinį, skirtą kurti ir testuoti pataisas (visą sąrašą rasite dokumentacijoje). Kol kas tai reiškia vietinio šaltinio nukreipimą į aplanką, kad Morphe visada įkeltų naujausią .mpp failą</string>
+    <string name="settings_toggle_developer_options_desc">Pataisų kūrėjams. Atveria darbo eigos parinkčių rinkinį, skirtą kurti ir testuoti pataisas (visą sąrašą rasite dokumentacijoje). Kol kas tai reiškia vietinio šaltinio nukreipimą į aplanką, kad AutoMorphe visada įkeltų naujausią .mpp failą</string>
     <string name="settings_dev_validate_label">Pirštų atspaudų validavimas</string>
     <string name="settings_dev_validate_desc">Tikrinti, ar kiekvienas match() atitinka tik vieną metodą (lėtesnis pataisymas, skirtas pataisų testavimui)</string>
     <string name="settings_dev_verify_sdk_label">Android SDK tikrinimas</string>
@@ -886,10 +886,10 @@
     <string name="settings_original_apks_kept_title">Išlaikyti originalūs APK</string>
     <string name="settings_original_apks_open_button">Atidaryti aplanką</string>
     <string name="settings_original_apks_confirm_title">Ištrinti išsaugotus originalius APK?</string>
-    <string name="settings_original_apks_confirm_message">Bus ištrinti visi originalūs APK, kuriuos išsaugojo Morphe. Vėl modifikuojant programėlę, vėl reikės jos APK</string>
+    <string name="settings_original_apks_confirm_message">Bus ištrinti visi originalūs APK, kuriuos išsaugojo AutoMorphe. Vėl modifikuojant programėlę, vėl reikės jos APK</string>
     <string name="settings_section_adb_install">ADB &amp; diegimas</string>
     <string name="settings_toggle_auto_start_adb_label">Automatiškai paleisti ADB</string>
-    <string name="settings_toggle_auto_start_adb_desc">Paleiskite ADB paslaugą programos paleidimo metu, kad būtų stebimi prijungti įrenginiai. Kai išjungta, Morphe niekada nepaleidžia serverio, o diegimo / siuntimo funkcijos yra išjungtos</string>
+    <string name="settings_toggle_auto_start_adb_desc">Paleiskite ADB paslaugą programos paleidimo metu, kad būtų stebimi prijungti įrenginiai. Kai išjungta, AutoMorphe niekada nepaleidžia serverio, o diegimo / siuntimo funkcijos yra išjungtos</string>
     <string name="settings_toggle_auto_install_label">Automatiškai diegti po pataisymo</string>
     <string name="settings_toggle_auto_install_desc">Baigus pataisymą, pasirinktame ADB įrenginyje automatiškai diegti arba montuoti pataisytas programėles</string>
     <string name="settings_section_storage">Saugykla &amp; talpykla</string>
@@ -937,8 +937,8 @@
     <string name="settings_signing_picker_title">Pasirinkti raktų saugyklą</string>
     <string name="settings_signing_not_found">Raktų saugykla nerasta, pataisymas nepavyks, kol jos neatkursite, nepasirinksite kitos arba nenustatysite iš naujo</string>
     <string name="settings_signing_invalid_file_type">Netinkamas failo tipas. Tikimasi: %1$s</string>
-    <string name="settings_signing_using_default">Naudojama numatytoji Morphe raktų saugykla, esanti %1$s</string>
-    <string name="settings_signing_will_create_default">Bus sukurta numatytoji Morphe raktų saugykla, esanti %1$s</string>
+    <string name="settings_signing_using_default">Naudojama numatytoji AutoMorphe raktų saugykla, esanti %1$s</string>
+    <string name="settings_signing_will_create_default">Bus sukurta numatytoji AutoMorphe raktų saugykla, esanti %1$s</string>
     <string name="settings_signing_keystore_password_label">Raktų saugyklos slaptažodis</string>
     <string name="settings_signing_key_alias_label">Rakto slapyvardis</string>
     <string name="settings_signing_key_password_label">Rakto slaptažodis</string>

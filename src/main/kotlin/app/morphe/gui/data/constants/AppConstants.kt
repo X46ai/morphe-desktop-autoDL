@@ -22,7 +22,7 @@ object AppConstants {
     const val GITHUB_HOST = "github.com"
     const val MORPHE_GITHUB_ORG = "MorpheApp"
     const val MORPHE_GITHUB_URL = "https://$GITHUB_HOST/$MORPHE_GITHUB_ORG"
-    const val DESKTOP_REPO_URL = "$MORPHE_GITHUB_URL/morphe-desktop"
+    const val DESKTOP_REPO_URL = "https://github.com/${UpdateChecker.REPO}"
     const val DONATE_URL = "$WEBSITE_URL/donate"
     const val TRANSLATE_URL = "$WEBSITE_URL/translate"
     const val REDDIT_URL = "https://reddit.com/r/MorpheApp"
@@ -31,8 +31,7 @@ object AppConstants {
     val IS_DEV_BUILD: Boolean by lazy { APP_VERSION == "dev" || APP_VERSION.contains('-') }
 
     val DOCUMENTATION_URL: String by lazy {
-        val branch = if (IS_DEV_BUILD) "dev" else "main"
-        "https://github.com/MorpheApp/morphe-desktop/blob/$branch/docs/documentation.md"
+        "$DESKTOP_REPO_URL/blob/main/docs/documentation.md"
     }
     // TODO: Re-enable checksum verification when checksums are added to .mpp files.
 }

@@ -19,6 +19,10 @@ plugins {
 
 group = "app.morphe"
 
+val betaNumber = providers.gradleProperty("autoMorpheBeta").get().trim()
+require(betaNumber.isEmpty() || betaNumber.matches(Regex("[1-9][0-9]*")))
+val autoMorpheVersion = project.version.toString() + if (betaNumber.isEmpty()) "" else "-b$betaNumber"
+
 kotlin {
     jvmToolchain(21)
     sourceSets.main {
@@ -140,8 +144,8 @@ tasks {
     jar {
         manifest {
             attributes(
-                "Implementation-Title" to project.name,
-                "Implementation-Version" to project.version,
+                "Implementation-Title" to "AutoMorphe",
+                "Implementation-Version" to autoMorpheVersion,
                 "Enable-Native-Access" to "ALL-UNNAMED"
             )
         }
@@ -156,6 +160,7 @@ tasks {
 
     processResources {
         // Bundle the mandatory MIT notice for the vendored Download Helper resolver sources.
+        from("CHANGELOG.md")
         from("THIRD_PARTY_LICENSES/morphe-download-helper-LICENSE") {
             into("META-INF/third-party")
         }
@@ -165,9 +170,11 @@ tasks {
 
         // Inject project version into version.properties
         inputs.property("version", project.version)
+        inputs.property("autoMorpheVersion", autoMorpheVersion)
         filesMatching("app/morphe/cli/version.properties") {
             expand(
                 "projectVersion" to project.version,
+                "autoMorpheVersion" to autoMorpheVersion,
             )
         }
         // Bundle root NOTICE and LICENSE into META-INF for license compliance
@@ -177,6 +184,8 @@ tasks {
     }
 
     shadowJar {
+        archiveBaseName.set("AutoMorphe")
+        archiveVersion.set(autoMorpheVersion)
         dependencies {
             exclude(dependency("org.jetbrains.skiko:skiko-awt-runtime-.*:.*"))
             exclude(dependency("org.jetbrains.skiko:skiko-awt:.*"))

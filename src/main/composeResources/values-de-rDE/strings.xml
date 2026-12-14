@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Common Components -->
-    <string name="morphe_logo_content_description">Morphe-Logo</string>
+    <string name="morphe_logo_content_description">AutoMorphe-Logo</string>
     <string name="dismiss">Verwerfen</string>
     <string name="ok">OK</string>
     <string name="retry">Wiederholen</string>
@@ -216,8 +216,8 @@
     <string name="home_app_row_not_on_device">Nicht auf diesem Gerät</string>
     <string name="home_app_row_on_device">Auf dem Gerät</string>
     <string name="home_app_row_on_device_with_version">Auf dem Gerät · v%1$s</string>
-    <string name="home_app_row_on_device_not_signed">Auf dem Gerät · nicht von Morphe signiert</string>
-    <string name="home_app_row_on_device_with_version_not_signed">Auf dem Gerät · v%1$s · nicht von Morphe signiert</string>
+    <string name="home_app_row_on_device_not_signed">Auf dem Gerät · nicht von AutoMorphe signiert</string>
+    <string name="home_app_row_on_device_with_version_not_signed">Auf dem Gerät · v%1$s · nicht von AutoMorphe signiert</string>
     <string name="home_app_row_update_available_badge">Update verfügbar</string>
     <string name="home_app_row_modified_badge">Modifiziert</string>
     <string name="home_app_row_apk_missing_badge">APK fehlt</string>
@@ -615,8 +615,8 @@
     <string name="source_error_failed_to_load">Laden fehlgeschlagen</string>
     <string name="source_error_github_pat_required">Zum Herunterladen von Pull-Request-Quellen ist ein GitHub-PAT erforderlich</string>
     <string name="source_error_pr_no_artifact">Keine Artefakte für den Pull-Request gefunden</string>
-    <string name="source_error_patcher_incompatible">Diese Quelle ist für die Patcher-Version %1$s erstellt, aber Morphe %2$s enthält die Version %3$s. Aktualisiere Morphe, um sie zu verwenden</string>
-    <string name="source_error_bundle_linkage">Diese Quelle funktioniert nicht mit Morphe %1$s: %2$s konnte nicht geladen werden. Möglicherweise muss der Autor sie aktualisieren</string>
+    <string name="source_error_patcher_incompatible">Diese Quelle ist für die Patcher-Version %1$s erstellt, aber AutoMorphe %2$s enthält die Version %3$s. Aktualisiere AutoMorphe, um sie zu verwenden</string>
+    <string name="source_error_bundle_linkage">Diese Quelle funktioniert nicht mit AutoMorphe %1$s: %2$s konnte nicht geladen werden. Möglicherweise muss der Autor sie aktualisieren</string>
     <string name="version_label_local">Lokal</string>
     <string name="add_source">Quelle hinzufügen</string>
     <string name="source_sheet_title">Patch-Quellen</string>
@@ -763,7 +763,7 @@
     <string name="device_indicator_no_device">Kein Gerät</string>
     <string name="device_indicator_details_description">Gerätedetails</string>
     <string name="device_indicator_adb_is_off_title">ADB ist aus</string>
-    <string name="device_indicator_adb_is_off_subtitle">Morphe überwacht keine verbundenen Geräte</string>
+    <string name="device_indicator_adb_is_off_subtitle">AutoMorphe überwacht keine verbundenen Geräte</string>
     <string name="device_indicator_adb_not_found_title">ADB nicht gefunden</string>
     <string name="device_indicator_adb_not_found_subtitle">Android SDK Platform-Tools installieren</string>
     <string name="device_indicator_no_devices_title">Keine Geräte erkannt</string>
@@ -792,10 +792,10 @@
     <string name="update_banner_verifying">Update wird überprüft · v%1$s</string>
     <string name="update_banner_verifying_subtitle">Heruntergeladenes Paket wird geprüft…</string>
     <string name="update_banner_ready">Update bereit · v%1$s</string>
-    <string name="update_banner_ready_subtitle">Starte Morphe Desktop neu, um die Aktualisierung abzuschließen</string>
+    <string name="update_banner_ready_subtitle">Starte AutoMorphe neu, um die Aktualisierung abzuschließen</string>
     <string name="update_banner_ready_patching_subtitle">Patching vor dem Neustart beenden</string>
     <string name="update_banner_applying">Update wird installiert · v%1$s</string>
-    <string name="update_banner_applying_subtitle">Morphe Desktop wird neu gestartet…</string>
+    <string name="update_banner_applying_subtitle">AutoMorphe wird neu gestartet…</string>
     <string name="update_banner_failed">Update fehlgeschlagen</string>
     <string name="update_banner_restart_button">Jetzt neustarten</string>
     <string name="update_banner_open_releases">Releases öffnen</string>
@@ -844,8 +844,8 @@
     <string name="settings_theme_dark">Dunkel</string>
     <string name="settings_theme_amoled">Amoled</string>
     <string name="settings_appearance_color_style">Farbdesign</string>
-    <string name="settings_appearance_color_style_description">Getönte Morphe-Palette oder Graustufen-Monochrom-Stil</string>
-    <string name="settings_appearance_style_morphe">Morphe-App</string>
+    <string name="settings_appearance_color_style_description">Getönte AutoMorphe-Palette oder Graustufen-Monochrom-Stil</string>
+    <string name="settings_appearance_style_morphe">AutoMorphe-App</string>
     <string name="settings_appearance_monochrome">Einfarbig</string>
     <string name="settings_toggle_sharp_corners_label">Scharfe Ecken</string>
     <string name="settings_toggle_sharp_corners_desc">Karten, Dialoge und Schaltflächen eckig machen</string>
@@ -888,7 +888,7 @@
     <string name="settings_section_signing">Signierung</string>
     <string name="settings_section_strip_libs">Native Bibliotheken entfernen</string>
     <string name="settings_toggle_developer_options_label">Entwickleroptionen</string>
-    <string name="settings_toggle_developer_options_desc">Für Patch-Entwickler. Schaltet eine Reihe von Workflow-Optionen zum Erstellen und Testen von Patches frei (siehe Dokumentation für die vollständige Liste). Derzeit bedeutet das, eine lokale Quelle auf einen Ordner zu zeigen, damit Morphe immer dessen neueste .mpp-Datei lädt</string>
+    <string name="settings_toggle_developer_options_desc">Für Patch-Entwickler. Schaltet eine Reihe von Workflow-Optionen zum Erstellen und Testen von Patches frei (siehe Dokumentation für die vollständige Liste). Derzeit bedeutet das, eine lokale Quelle auf einen Ordner zu zeigen, damit AutoMorphe immer dessen neueste .mpp-Datei lädt</string>
     <string name="settings_dev_validate_label">Fingerabdruck-Validierung</string>
     <string name="settings_dev_validate_desc">Überprüfen, ob jedes match() nur einer Methode entspricht (langsameres Patchen, für Patch-Tests)</string>
     <string name="settings_dev_verify_sdk_label">Android-SDK-Verifizierung</string>
@@ -919,10 +919,10 @@
     <string name="settings_original_apks_kept_title">Aufbewahrte originale APKs</string>
     <string name="settings_original_apks_open_button">Ordner öffnen</string>
     <string name="settings_original_apks_confirm_title">Aufbewahrte originale APKs löschen?</string>
-    <string name="settings_original_apks_confirm_message">Dadurch wird jede originale APK gelöscht, die Morphe aufbewahrt hat. Für ein erneutes Patchen einer App wird deren APK wieder benötigt</string>
+    <string name="settings_original_apks_confirm_message">Dadurch wird jede originale APK gelöscht, die AutoMorphe aufbewahrt hat. Für ein erneutes Patchen einer App wird deren APK wieder benötigt</string>
     <string name="settings_section_adb_install">ADB &amp; Installation</string>
     <string name="settings_toggle_auto_start_adb_label">ADB automatisch starten</string>
-    <string name="settings_toggle_auto_start_adb_desc">Startet den ADB-Daemon beim Programmstart, damit verbundene Geräte überwacht werden. Wenn diese Option deaktiviert ist, startet Morphe den Server nie und Installations-/Übertragungsfunktionen sind deaktiviert</string>
+    <string name="settings_toggle_auto_start_adb_desc">Startet den ADB-Daemon beim Programmstart, damit verbundene Geräte überwacht werden. Wenn diese Option deaktiviert ist, startet AutoMorphe den Server nie und Installations-/Übertragungsfunktionen sind deaktiviert</string>
     <string name="settings_toggle_auto_install_label">Automatische Installation nach dem Patchen</string>
     <string name="settings_toggle_auto_install_desc">Nach Abschluss des Patchens automatisch auf dem ausgewählten ADB-Gerät installieren oder mounten</string>
     <string name="settings_section_storage">Speicher &amp; Cache</string>

@@ -13,12 +13,12 @@ import picocli.CommandLine.IVersionProvider
 
 private object CLIVersionProvider : IVersionProvider {
     override fun getVersion() =
-        arrayOf(UpdateChecker.currentVersion()?.let { "Morphe Desktop v$it" } ?: "Morphe Desktop")
+        arrayOf(UpdateChecker.currentVersion()?.let { "AutoMorphe $it" } ?: "AutoMorphe")
 }
 
 @Command(
-    name = "morphe-desktop",
-    description = ["Command line application to use Morphe."],
+    name = "automorphe",
+    description = ["Command line application to use AutoMorphe."],
     mixinStandardHelpOptions = true,
     versionProvider = CLIVersionProvider::class,
     subcommands = [

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Common Components -->
-    <string name="morphe_logo_content_description">Morphe 標誌</string>
+    <string name="morphe_logo_content_description">AutoMorphe 標誌</string>
     <string name="dismiss">關閉</string>
     <string name="ok">確定</string>
     <string name="retry">重試</string>
@@ -208,7 +208,7 @@
     <string name="home_dialog_uninstall_also_forget">同時從「您的應用程式」中移除</string>
     <!-- Home Screen - HomeHeader -->
     <string name="home_header_manage_sources_button">管理來源</string>
-    <string name="home_header_multi_source_hint">Morphe 會合併所有已啟用來源的修補程式。請使用上方的來源按鈕管理</string>
+    <string name="home_header_multi_source_hint">AutoMorphe 會合併所有已啟用來源的修補程式。請使用上方的來源按鈕管理</string>
     <!-- Home Screen - SupportedAppListRow -->
     <string name="home_app_row_latest_experimental">最新實驗版</string>
     <string name="home_app_row_any">任何</string>
@@ -216,8 +216,8 @@
     <string name="home_app_row_not_on_device">不在此裝置上</string>
     <string name="home_app_row_on_device">在裝置上</string>
     <string name="home_app_row_on_device_with_version">在裝置上 · v%1$s</string>
-    <string name="home_app_row_on_device_not_signed">在裝置上 · 非 Morphe 簽署</string>
-    <string name="home_app_row_on_device_with_version_not_signed">在裝置上 · v%1$s · 非 Morphe 簽署</string>
+    <string name="home_app_row_on_device_not_signed">在裝置上 · 非 AutoMorphe 簽署</string>
+    <string name="home_app_row_on_device_with_version_not_signed">在裝置上 · v%1$s · 非 AutoMorphe 簽署</string>
     <string name="home_app_row_update_available_badge">有可用的更新</string>
     <string name="home_app_row_modified_badge">已修改</string>
     <string name="home_app_row_apk_missing_badge">缺少 APK</string>
@@ -519,7 +519,7 @@
     <string name="batch_patch_detail_no_selection">此應用程式未選取任何修補程式。</string>
     <string name="batch_patch_detail_failed_patch">無法套用修補程式：%1$s</string>
     <string name="batch_patch_dialog_stop_title">確定要停止批次修補？</string>
-    <string name="batch_patch_dialog_stop_message">Morphe 會取消目前正在修補的應用程式，並略過佇列中其餘的應用程式。已修補的應用程式會保留</string>
+    <string name="batch_patch_dialog_stop_message">AutoMorphe 會取消目前正在修補的應用程式，並略過佇列中其餘的應用程式。已修補的應用程式會保留</string>
     <string name="batch_patch_dialog_stop_confirm">停止批次</string>
     <string name="batch_patch_dialog_leave_title">確定要保留批次佇列以備後用？</string>
     <string name="batch_patch_dialog_leave_message">您可以保留此佇列，之後再新增更多應用程式並開始執行，或立即清除</string>
@@ -615,8 +615,8 @@
     <string name="source_error_failed_to_load">無法載入</string>
     <string name="source_error_github_pat_required">需要 GitHub PAT 才能下載拉取請求來源</string>
     <string name="source_error_pr_no_artifact">找不到拉取請求的成品</string>
-    <string name="source_error_patcher_incompatible">此來源專為修補工具 %1$s 建置，但 Morphe %2$s 內含修補工具 %3$s。請更新 Morphe 才能使用</string>
-    <string name="source_error_bundle_linkage">此來源無法與 Morphe %1$s 配合使用：無法載入 %2$s。其作者可能需要對其進行更新</string>
+    <string name="source_error_patcher_incompatible">此來源專為修補工具 %1$s 建置，但 AutoMorphe %2$s 內含修補工具 %3$s。請更新 AutoMorphe 才能使用</string>
+    <string name="source_error_bundle_linkage">此來源無法與 AutoMorphe %1$s 配合使用：無法載入 %2$s。其作者可能需要對其進行更新</string>
     <string name="version_label_local">本機</string>
     <string name="add_source">新增來源</string>
     <string name="source_sheet_title">修補來源</string>
@@ -625,7 +625,7 @@
     <string name="source_sheet_status_resolving">正在解析…</string>
     <string name="source_sheet_edit_description">編輯</string>
     <string name="source_sheet_ignored_mpp_title">要忽略的 .mpp 模式</string>
-    <string name="source_sheet_ignored_mpp_hint">僅適用於會自動載入資料夾中最新 .mpp 檔案的資料夾來源。挑選最新組建時，Morphe 會略過檔名符合此處模式的檔案。輸入一般單字即可比對任何包含該字的檔案（例如：debug）。若要使用萬用字元，請使用 *（例如：*-debug.mpp）。Morphe 一律會忽略 *-sources.mpp 與 *-javadoc.mpp</string>
+    <string name="source_sheet_ignored_mpp_hint">僅適用於會自動載入資料夾中最新 .mpp 檔案的資料夾來源。挑選最新組建時，AutoMorphe 會略過檔名符合此處模式的檔案。輸入一般單字即可比對任何包含該字的檔案（例如：debug）。若要使用萬用字元，請使用 *（例如：*-debug.mpp）。AutoMorphe 一律會忽略 *-sources.mpp 與 *-javadoc.mpp</string>
     <string name="source_sheet_ignored_mpp_placeholder">例如 debug 或 *-debug.mpp</string>
     <string name="source_sheet_add_pattern_description">新增模式</string>
     <string name="source_sheet_remove_pattern_description">移除模式</string>
@@ -723,7 +723,7 @@
     <!-- Patch Source Dialogs -->
     <string name="patch_source_dialog_error_invalid_url">請輸入有效的 GitHub、GitLab、Codeberg 或 .json URL</string>
     <string name="patch_source_dialog_edit_title">編輯來源</string>
-    <string name="patch_source_dialog_picker_select_folder">選取資料夾（Morphe 會使用資料夾中最新的 .mpp）</string>
+    <string name="patch_source_dialog_picker_select_folder">選取資料夾（AutoMorphe 會使用資料夾中最新的 .mpp）</string>
     <string name="patch_source_dialog_field_placeholder">貼上連結，或擁有者/儲存庫</string>
     <string name="patch_source_dialog_paste">貼上</string>
     <string name="patch_source_dialog_kind_github">GitHub</string>
@@ -764,7 +764,7 @@
     <string name="device_indicator_no_device">沒有裝置</string>
     <string name="device_indicator_details_description">裝置詳細資料</string>
     <string name="device_indicator_adb_is_off_title">ADB 已關閉</string>
-    <string name="device_indicator_adb_is_off_subtitle">Morphe 未監看已連線的裝置</string>
+    <string name="device_indicator_adb_is_off_subtitle">AutoMorphe 未監看已連線的裝置</string>
     <string name="device_indicator_adb_not_found_title">找不到 ADB</string>
     <string name="device_indicator_adb_not_found_subtitle">請安裝 Android SDK Platform Tools</string>
     <string name="device_indicator_no_devices_title">未偵測到任何裝置</string>
@@ -793,10 +793,10 @@
     <string name="update_banner_verifying">正在驗證更新 · v%1$s</string>
     <string name="update_banner_verifying_subtitle">正在檢查已下載的更新套件…</string>
     <string name="update_banner_ready">更新已就緒 · v%1$s</string>
-    <string name="update_banner_ready_subtitle">重新啟動 Morphe Desktop 以完成更新</string>
+    <string name="update_banner_ready_subtitle">重新啟動 AutoMorphe 以完成更新</string>
     <string name="update_banner_ready_patching_subtitle">重新啟動前請先完成修補</string>
     <string name="update_banner_applying">正在安裝更新 · v%1$s</string>
-    <string name="update_banner_applying_subtitle">正在重新啟動 Morphe Desktop…</string>
+    <string name="update_banner_applying_subtitle">正在重新啟動 AutoMorphe…</string>
     <string name="update_banner_failed">更新失敗</string>
     <string name="update_banner_restart_button">立即重新啟動</string>
     <string name="update_banner_open_releases">開啟發行版本</string>
@@ -845,8 +845,8 @@
     <string name="settings_theme_dark">深色</string>
     <string name="settings_theme_amoled">Amoled</string>
     <string name="settings_appearance_color_style">色彩樣式</string>
-    <string name="settings_appearance_color_style_description">Morphe 色調調色盤或灰階單色樣式</string>
-    <string name="settings_appearance_style_morphe">Morphe</string>
+    <string name="settings_appearance_color_style_description">AutoMorphe 色調調色盤或灰階單色樣式</string>
+    <string name="settings_appearance_style_morphe">AutoMorphe</string>
     <string name="settings_appearance_monochrome">單色</string>
     <string name="settings_toggle_sharp_corners_label">方角</string>
     <string name="settings_toggle_sharp_corners_desc">將卡片、對話方塊和按鈕改為方角</string>
@@ -889,7 +889,7 @@
     <string name="settings_section_signing">簽署</string>
     <string name="settings_section_strip_libs">移除程式庫</string>
     <string name="settings_toggle_developer_options_label">開發人員選項</string>
-    <string name="settings_toggle_developer_options_desc">供修補程式開發人員使用。解鎖一系列用於建置和測試修補程式的工作流程選項（完整清單請參閱文件）。目前，此選項可讓本機來源指向資料夾，使 Morphe 一律載入其中最新的 .mpp</string>
+    <string name="settings_toggle_developer_options_desc">供修補程式開發人員使用。解鎖一系列用於建置和測試修補程式的工作流程選項（完整清單請參閱文件）。目前，此選項可讓本機來源指向資料夾，使 AutoMorphe 一律載入其中最新的 .mpp</string>
     <string name="settings_dev_validate_label">指紋驗證</string>
     <string name="settings_dev_validate_desc">驗證每個 match() 僅符合一個方法（修補速度較慢，用於修補程式測試）</string>
     <string name="settings_dev_verify_sdk_label">Android SDK 驗證</string>
@@ -906,24 +906,24 @@
     <string name="settings_channel_desc_dev">有新的開發版或穩定版發行時，您會看到橫幅</string>
     <string name="settings_channel_desc_off">已關閉更新檢查。您可以隨時在此重新啟用</string>
     <string name="settings_section_output_folder">輸出資料夾</string>
-    <string name="settings_output_folder_desc">已修補 APK 的儲存位置。Morphe 會在此資料夾中為每個應用程式建立子資料夾</string>
+    <string name="settings_output_folder_desc">已修補 APK 的儲存位置。AutoMorphe 會在此資料夾中為每個應用程式建立子資料夾</string>
     <string name="settings_output_folder_default">APK 的資料夾（預設）</string>
     <string name="settings_output_folder_picker_title">選取輸出資料夾</string>
-    <string name="settings_output_folder_not_found">找不到資料夾，Morphe 會在下次修補時建立</string>
+    <string name="settings_output_folder_not_found">找不到資料夾，AutoMorphe 會在下次修補時建立</string>
     <string name="settings_section_original_apks">原始 APK</string>
     <string name="settings_original_apks_mode_label">保留原始 APK</string>
     <string name="settings_original_apks_mode_copy">複製</string>
     <string name="settings_original_apks_mode_move">移動</string>
     <string name="settings_original_apks_mode_desc_copy">修補後複製每個應用程式的原始 APK，以便稍後重新修補。僅保留每個應用程式的最新版本</string>
     <string name="settings_original_apks_mode_desc_move">修補後移動每個應用程式的原始 APK，並從您選擇的位置移除。每個應用程式僅保留最新版本</string>
-    <string name="settings_original_apks_mode_desc_off">Morphe 不會保留原始 APK。重新修補時，您選擇的 APK 必須仍在原位置</string>
+    <string name="settings_original_apks_mode_desc_off">AutoMorphe 不會保留原始 APK。重新修補時，您選擇的 APK 必須仍在原位置</string>
     <string name="settings_original_apks_kept_title">保留的原始 APK</string>
     <string name="settings_original_apks_open_button">開啟資料夾</string>
     <string name="settings_original_apks_confirm_title">確定要刪除保留的原始 APK？</string>
-    <string name="settings_original_apks_confirm_message">此操作會刪除 Morphe 保留的所有原始 APK。重新修補應用程式時，需要再次提供 APK</string>
+    <string name="settings_original_apks_confirm_message">此操作會刪除 AutoMorphe 保留的所有原始 APK。重新修補應用程式時，需要再次提供 APK</string>
     <string name="settings_section_adb_install">ADB 和安裝</string>
     <string name="settings_toggle_auto_start_adb_label">自動啟動 ADB</string>
-    <string name="settings_toggle_auto_start_adb_desc">開啟 Morphe 時自動執行 ADB 常駐程式，以監看已連線的裝置。關閉後，Morphe 不會啟動伺服器，也會停用安裝和推送功能</string>
+    <string name="settings_toggle_auto_start_adb_desc">開啟 AutoMorphe 時自動執行 ADB 常駐程式，以監看已連線的裝置。關閉後，AutoMorphe 不會啟動伺服器，也會停用安裝和推送功能</string>
     <string name="settings_toggle_auto_install_label">修補後自動安裝</string>
     <string name="settings_toggle_auto_install_desc">修補完成後，自動在所選的 ADB 裝置上安裝或掛載已修補的應用程式</string>
     <string name="settings_section_storage">儲存空間和快取</string>
@@ -934,7 +934,7 @@
     <string name="settings_cache_category_avatars">頭像快取</string>
     <string name="settings_cache_category_app_icons">應用程式圖示快取</string>
     <string name="settings_cache_confirm_patches_title">確定要清除修補程式？</string>
-    <string name="settings_cache_confirm_patches_message">此操作會刪除已下載的修補程式檔案，Morphe 會在需要時重新下載</string>
+    <string name="settings_cache_confirm_patches_message">此操作會刪除已下載的修補程式檔案，AutoMorphe 會在需要時重新下載</string>
     <string name="settings_cache_confirm_logs_title">確定要清除記錄？</string>
     <string name="settings_cache_confirm_logs_message">此操作會刪除所有記錄檔，以及從裝置擷取的 logcat 記錄</string>
     <string name="settings_cache_confirm_temp_title">確定要清除暫存檔案？</string>
@@ -948,7 +948,7 @@
     <string name="settings_cache_cleared">已清除快取</string>
     <string name="settings_cache_clear_failed">清除失敗</string>
     <string name="settings_cache_confirm_title">確定要清除快取？</string>
-    <string name="settings_cache_confirm_message">此操作會刪除已下載的修補程式、記錄檔和暫存檔案。Morphe 會在需要時重新下載修補程式</string>
+    <string name="settings_cache_confirm_message">此操作會刪除已下載的修補程式、記錄檔和暫存檔案。AutoMorphe 會在需要時重新下載修補程式</string>
     <string name="settings_storage_open_app_data_button">開啟應用程式資料</string>
     <string name="settings_storage_open_logs_button">開啟記錄</string>
     <string name="settings_section_about">關於</string>
@@ -971,8 +971,8 @@
     <string name="settings_signing_picker_title">選取金鑰儲存庫</string>
     <string name="settings_signing_not_found">找不到金鑰儲存庫。在您還原、改選其他金鑰儲存庫或重設之前，修補將會失敗</string>
     <string name="settings_signing_invalid_file_type">無效的檔案類型。預期：%1$s</string>
-    <string name="settings_signing_using_default">使用位於 %1$s 的 Morphe 預設金鑰儲存庫</string>
-    <string name="settings_signing_will_create_default">將在 %1$s 建立 Morphe 的預設金鑰儲存庫</string>
+    <string name="settings_signing_using_default">使用位於 %1$s 的 AutoMorphe 預設金鑰儲存庫</string>
+    <string name="settings_signing_will_create_default">將在 %1$s 建立 AutoMorphe 的預設金鑰儲存庫</string>
     <string name="settings_signing_keystore_password_label">金鑰儲存庫密碼</string>
     <string name="settings_signing_key_alias_label">金鑰別名</string>
     <string name="settings_signing_key_password_label">金鑰密碼</string>

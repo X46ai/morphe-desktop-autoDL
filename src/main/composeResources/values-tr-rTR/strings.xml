@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Common Components -->
-    <string name="morphe_logo_content_description">Morphe Logosu</string>
+    <string name="morphe_logo_content_description">AutoMorphe Logosu</string>
     <string name="dismiss">Yok say</string>
     <string name="ok">TAMAM</string>
     <string name="retry">Yeniden dene</string>
@@ -216,8 +216,8 @@
     <string name="home_app_row_not_on_device">Bu cihazda değil</string>
     <string name="home_app_row_on_device">Cihazda</string>
     <string name="home_app_row_on_device_with_version">Cihazda · v%1$s</string>
-    <string name="home_app_row_on_device_not_signed">Cihazda · Morphe imzalı değil</string>
-    <string name="home_app_row_on_device_with_version_not_signed">Cihazda · v%1$s · Morphe imzalı değil</string>
+    <string name="home_app_row_on_device_not_signed">Cihazda · AutoMorphe imzalı değil</string>
+    <string name="home_app_row_on_device_with_version_not_signed">Cihazda · v%1$s · AutoMorphe imzalı değil</string>
     <string name="home_app_row_update_available_badge">Güncelleme mevcut</string>
     <string name="home_app_row_modified_badge">Değiştirilmiş</string>
     <string name="home_app_row_apk_missing_badge">APK eksik</string>
@@ -616,8 +616,8 @@
     <string name="source_error_failed_to_load">Yüklenemedi</string>
     <string name="source_error_github_pat_required">Pull request kaynaklarını indirmek için GitHub PAT gerekli.</string>
     <string name="source_error_pr_no_artifact">Pull request için hiçbir yapıt bulunamadı.</string>
-    <string name="source_error_patcher_incompatible">Bu kaynak %1$s yamalayıcı sürümü için derlenmiş; fakat Morphe %2$s, %3$s yamalayıcı sürümünü içeriyor. Kullanmak için Morphe'yi güncelleyin</string>
-    <string name="source_error_bundle_linkage">Bu kaynak Morphe %1$s ile çalışmıyor: %2$s yüklenemedi. Yazarının güncellemesi gerekebilir</string>
+    <string name="source_error_patcher_incompatible">Bu kaynak %1$s yamalayıcı sürümü için derlenmiş; fakat AutoMorphe %2$s, %3$s yamalayıcı sürümünü içeriyor. Kullanmak için AutoMorphe'yi güncelleyin</string>
+    <string name="source_error_bundle_linkage">Bu kaynak AutoMorphe %1$s ile çalışmıyor: %2$s yüklenemedi. Yazarının güncellemesi gerekebilir</string>
     <string name="version_label_local">Yerel</string>
     <string name="add_source">Kaynak ekle</string>
     <string name="source_sheet_title">Yama kaynakları</string>
@@ -765,7 +765,7 @@
     <string name="device_indicator_no_device">Cihaz yok</string>
     <string name="device_indicator_details_description">Cihaz ayrıntıları</string>
     <string name="device_indicator_adb_is_off_title">ADB kapalı</string>
-    <string name="device_indicator_adb_is_off_subtitle">Morphe bağlı cihazları izlemiyor</string>
+    <string name="device_indicator_adb_is_off_subtitle">AutoMorphe bağlı cihazları izlemiyor</string>
     <string name="device_indicator_adb_not_found_title">ADB bulunamadı</string>
     <string name="device_indicator_adb_not_found_subtitle">Android SDK Platform Araçları'nı kurun</string>
     <string name="device_indicator_no_devices_title">Cihaz algılanmadı</string>
@@ -794,10 +794,10 @@
     <string name="update_banner_verifying">Güncelleme doğrulanıyor · v%1$s</string>
     <string name="update_banner_verifying_subtitle">İndirilen paket kontrol ediliyor…</string>
     <string name="update_banner_ready">Güncelleme hazır · v%1$s</string>
-    <string name="update_banner_ready_subtitle">Güncellemeyi tamamlamak için Morphe Desktop'ı yeniden başlatın</string>
+    <string name="update_banner_ready_subtitle">Güncellemeyi tamamlamak için AutoMorphe'ı yeniden başlatın</string>
     <string name="update_banner_ready_patching_subtitle">Yeniden başlatmadan önce yamama işlemini tamamlayın</string>
     <string name="update_banner_applying">Güncelleme yükleniyor · v%1$s</string>
-    <string name="update_banner_applying_subtitle">Morphe Desktop yeniden başlatılıyor…</string>
+    <string name="update_banner_applying_subtitle">AutoMorphe yeniden başlatılıyor…</string>
     <string name="update_banner_failed">Güncelleme başarısız</string>
     <string name="update_banner_restart_button">Şimdi yeniden başlat</string>
     <string name="update_banner_open_releases">Sürümleri aç</string>
@@ -846,8 +846,8 @@
     <string name="settings_theme_dark">Koyu</string>
     <string name="settings_theme_amoled">Amoled</string>
     <string name="settings_appearance_color_style">Renk stili</string>
-    <string name="settings_appearance_color_style_description">Renklendirilmiş Morphe paleti veya gri tonlamalı monokrom stil</string>
-    <string name="settings_appearance_style_morphe">Morphe</string>
+    <string name="settings_appearance_color_style_description">Renklendirilmiş AutoMorphe paleti veya gri tonlamalı monokrom stil</string>
+    <string name="settings_appearance_style_morphe">AutoMorphe</string>
     <string name="settings_appearance_monochrome">Tek Renk</string>
     <string name="settings_toggle_sharp_corners_label">Keskin köşeler</string>
     <string name="settings_toggle_sharp_corners_desc">Kartları, iletişim kutularını ve düğmeleri köşeli yap</string>
@@ -890,7 +890,7 @@
     <string name="settings_section_signing">İmzalama</string>
     <string name="settings_section_strip_libs">Kitaplıkları kırp</string>
     <string name="settings_toggle_developer_options_label">Geliştirici seçenekleri</string>
-    <string name="settings_toggle_developer_options_desc">Yama geliştiricileri için. Yamaları derleme ve test etme için bir dizi iş akışı seçeneğinin kilidini açar (tam liste için belgelere bakın). Şimdilik bu, yerel bir kaynağı bir klasöre yönlendirerek Morphe'nin her zaman en yeni .mpp dosyasını yüklemesini sağlar</string>
+    <string name="settings_toggle_developer_options_desc">Yama geliştiricileri için. Yamaları derleme ve test etme için bir dizi iş akışı seçeneğinin kilidini açar (tam liste için belgelere bakın). Şimdilik bu, yerel bir kaynağı bir klasöre yönlendirerek AutoMorphe'nin her zaman en yeni .mpp dosyasını yüklemesini sağlar</string>
     <string name="settings_dev_validate_label">Parmak izi doğrulama</string>
     <string name="settings_dev_validate_desc">Her match() ifadesinin yalnızca bir metotla eşleştiğini doğrula (daha yavaş yamalar, yama testleri içindir)</string>
     <string name="settings_dev_verify_sdk_label">Android SDK doğrulaması</string>
@@ -921,10 +921,10 @@
     <string name="settings_original_apks_kept_title">Saklanan orijinal APK'ler</string>
     <string name="settings_original_apks_open_button">Klasörü aç</string>
     <string name="settings_original_apks_confirm_title">Saklanan orijinal APK'ler silinsin mi?</string>
-    <string name="settings_original_apks_confirm_message">Bu işlem, Morphe tarafından saklanan tüm orijinal APK'leri silecektir. Bir uygulamayı yeniden yamalamak için APK'sine tekrar ihtiyaç duyulacaktır</string>
+    <string name="settings_original_apks_confirm_message">Bu işlem, AutoMorphe tarafından saklanan tüm orijinal APK'leri silecektir. Bir uygulamayı yeniden yamalamak için APK'sine tekrar ihtiyaç duyulacaktır</string>
     <string name="settings_section_adb_install">ADB &amp; Kurulum</string>
     <string name="settings_toggle_auto_start_adb_label">ADB'yi otomatik başlat</string>
-    <string name="settings_toggle_auto_start_adb_desc">Başlangıçta ADB arka plan sürecini başlatarak bağlı cihazların izlenmesini sağlar. Kapalıyken Morphe sunucuyu asla başlatmaz ve kurulum/gönderme özellikleri devre dışı kalır</string>
+    <string name="settings_toggle_auto_start_adb_desc">Başlangıçta ADB arka plan sürecini başlatarak bağlı cihazların izlenmesini sağlar. Kapalıyken AutoMorphe sunucuyu asla başlatmaz ve kurulum/gönderme özellikleri devre dışı kalır</string>
     <string name="settings_toggle_auto_install_label">Yamalama sonrası otomatik yükle</string>
     <string name="settings_toggle_auto_install_desc">Yamalama tamamlandığında, yamalanmış uygulamaları seçili ADB cihazına otomatik olarak kurun veya bağlayın</string>
     <string name="settings_section_storage">Depolama ve önbellek</string>
@@ -972,8 +972,8 @@
     <string name="settings_signing_picker_title">Anahtar deposu seç</string>
     <string name="settings_signing_not_found">Anahtar deposu bulunamadı; geri yükleyene, başka birini seçene veya sıfırlayana kadar yamalama başarısız olacak</string>
     <string name="settings_signing_invalid_file_type">Geçersiz dosya türü. Beklenen: %1$s</string>
-    <string name="settings_signing_using_default">Morphe'nin %1$s konumundaki varsayılan anahtar deposu kullanılıyor</string>
-    <string name="settings_signing_will_create_default">Morphe'nin varsayılan anahtar deposu %1$s konumunda oluşturulacak</string>
+    <string name="settings_signing_using_default">AutoMorphe'nin %1$s konumundaki varsayılan anahtar deposu kullanılıyor</string>
+    <string name="settings_signing_will_create_default">AutoMorphe'nin varsayılan anahtar deposu %1$s konumunda oluşturulacak</string>
     <string name="settings_signing_keystore_password_label">Anahtar deposu parolası</string>
     <string name="settings_signing_key_alias_label">Anahtar takma adı</string>
     <string name="settings_signing_key_password_label">Anahtar parolası</string>

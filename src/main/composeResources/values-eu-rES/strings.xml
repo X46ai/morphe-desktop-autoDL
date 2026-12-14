@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Common Components -->
-    <string name="morphe_logo_content_description">Morphe Logoa</string>
+    <string name="morphe_logo_content_description">AutoMorphe Logoa</string>
     <string name="dismiss">Ezeztu</string>
     <string name="ok">Ados</string>
     <string name="retry">Saiatu berriro</string>
@@ -216,8 +216,8 @@
     <string name="home_app_row_not_on_device">Ez dago gailu honetan</string>
     <string name="home_app_row_on_device">Gailuan</string>
     <string name="home_app_row_on_device_with_version">Gailuan · v%1$s</string>
-    <string name="home_app_row_on_device_not_signed">Gailuan · ez da Morphe-k sinatua</string>
-    <string name="home_app_row_on_device_with_version_not_signed">Gailuan · v%1$s · ez da Morphe-k sinatua</string>
+    <string name="home_app_row_on_device_not_signed">Gailuan · ez da AutoMorphe-k sinatua</string>
+    <string name="home_app_row_on_device_with_version_not_signed">Gailuan · v%1$s · ez da AutoMorphe-k sinatua</string>
     <string name="home_app_row_update_available_badge">Eguneratzea eskuragarri</string>
     <string name="home_app_row_modified_badge">Aldatuta</string>
     <string name="home_app_row_apk_missing_badge">APK falta da</string>
@@ -615,8 +615,8 @@
     <string name="source_error_failed_to_load">Kargatzeak huts egin du</string>
     <string name="source_error_github_pat_required">GitHub PAT bat behar da pull request iturriak deskargatzeko</string>
     <string name="source_error_pr_no_artifact">Ez da artefakturik aurkitu pull request-erako</string>
-    <string name="source_error_patcher_incompatible">Iturri hau %1$s patcherrarentzat egin da, baina Morphe %2$s-k %3$s patcherra dakar. Eguneratu Morphe hura erabiltzeko</string>
-    <string name="source_error_bundle_linkage">Iturri honek ez dabil Morphe %1$s-rekin: %2$s ez du kargatu. Egizki, egalebi egiteko egilea eguneratzea behar du</string>
+    <string name="source_error_patcher_incompatible">Iturri hau %1$s patcherrarentzat egin da, baina AutoMorphe %2$s-k %3$s patcherra dakar. Eguneratu AutoMorphe hura erabiltzeko</string>
+    <string name="source_error_bundle_linkage">Iturri honek ez dabil AutoMorphe %1$s-rekin: %2$s ez du kargatu. Egizki, egalebi egiteko egilea eguneratzea behar du</string>
     <string name="version_label_local">Lokala</string>
     <string name="add_source">Iturria gehitu</string>
     <string name="source_sheet_title">Patch-iturriak</string>
@@ -764,7 +764,7 @@
     <string name="device_indicator_no_device">Gailorik ez</string>
     <string name="device_indicator_details_description">Gailuaren xehetasunak</string>
     <string name="device_indicator_adb_is_off_title">ADB desaktibatuta dago</string>
-    <string name="device_indicator_adb_is_off_subtitle">Morphe-k ez ditu konektatutako gailuak monitorizatzen</string>
+    <string name="device_indicator_adb_is_off_subtitle">AutoMorphe-k ez ditu konektatutako gailuak monitorizatzen</string>
     <string name="device_indicator_adb_not_found_title">ADB ez da aurkitu</string>
     <string name="device_indicator_adb_not_found_subtitle">Instalatu Android SDK Platform Tools</string>
     <string name="device_indicator_no_devices_title">Gailorik ez dira detektatu</string>
@@ -793,10 +793,10 @@
     <string name="update_banner_verifying">Eguneratzea egiaztatzen · v%1$s</string>
     <string name="update_banner_verifying_subtitle">Deskargatutako paketea egiaztatzen...</string>
     <string name="update_banner_ready">Eguneratzea prest · v%1$s</string>
-    <string name="update_banner_ready_subtitle">Berrabiarazi Morphe Desktop eguneratzea amaitzeko</string>
+    <string name="update_banner_ready_subtitle">Berrabiarazi AutoMorphe eguneratzea amaitzeko</string>
     <string name="update_banner_ready_patching_subtitle">Amaitu patching-a berrabiarazi aurretik</string>
     <string name="update_banner_applying">Eguneratzea instalatzen · v%1$s</string>
-    <string name="update_banner_applying_subtitle">Morphe Desktop berrabiarazten...</string>
+    <string name="update_banner_applying_subtitle">AutoMorphe berrabiarazten...</string>
     <string name="update_banner_failed">Eguneratzea huts egin du</string>
     <string name="update_banner_restart_button">Berrabiarazi orain</string>
     <string name="update_banner_open_releases">Ireki kaleratzeak</string>
@@ -845,8 +845,8 @@
     <string name="settings_theme_dark">Iluna</string>
     <string name="settings_theme_amoled">Amoled</string>
     <string name="settings_appearance_color_style">Kolore estiloa</string>
-    <string name="settings_appearance_color_style_description">Morphe paleta tintatua edo grisesala monokromo estiloa</string>
-    <string name="settings_appearance_style_morphe">Morphe</string>
+    <string name="settings_appearance_color_style_description">AutoMorphe paleta tintatua edo grisesala monokromo estiloa</string>
+    <string name="settings_appearance_style_morphe">AutoMorphe</string>
     <string name="settings_appearance_monochrome">Monokromoa</string>
     <string name="settings_toggle_sharp_corners_label">Angleak zorrotzak</string>
     <string name="settings_toggle_sharp_corners_desc">Karta, elkarrizketak eta botoiak karratu egin</string>
@@ -889,7 +889,7 @@
     <string name="settings_section_signing">Sinatzea</string>
     <string name="settings_section_strip_libs">Libs stripatu</string>
     <string name="settings_toggle_developer_options_label">Garapideko aukerak</string>
-    <string name="settings_toggle_developer_options_desc">Patch garapideentzat. Patch-ak buildatzeko eta testatzeko workflow aukera batzuk aktibatzen ditu (ikusi dokumentazioa zerrenda osoa lortzeko). Une honetan, iturri lokal bat karpetara zuzenduta dago Morphe-k beti bere .mpp berriena kargatu dezan</string>
+    <string name="settings_toggle_developer_options_desc">Patch garapideentzat. Patch-ak buildatzeko eta testatzeko workflow aukera batzuk aktibatzen ditu (ikusi dokumentazioa zerrenda osoa lortzeko). Une honetan, iturri lokal bat karpetara zuzenduta dago AutoMorphe-k beti bere .mpp berriena kargatu dezan</string>
     <string name="settings_dev_validate_label">Hatz-marken balidazioa</string>
     <string name="settings_dev_validate_desc">Balidatu match() bakoitzak metodo bakarra soilik aurkitzen duela (patching motelagoa, patch probetarako)</string>
     <string name="settings_dev_verify_sdk_label">Android SDK egiaztapena</string>
@@ -923,7 +923,7 @@
     <string name="settings_original_apks_confirm_message">Honek Morphek gordetako jatorrizko APK guztiak ezabatuko ditu. Aplikazio bat berriz patching egiteko, bere APKa berriro beharko da</string>
     <string name="settings_section_adb_install">ADB &amp; Instalazioa</string>
     <string name="settings_toggle_auto_start_adb_label">ADB automatikoki abiarazi</string>
-    <string name="settings_toggle_auto_start_adb_desc">Abiaratzean ADB daemon-a sortu konektatutako gailuak monitorizatzeko. Desaktibatuta dagoenean, Morphe-k ez du inoiz zerbitzaria abiarazten, eta instalatzeko/push ezaugarriak desaktibatuta daude</string>
+    <string name="settings_toggle_auto_start_adb_desc">Abiaratzean ADB daemon-a sortu konektatutako gailuak monitorizatzeko. Desaktibatuta dagoenean, AutoMorphe-k ez du inoiz zerbitzaria abiarazten, eta instalatzeko/push ezaugarriak desaktibatuta daude</string>
     <string name="settings_toggle_auto_install_label">Auto-instalatu patching ostean</string>
     <string name="settings_toggle_auto_install_desc">Automatiki instalatu edo mount egin patched aplikazioak hautatutako ADB gailuan patching amaitu ondoren</string>
     <string name="settings_section_storage">Biltegiratzea eta cachea</string>
@@ -971,8 +971,8 @@
     <string name="settings_signing_picker_title">Aukeratu keystore-a</string>
     <string name="settings_signing_not_found">Keystore-a ez da aurkitu. Patchatzeak huts egingo du berreskuratu, beste bat aukeratu edo berrezarri arte</string>
     <string name="settings_signing_invalid_file_type">Fitxategi mota baliogabea. Espero zen: %1$s</string>
-    <string name="settings_signing_using_default">Morphe-ren lehenetsitako keystore-a erabiltzen ari da %1$s helbidean</string>
-    <string name="settings_signing_will_create_default">Morphe-ren lehenetsitako keystore-a sortuko da %1$s helbidean</string>
+    <string name="settings_signing_using_default">AutoMorphe-ren lehenetsitako keystore-a erabiltzen ari da %1$s helbidean</string>
+    <string name="settings_signing_will_create_default">AutoMorphe-ren lehenetsitako keystore-a sortuko da %1$s helbidean</string>
     <string name="settings_signing_keystore_password_label">Keystore-ren pasahitza</string>
     <string name="settings_signing_key_alias_label">Gako aliasa</string>
     <string name="settings_signing_key_password_label">Giltzarako pasahitza</string>

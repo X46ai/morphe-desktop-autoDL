@@ -1,8 +1,10 @@
-<h1 align="center">Morphe Desktop Auto Downloader</h1>
+<p align="center"><img src="docs/images/AutoMorphe-github.png" alt="AutoMorphe" width="100%"></p>
 
-**Find a compatible Android APK, patch it on your computer, and keep it up to date.** autoDL is an unofficial fork of [Morphe Desktop](https://github.com/MorpheApp/morphe-desktop). It adds APK discovery, verified downloads and batch updates to the desktop patcher.
+# AutoMorphe 2.7.0-b1
 
-[Download the latest autoDL JAR](https://github.com/X46ai/morphe-desktop-autoDL/releases/latest) · [What's new in v0.4.0-alpha](https://github.com/X46ai/morphe-desktop-autoDL/releases/tag/v0.4.0-alpha) · [Report a problem](https://github.com/X46ai/morphe-desktop-autoDL/issues)
+**Find a compatible Android APK, patch it on your computer, and keep it up to date.** AutoMorphe is an unofficial fork of [Morphe Desktop](https://github.com/MorpheApp/morphe-desktop). It adds APK discovery, verified downloads and batch updates to the desktop patcher.
+
+[Download AutoMorphe 2.7.0-b1](https://github.com/X46ai/morphe-desktop-autoDL/releases/download/v2.7.0-b1/AutoMorphe-2.7.0-b1.jar) · [What's new in v2.7.0-b1](https://github.com/X46ai/morphe-desktop-autoDL/releases/tag/v2.7.0-b1) · [Report a problem](https://github.com/X46ai/morphe-desktop-autoDL/issues)
 
 ## Updates now work from the Apps screen
 
@@ -19,7 +21,7 @@ Open an app in **Your apps** and choose **Download update & patch** to use the n
 
 ## First launch
 
-1. Install [Java 21 or newer](https://adoptium.net/temurin/releases/?version=21). Download the executable JAR from **Assets** in the [latest autoDL release](https://github.com/X46ai/morphe-desktop-autoDL/releases/latest).
+1. Install [Java 21 or newer](https://adoptium.net/temurin/releases/?version=21). Download the executable JAR from **Assets** in the [latest AutoMorphe release](https://github.com/X46ai/morphe-desktop-autoDL/releases/tag/v2.7.0-b1).
 2. Put the JAR in a writable folder and double-click it. The first launch needs an internet connection to set up the desktop interface.
 3. In **All apps**, search for an app and click its name to expand the card. Choose a version as described below, or drag an APK you already have into the window.
 4. Review the selected patches and start patching. Save the result on your computer or install it on a connected Android device using ADB.
@@ -32,26 +34,28 @@ Open an app in **Your apps** and choose **Download update & patch** to use the n
 | **Your apps** → **Source APK** → version | Download, verify and select that version as the source APK. | Open the original download link in your browser. |
 | **Batch patching** → **Download APK** | Download, verify and select the APK for that row. | Open the original download link in your browser. |
 
-Right-click works when the patch source provides a link. If you download a file in your browser, drag it into autoDL or select it manually. A browser download is not selected automatically.
+Right-click works when the patch source provides a link. If you download a file in your browser, drag it into AutoMorphe or select it manually. A browser download is not selected automatically.
 
 ## Update several apps at once
 
 1. Choose **Patch all** in the update banner. Review the queue and exclude any apps you want to leave alone.
 2. Select **Download all updates** next to **Start batch**. Leave it unchecked to patch only the apps that are ready with their selected files.
-3. Choose **Start batch**. autoDL reuses verified files and downloads missing updates one at a time before patching.
+3. Choose **Start batch**. AutoMorphe reuses verified files and downloads missing updates one at a time before patching.
 4. Check the final summary. If a download or patch fails, the remaining apps continue. The summary identifies unsuccessful apps and explains why.
 
 ## Downloads, storage and sources
 
 - **Version selection.** Choose a specific supported version or use **Latest Stable** when the source accepts any version. The download card shows the source, architecture and progress.
-- **APK checks.** autoDL checks the package, requested version, required build codes and CPU architecture. It checks split archives for missing dependencies and prefers ARM64 builds.
+- **APK checks.** AutoMorphe checks the package, requested version, required build codes and CPU architecture. It checks split archives for missing dependencies and prefers ARM64 builds.
 - **Local files.** Downloads go to `original-apks` in the data folder, normally `morphe-data` beside the JAR. The readable `apk-index.json` tracks analyzed files, download sources and SHA-256 checksums. Startup removes missing entries without scanning your folders.
-- **Version retention.** autoDL keeps the last patched source and a verified replacement while you prepare an update. After a successful patch, it can remove older managed originals.
-- **Patch sources.** Use Simple mode for the recommended setup or Expert mode to choose sources and versions. Sources include GitHub, GitLab, Codeberg and local patch bundles. autoDL reuses source information during the session. Refresh a source manually to check again.
+- **Version retention.** AutoMorphe keeps the last patched source and a verified replacement while you prepare an update. After a successful patch, it can remove older managed originals.
+- **Patch sources.** Use Simple mode for the recommended setup or Expert mode to choose sources and versions. Sources include GitHub, GitLab, Codeberg and local patch bundles. AutoMorphe reuses source information during the session. Refresh a source manually to check again.
 
-### Updating autoDL itself
+### Updating AutoMorphe itself
 
-Open **Settings → System → About** to see the Desktop and autoDL versions. From v0.3.0-alpha onward, the updater checks this fork's releases and verifies the downloaded JAR against the GitHub SHA-256 digest and embedded autoDL version. If you use an earlier alpha, download the latest autoDL JAR manually.
+Open **Settings → System → About** to see the installed version. **2.7.0-b1** combines the Morphe Desktop version (2.7.0) with AutoMorphe's first beta (b1). Beta numbers continue across upstream updates. A stable release drops the beta suffix.
+
+**Upgrading from autoDL?** Select **Prerelease** in the update settings or download `AutoMorphe-2.7.0-b1.jar` manually. Close the app and put the new JAR beside your existing `morphe-data` folder. Keep your keystore and settings. The second JAR in the release is an identical copy with the filename expected by older updaters. You only need one.
 
 > [!WARNING]
 > **Experimental software.** APKs may come from third-party providers. Compatibility checks cannot establish that an APK is safe. Use sources you trust and verify files before installing them. Some versions may be unavailable.
@@ -74,7 +78,7 @@ All modifications made by Morphe can be found in the Git history.
 
 
 ## Documentation
-See the [Morphe Desktop guide](docs/documentation.md) for patching, ADB and CLI usage. For autoDL builds, use the release link above.
+See the [Morphe Desktop guide](docs/documentation.md) for patching, ADB and CLI usage. For AutoMorphe builds, use the release link above.
 
 
 ## License

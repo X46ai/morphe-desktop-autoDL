@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Common Components -->
-    <string name="morphe_logo_content_description">Nembo ya Morphe</string>
+    <string name="morphe_logo_content_description">Nembo ya AutoMorphe</string>
     <string name="dismiss">Funga</string>
     <string name="ok">Sawa</string>
     <string name="retry">Jaribu tena</string>
@@ -216,8 +216,8 @@
     <string name="home_app_row_not_on_device">Haikupo kwenye kifaa hiki</string>
     <string name="home_app_row_on_device">Kwenye kifaa</string>
     <string name="home_app_row_on_device_with_version">Kwenye kifaa · v%1$s</string>
-    <string name="home_app_row_on_device_not_signed">Kwenye kifaa · haijasainiwa na Morphe</string>
-    <string name="home_app_row_on_device_with_version_not_signed">Kwenye kifaa · v%1$s · haijasainiwa na Morphe</string>
+    <string name="home_app_row_on_device_not_signed">Kwenye kifaa · haijasainiwa na AutoMorphe</string>
+    <string name="home_app_row_on_device_with_version_not_signed">Kwenye kifaa · v%1$s · haijasainiwa na AutoMorphe</string>
     <string name="home_app_row_update_available_badge">Sasisho linapatikana</string>
     <string name="home_app_row_modified_badge">Imebadilishwa</string>
     <string name="home_app_row_apk_missing_badge">APK haipo</string>
@@ -615,8 +615,8 @@
     <string name="source_error_failed_to_load">Imeshindwa kupakia</string>
     <string name="source_error_github_pat_required">GitHub PAT inahitajika ili kupakua vyanzo vya ombi la mabadiliko</string>
     <string name="source_error_pr_no_artifact">Hakuna artifacts zilizopatikana kwa ombi la mabadiliko</string>
-    <string name="source_error_patcher_incompatible">Chanzo hiki kimeundwa kwa patcher %1$s, lakini Morphe %2$s inajumuisha patcher %3$s. Sasisha Morphe ili kukitumia</string>
-    <string name="source_error_bundle_linkage">Chanzo hiki hakifanyi kazi na Morphe %1$s: hakikuweza kupakia %2$s. Mwandishi wake anaweza kuhitaji kukisasisha</string>
+    <string name="source_error_patcher_incompatible">Chanzo hiki kimeundwa kwa patcher %1$s, lakini AutoMorphe %2$s inajumuisha patcher %3$s. Sasisha AutoMorphe ili kukitumia</string>
+    <string name="source_error_bundle_linkage">Chanzo hiki hakifanyi kazi na AutoMorphe %1$s: hakikuweza kupakia %2$s. Mwandishi wake anaweza kuhitaji kukisasisha</string>
     <string name="version_label_local">Hapa</string>
     <string name="add_source">Ongeza chanzo</string>
     <string name="source_sheet_title">Vyanzo vya patch</string>
@@ -764,7 +764,7 @@
     <string name="device_indicator_no_device">Hakuna kifaa</string>
     <string name="device_indicator_details_description">Maelezo ya kifaa</string>
     <string name="device_indicator_adb_is_off_title">ADB imezimwa</string>
-    <string name="device_indicator_adb_is_off_subtitle">Morphe haifuatili vifaa vilivyounganishwa</string>
+    <string name="device_indicator_adb_is_off_subtitle">AutoMorphe haifuatili vifaa vilivyounganishwa</string>
     <string name="device_indicator_adb_not_found_title">ADB haikupatikana</string>
     <string name="device_indicator_adb_not_found_subtitle">Sakinisha Android SDK Platform Tools</string>
     <string name="device_indicator_no_devices_title">Hakuna vifaa vilivyogunduliwa</string>
@@ -793,10 +793,10 @@
     <string name="update_banner_verifying">Inathibitisha sasisho · v%1$s</string>
     <string name="update_banner_verifying_subtitle">Inakagua kifurushi kilichopakuliwa…</string>
     <string name="update_banner_ready">Sasisho limejiandaa · v%1$s</string>
-    <string name="update_banner_ready_subtitle">Anzisha upya Morphe Desktop ili kukamilisha kusasisha</string>
+    <string name="update_banner_ready_subtitle">Anzisha upya AutoMorphe ili kukamilisha kusasisha</string>
     <string name="update_banner_ready_patching_subtitle">Kamilisha urekebishaji kabla ya kuanzisha upya</string>
     <string name="update_banner_applying">Inasakinisha sasisho · v%1$s</string>
-    <string name="update_banner_applying_subtitle">Inaanzisha upya Morphe Desktop…</string>
+    <string name="update_banner_applying_subtitle">Inaanzisha upya AutoMorphe…</string>
     <string name="update_banner_failed">Sasisho limefeli</string>
     <string name="update_banner_restart_button">Anzisha upya sasa</string>
     <string name="update_banner_open_releases">Fungua matoleo</string>
@@ -845,8 +845,8 @@
     <string name="settings_theme_dark">Giza</string>
     <string name="settings_theme_amoled">Amoled</string>
     <string name="settings_appearance_color_style">Mtindo wa rangi</string>
-    <string name="settings_appearance_color_style_description">Rangi za Morphe au mtindo wa rangi ya kijivu</string>
-    <string name="settings_appearance_style_morphe">Morphe</string>
+    <string name="settings_appearance_color_style_description">Rangi za AutoMorphe au mtindo wa rangi ya kijivu</string>
+    <string name="settings_appearance_style_morphe">AutoMorphe</string>
     <string name="settings_appearance_monochrome">Rangi moja</string>
     <string name="settings_toggle_sharp_corners_label">Pembe kali</string>
     <string name="settings_toggle_sharp_corners_desc">Fanya kadi, dialogi na vitufe kuwa vya mraba</string>
@@ -889,7 +889,7 @@
     <string name="settings_section_signing">Utiaji sahihi</string>
     <string name="settings_section_strip_libs">Ondoa libs</string>
     <string name="settings_toggle_developer_options_label">Chaguo za msanidi programu</string>
-    <string name="settings_toggle_developer_options_desc">Kwa wasanidi wa patch. Inafungua seti ya chaguo za mtiririko wa kazi kwa ajili ya kujenga na kupima patch (angalia nyaraka kwa orodha kamili). Kwa sasa, hiyo ni kuelekeza chanzo cha ndani kwenye folda ili Morphe kila wakati ipakie .mpp yake mpya zaidi</string>
+    <string name="settings_toggle_developer_options_desc">Kwa wasanidi wa patch. Inafungua seti ya chaguo za mtiririko wa kazi kwa ajili ya kujenga na kupima patch (angalia nyaraka kwa orodha kamili). Kwa sasa, hiyo ni kuelekeza chanzo cha ndani kwenye folda ili AutoMorphe kila wakati ipakie .mpp yake mpya zaidi</string>
     <string name="settings_dev_validate_label">Uthibitisho wa fingerprint</string>
     <string name="settings_dev_validate_desc">Thibitisha kwamba kila match() inalingana na njia moja tu (patching ya polepole, kwa ajili ya upimaji wa patch)</string>
     <string name="settings_dev_verify_sdk_label">Uhakiki wa Android SDK</string>
@@ -920,10 +920,10 @@
     <string name="settings_original_apks_kept_title">APK asilia zilizohifadhiwa</string>
     <string name="settings_original_apks_open_button">Fungua folda</string>
     <string name="settings_original_apks_confirm_title">Futa APK za asili zilizohifadhiwa?</string>
-    <string name="settings_original_apks_confirm_message">Hii itafuta kila APK ya asili ambayo Morphe imehifadhi. Kupatchi programu tena kutahitaji APK yake tena</string>
+    <string name="settings_original_apks_confirm_message">Hii itafuta kila APK ya asili ambayo AutoMorphe imehifadhi. Kupatchi programu tena kutahitaji APK yake tena</string>
     <string name="settings_section_adb_install">ADB &amp; Usakinishaji</string>
     <string name="settings_toggle_auto_start_adb_label">Anzisha ADB kiotomatiki</string>
-    <string name="settings_toggle_auto_start_adb_desc">Anzisha daemon ya ADB wakati wa kufungua ili vifaa vilivyounganishwa vifuatiliwe. Ikiwa imezimwa, Morphe haitaanzisha seva kamwe, na vipengele vya kusakinisha/kusukuma vitazimwa</string>
+    <string name="settings_toggle_auto_start_adb_desc">Anzisha daemon ya ADB wakati wa kufungua ili vifaa vilivyounganishwa vifuatiliwe. Ikiwa imezimwa, AutoMorphe haitaanzisha seva kamwe, na vipengele vya kusakinisha/kusukuma vitazimwa</string>
     <string name="settings_toggle_auto_install_label">Sakinisha kiotomatiki baada ya patching</string>
     <string name="settings_toggle_auto_install_desc">Sakinisha au mount programu zilizopatchwa kiotomatiki kwenye kifaa cha ADB kilichochaguliwa mara tu patching inapokamilika</string>
     <string name="settings_section_storage">Hifadhi &amp; kasha</string>
@@ -971,8 +971,8 @@
     <string name="settings_signing_picker_title">Chagua keystore</string>
     <string name="settings_signing_not_found">Keystore haijapatikana, upachikaji utashindwa hadi uirejeshe, uchague nyingine, au uweke upya</string>
     <string name="settings_signing_invalid_file_type">Aina ya faili si sahihi. Inatarajiwa: %1$s</string>
-    <string name="settings_signing_using_default">Inatumia keystore ya chaguo-msingi ya Morphe katika %1$s</string>
-    <string name="settings_signing_will_create_default">Itatengeneza keystore ya chaguo-msingi ya Morphe katika %1$s</string>
+    <string name="settings_signing_using_default">Inatumia keystore ya chaguo-msingi ya AutoMorphe katika %1$s</string>
+    <string name="settings_signing_will_create_default">Itatengeneza keystore ya chaguo-msingi ya AutoMorphe katika %1$s</string>
     <string name="settings_signing_keystore_password_label">Nywila ya Keystore</string>
     <string name="settings_signing_key_alias_label">Alias ya ufunguo</string>
     <string name="settings_signing_key_password_label">Nywila ya ufunguo</string>

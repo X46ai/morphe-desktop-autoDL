@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Common Components -->
-    <string name="morphe_logo_content_description">Logo Morphe</string>
+    <string name="morphe_logo_content_description">Logo AutoMorphe</string>
     <string name="dismiss">Đóng</string>
     <string name="ok">Đồng ý</string>
     <string name="retry">Thử lại</string>
@@ -216,8 +216,8 @@
     <string name="home_app_row_not_on_device">Không có trên thiết bị này</string>
     <string name="home_app_row_on_device">Có trên thiết bị</string>
     <string name="home_app_row_on_device_with_version">Có trên thiết bị · v%1$s</string>
-    <string name="home_app_row_on_device_not_signed">Có trên thiết bị · không được ký bởi Morphe</string>
-    <string name="home_app_row_on_device_with_version_not_signed">Có trên thiết bị · v%1$s · không được ký bởi Morphe</string>
+    <string name="home_app_row_on_device_not_signed">Có trên thiết bị · không được ký bởi AutoMorphe</string>
+    <string name="home_app_row_on_device_with_version_not_signed">Có trên thiết bị · v%1$s · không được ký bởi AutoMorphe</string>
     <string name="home_app_row_update_available_badge">Đã có bản cập nhật</string>
     <string name="home_app_row_modified_badge">Đã sửa đổi</string>
     <string name="home_app_row_apk_missing_badge">Thiếu APK</string>
@@ -615,8 +615,8 @@
     <string name="source_error_failed_to_load">Tải thất bại</string>
     <string name="source_error_github_pat_required">Cần có GitHub PAT để tải xuống mã nguồn của pull request</string>
     <string name="source_error_pr_no_artifact">Không tìm thấy artifacts nào cho pull request</string>
-    <string name="source_error_patcher_incompatible">Nguồn vá này được xây dựng cho trình vá %1$s, nhưng Morphe %2$s chỉ có trình vá %3$s. Hãy cập nhật Morphe để sử dụng nguồn vá này</string>
-    <string name="source_error_bundle_linkage">Nguồn này không hoạt động với Morphe %1$s: không thể tải %2$s. Tác giả của nguồn này có thể cần cập nhật nó</string>
+    <string name="source_error_patcher_incompatible">Nguồn vá này được xây dựng cho trình vá %1$s, nhưng AutoMorphe %2$s chỉ có trình vá %3$s. Hãy cập nhật AutoMorphe để sử dụng nguồn vá này</string>
+    <string name="source_error_bundle_linkage">Nguồn này không hoạt động với AutoMorphe %1$s: không thể tải %2$s. Tác giả của nguồn này có thể cần cập nhật nó</string>
     <string name="version_label_local">Cục bộ</string>
     <string name="add_source">Thêm nguồn</string>
     <string name="source_sheet_title">Nguồn vá</string>
@@ -764,7 +764,7 @@
     <string name="device_indicator_no_device">Không có thiết bị</string>
     <string name="device_indicator_details_description">Chi tiết thiết bị</string>
     <string name="device_indicator_adb_is_off_title">ADB đang tắt</string>
-    <string name="device_indicator_adb_is_off_subtitle">Morphe không theo dõi các thiết bị đã kết nối</string>
+    <string name="device_indicator_adb_is_off_subtitle">AutoMorphe không theo dõi các thiết bị đã kết nối</string>
     <string name="device_indicator_adb_not_found_title">Không tìm thấy ADB</string>
     <string name="device_indicator_adb_not_found_subtitle">Cài đặt Android SDK Platform Tools</string>
     <string name="device_indicator_no_devices_title">Không phát hiện thiết bị nào</string>
@@ -793,10 +793,10 @@
     <string name="update_banner_verifying">Đang xác minh bản cập nhật · v%1$s</string>
     <string name="update_banner_verifying_subtitle">Đang kiểm tra gói đã tải về…</string>
     <string name="update_banner_ready">Đã sẵn sàng cập nhật · v%1$s</string>
-    <string name="update_banner_ready_subtitle">Khởi động lại Morphe Desktop để hoàn tất cập nhật</string>
+    <string name="update_banner_ready_subtitle">Khởi động lại AutoMorphe để hoàn tất cập nhật</string>
     <string name="update_banner_ready_patching_subtitle">Hoàn tất vá lỗi trước khi khởi động lại</string>
     <string name="update_banner_applying">Đang cài đặt bản cập nhật · v%1$s</string>
-    <string name="update_banner_applying_subtitle">Đang khởi động lại Morphe Desktop…</string>
+    <string name="update_banner_applying_subtitle">Đang khởi động lại AutoMorphe…</string>
     <string name="update_banner_failed">Không thể cập nhật</string>
     <string name="update_banner_restart_button">Khởi động lại ngay</string>
     <string name="update_banner_open_releases">Mở các bản phát hành</string>
@@ -845,8 +845,8 @@
     <string name="settings_theme_dark">Tối</string>
     <string name="settings_theme_amoled">Amoled</string>
     <string name="settings_appearance_color_style">Kiểu màu</string>
-    <string name="settings_appearance_color_style_description">Bảng màu Morphe có màu hoặc kiểu đơn sắc thang xám</string>
-    <string name="settings_appearance_style_morphe">Morphe</string>
+    <string name="settings_appearance_color_style_description">Bảng màu AutoMorphe có màu hoặc kiểu đơn sắc thang xám</string>
+    <string name="settings_appearance_style_morphe">AutoMorphe</string>
     <string name="settings_appearance_monochrome">Đơn sắc</string>
     <string name="settings_toggle_sharp_corners_label">Góc vuông</string>
     <string name="settings_toggle_sharp_corners_desc">Vuông hóa các thẻ, hộp thoại và nút</string>
@@ -889,7 +889,7 @@
     <string name="settings_section_signing">Đang ký</string>
     <string name="settings_section_strip_libs">Tách thư viện</string>
     <string name="settings_toggle_developer_options_label">Tùy chọn nhà phát triển</string>
-    <string name="settings_toggle_developer_options_desc">Dành cho nhà phát triển bản vá. Mở khóa bộ tùy chọn quy trình làm việc để xây dựng và kiểm thử bản vá (xem tài liệu để biết danh sách đầy đủ). Hiện tại, đó là trỏ nguồn cục bộ vào một thư mục để Morphe luôn tải tệp .mpp mới nhất của nó</string>
+    <string name="settings_toggle_developer_options_desc">Dành cho nhà phát triển bản vá. Mở khóa bộ tùy chọn quy trình làm việc để xây dựng và kiểm thử bản vá (xem tài liệu để biết danh sách đầy đủ). Hiện tại, đó là trỏ nguồn cục bộ vào một thư mục để AutoMorphe luôn tải tệp .mpp mới nhất của nó</string>
     <string name="settings_dev_validate_label">Xác thực dấu vân tay</string>
     <string name="settings_dev_validate_desc">Xác thực rằng mỗi match() chỉ khớp với một phương thức (vá chậm hơn, dùng để kiểm tra bản vá)</string>
     <string name="settings_dev_verify_sdk_label">Xác minh Android SDK</string>
@@ -920,10 +920,10 @@
     <string name="settings_original_apks_kept_title">Các APK gốc đã giữ lại</string>
     <string name="settings_original_apks_open_button">Mở thư mục</string>
     <string name="settings_original_apks_confirm_title">Xóa các APK gốc đã lưu?</string>
-    <string name="settings_original_apks_confirm_message">Thao tác này sẽ xóa mọi APK gốc mà Morphe đã lưu. Việc vá lại ứng dụng sẽ cần APK đó một lần nữa</string>
+    <string name="settings_original_apks_confirm_message">Thao tác này sẽ xóa mọi APK gốc mà AutoMorphe đã lưu. Việc vá lại ứng dụng sẽ cần APK đó một lần nữa</string>
     <string name="settings_section_adb_install">ADB &amp; Cài đặt</string>
     <string name="settings_toggle_auto_start_adb_label">Tự động khởi động ADB</string>
-    <string name="settings_toggle_auto_start_adb_desc">Khởi chạy daemon ADB khi mở ứng dụng để theo dõi các thiết bị đã kết nối. Khi tắt, Morphe không bao giờ khởi động máy chủ và các tính năng cài đặt/đẩy tệp bị vô hiệu hóa</string>
+    <string name="settings_toggle_auto_start_adb_desc">Khởi chạy daemon ADB khi mở ứng dụng để theo dõi các thiết bị đã kết nối. Khi tắt, AutoMorphe không bao giờ khởi động máy chủ và các tính năng cài đặt/đẩy tệp bị vô hiệu hóa</string>
     <string name="settings_toggle_auto_install_label">Tự động cài đặt sau khi vá</string>
     <string name="settings_toggle_auto_install_desc">Tự động cài đặt hoặc gắn các ứng dụng đã vá trên thiết bị ADB được chọn sau khi quá trình vá hoàn tất</string>
     <string name="settings_section_storage">Bộ nhớ &amp; bộ nhớ đệm</string>
@@ -971,8 +971,8 @@
     <string name="settings_signing_picker_title">Chọn kho khóa</string>
     <string name="settings_signing_not_found">Không tìm thấy kho khóa, việc vá sẽ thất bại cho đến khi bạn khôi phục, chọn kho khóa khác hoặc đặt lại</string>
     <string name="settings_signing_invalid_file_type">Loại tệp không hợp lệ. Dự kiến: %1$s</string>
-    <string name="settings_signing_using_default">Đang dùng kho khóa mặc định của Morphe tại %1$s</string>
-    <string name="settings_signing_will_create_default">Sẽ tạo kho khóa mặc định của Morphe tại %1$s</string>
+    <string name="settings_signing_using_default">Đang dùng kho khóa mặc định của AutoMorphe tại %1$s</string>
+    <string name="settings_signing_will_create_default">Sẽ tạo kho khóa mặc định của AutoMorphe tại %1$s</string>
     <string name="settings_signing_keystore_password_label">Mật khẩu kho khóa</string>
     <string name="settings_signing_key_alias_label">Bí danh khóa</string>
     <string name="settings_signing_key_password_label">Mật khẩu khóa</string>

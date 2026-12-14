@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Common Components -->
-    <string name="morphe_logo_content_description">Morphe лого</string>
+    <string name="morphe_logo_content_description">AutoMorphe лого</string>
     <string name="dismiss">Хаах</string>
     <string name="ok">ОК</string>
     <string name="retry">Дахин оролдох</string>
@@ -216,8 +216,8 @@
     <string name="home_app_row_not_on_device">Энэ төхөөрөмж дээр байхгүй</string>
     <string name="home_app_row_on_device">Төхөөрөмж дээр байна</string>
     <string name="home_app_row_on_device_with_version">Төхөөрөмж дээр байна · v%1$s</string>
-    <string name="home_app_row_on_device_not_signed">Төхөөрөмж дээр · Morphe-гаар гарын үсэг зурсангүй</string>
-    <string name="home_app_row_on_device_with_version_not_signed">Төхөөрөмж дээр · v%1$s · Morphe-гаар гарын үсэг зурсангүй</string>
+    <string name="home_app_row_on_device_not_signed">Төхөөрөмж дээр · AutoMorphe-гаар гарын үсэг зурсангүй</string>
+    <string name="home_app_row_on_device_with_version_not_signed">Төхөөрөмж дээр · v%1$s · AutoMorphe-гаар гарын үсэг зурсангүй</string>
     <string name="home_app_row_update_available_badge">Шинэчлэлт боломжтой</string>
     <string name="home_app_row_modified_badge">Өөрчилсөн</string>
     <string name="home_app_row_apk_missing_badge">APK файл байхгүй</string>
@@ -615,8 +615,8 @@
     <string name="source_error_failed_to_load">Ачаалахад алдаа гарлаа</string>
     <string name="source_error_github_pat_required">Pull request-ийн эх сурвалжийг татаж авахын тулд GitHub PAT шаардлагатай</string>
     <string name="source_error_pr_no_artifact">Pull request-д ямар нэгэн artifact олдсонгүй</string>
-    <string name="source_error_patcher_incompatible">Энэхүү сурвалж нь %1$s патчерт зориулагдсан боловч Morphe %2$s хувилбарт %3$s патчер багтсан байна. Үүнийг ашиглахын тулд Morphe-ийг шинэчилнэ үү</string>
-    <string name="source_error_bundle_linkage">Энэхүү эх сурвалж нь Morphe %1$s-тэй ажиллахгүй байна: %2$s-ийг ачаалж чадсангүй. Зохиогч нь шинэчлэх шаардлагатай байж магадгүй</string>
+    <string name="source_error_patcher_incompatible">Энэхүү сурвалж нь %1$s патчерт зориулагдсан боловч AutoMorphe %2$s хувилбарт %3$s патчер багтсан байна. Үүнийг ашиглахын тулд AutoMorphe-ийг шинэчилнэ үү</string>
+    <string name="source_error_bundle_linkage">Энэхүү эх сурвалж нь AutoMorphe %1$s-тэй ажиллахгүй байна: %2$s-ийг ачаалж чадсангүй. Зохиогч нь шинэчлэх шаардлагатай байж магадгүй</string>
     <string name="version_label_local">Локал</string>
     <string name="add_source">Эх сурвалж нэмэх</string>
     <string name="source_sheet_title">Патчийн эх сурвалжууд</string>
@@ -764,7 +764,7 @@
     <string name="device_indicator_no_device">Төхөөрөмж олдохгүй байна</string>
     <string name="device_indicator_details_description">Төхөөрөмжийн дэлгэрэнгүй</string>
     <string name="device_indicator_adb_is_off_title">ADB унтраалттай байна</string>
-    <string name="device_indicator_adb_is_off_subtitle">Morphe холбогдсон төхөөрөмжүүдийг хянахгүй байна</string>
+    <string name="device_indicator_adb_is_off_subtitle">AutoMorphe холбогдсон төхөөрөмжүүдийг хянахгүй байна</string>
     <string name="device_indicator_adb_not_found_title">ADB олдоогүй</string>
     <string name="device_indicator_adb_not_found_subtitle">Android SDK Platform Tools суулгана уу</string>
     <string name="device_indicator_no_devices_title">Ямар ч төхөөрөмж илрээгүй</string>
@@ -793,10 +793,10 @@
     <string name="update_banner_verifying">Шинэчлэлийг шалгаж байна · v%1$s</string>
     <string name="update_banner_verifying_subtitle">Татаж авсан багцыг шалгаж байна…</string>
     <string name="update_banner_ready">Шинэчлэл бэлэн боллоо · v%1$s</string>
-    <string name="update_banner_ready_subtitle">Шинэчлэлийг дуусгахын тулд Morphe Desktop-ыг дахин ачаална уу</string>
+    <string name="update_banner_ready_subtitle">Шинэчлэлийг дуусгахын тулд AutoMorphe-ыг дахин ачаална уу</string>
     <string name="update_banner_ready_patching_subtitle">Дахин ачаалахаас өмнө нөхөх ажлыг дуусгана уу</string>
     <string name="update_banner_applying">Шинэчлэл суулгаж байна · v%1$s</string>
-    <string name="update_banner_applying_subtitle">Morphe Desktop-ыг дахин ачаалж байна…</string>
+    <string name="update_banner_applying_subtitle">AutoMorphe-ыг дахин ачаалж байна…</string>
     <string name="update_banner_failed">Шинэчлэл амжилтгүй боллоо</string>
     <string name="update_banner_restart_button">Одоо дахин ачаалах</string>
     <string name="update_banner_open_releases">Хувилбаруудыг нээх</string>
@@ -845,8 +845,8 @@
     <string name="settings_theme_dark">Харанхуй</string>
     <string name="settings_theme_amoled">Амолед</string>
     <string name="settings_appearance_color_style">Өнгөний загвар</string>
-    <string name="settings_appearance_color_style_description">Morphe-ийн өнгөний палитт эсвэл саарал өнгийн монохром загвар</string>
-    <string name="settings_appearance_style_morphe">Morphe</string>
+    <string name="settings_appearance_color_style_description">AutoMorphe-ийн өнгөний палитт эсвэл саарал өнгийн монохром загвар</string>
+    <string name="settings_appearance_style_morphe">AutoMorphe</string>
     <string name="settings_appearance_monochrome">Монохром</string>
     <string name="settings_toggle_sharp_corners_label">Хурц булангуй</string>
     <string name="settings_toggle_sharp_corners_desc">Картууд, диалог болон товчнуудын булангуудыг хурц болгох</string>
@@ -889,7 +889,7 @@
     <string name="settings_section_signing">Гарын үсэг зурах</string>
     <string name="settings_section_strip_libs">Сангуудыг цэвэрлэх</string>
     <string name="settings_toggle_developer_options_label">Хөгжүүлэгчийн сонголтууд</string>
-    <string name="settings_toggle_developer_options_desc">Патч хөгжүүлэгчдэд зориулсан. Патч угсрах, турших ажлын урсгалын сонголтуудыг нээнэ (бүтэн жагсаалтыг баримт бичгээс үзнэ үү). Одоогоор энэ нь локал эх сурвалжийг хавтсанд зааж, Morphe үргэлж хамгийн сүүлийн .mpp файлыг ачаалах боломжийг олгоно</string>
+    <string name="settings_toggle_developer_options_desc">Патч хөгжүүлэгчдэд зориулсан. Патч угсрах, турших ажлын урсгалын сонголтуудыг нээнэ (бүтэн жагсаалтыг баримт бичгээс үзнэ үү). Одоогоор энэ нь локал эх сурвалжийг хавтсанд зааж, AutoMorphe үргэлж хамгийн сүүлийн .mpp файлыг ачаалах боломжийг олгоно</string>
     <string name="settings_dev_validate_label">Хурууны хээний баталгаажуулалт</string>
     <string name="settings_dev_validate_desc">match() бүр зөвхөн нэг функцтэй тохирч байгааг шалгах (патчлах хугацаа удааширна, патчыг туршихад зориулагдсан)</string>
     <string name="settings_dev_verify_sdk_label">Android SDK шалгалт</string>
@@ -920,10 +920,10 @@
     <string name="settings_original_apks_kept_title">Хадгалсан эх APK-нууд</string>
     <string name="settings_original_apks_open_button">Хавтсаг нээх</string>
     <string name="settings_original_apks_confirm_title">Хадгалсан эх APK-уудыг устгах уу?</string>
-    <string name="settings_original_apks_confirm_message">Энэ нь Morphe-ийн хадгалсан бүх эх APK-уудыг устгана. Аппликейшнийг дахин патчихэд APK файл дахин шаардлагатай болно</string>
+    <string name="settings_original_apks_confirm_message">Энэ нь AutoMorphe-ийн хадгалсан бүх эх APK-уудыг устгана. Аппликейшнийг дахин патчихэд APK файл дахин шаардлагатай болно</string>
     <string name="settings_section_adb_install">ADB &amp; Суурилуулалт</string>
     <string name="settings_toggle_auto_start_adb_label">ADB-г автоматаар эхлүүлэх</string>
-    <string name="settings_toggle_auto_start_adb_desc">Холбогдсон төхөөрөмжүүдийг хянахын тулд эхлүүлэх үед ADB daemon-ыг ажиллуулна. Унтраалттай үед Morphe сервер эхлүүлэхгүй бөгөөд суулгах/push функцууд идэвхгүй болно</string>
+    <string name="settings_toggle_auto_start_adb_desc">Холбогдсон төхөөрөмжүүдийг хянахын тулд эхлүүлэх үед ADB daemon-ыг ажиллуулна. Унтраалттай үед AutoMorphe сервер эхлүүлэхгүй бөгөөд суулгах/push функцууд идэвхгүй болно</string>
     <string name="settings_toggle_auto_install_label">Патлаပြီး автоматаар суурилуулах</string>
     <string name="settings_toggle_auto_install_desc">Патлах үйл явц дууссаны дараа сонгосон ADB төхөөрөмж дээр патлагдсан апп-уудыг автоматаар суурилуулах эсвэл mount хийнэ</string>
     <string name="settings_section_storage">Хадгалах &amp; кэш</string>
@@ -971,8 +971,8 @@
     <string name="settings_signing_picker_title">Keystore-оо сонгоно уу</string>
     <string name="settings_signing_not_found">Keystore олдсонгүй, та үүнийг сэргээх, өөрыг нь сонгох эсвэл шинэчлэх хүртэл патчилах үйлдэл амжилтгүй болно</string>
     <string name="settings_signing_invalid_file_type">Файлын төрөл буруу байна. Хүлээгдэж буй төрөл: %1$s</string>
-    <string name="settings_signing_using_default">Morphe-ийн үндсэн keystore-ийг %1$s хаягаас ашиглаж байна</string>
-    <string name="settings_signing_will_create_default">Morphe-ийн үндсэн keystore-ийг %1$s хаягаар үүсгэнэ</string>
+    <string name="settings_signing_using_default">AutoMorphe-ийн үндсэн keystore-ийг %1$s хаягаас ашиглаж байна</string>
+    <string name="settings_signing_will_create_default">AutoMorphe-ийн үндсэн keystore-ийг %1$s хаягаар үүсгэнэ</string>
     <string name="settings_signing_keystore_password_label">Keystore-ийн нууц үг</string>
     <string name="settings_signing_key_alias_label">Түлхүүрийн нэр</string>
     <string name="settings_signing_key_password_label">Түлхүүрийн нууц үг</string>

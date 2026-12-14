@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Common Components -->
-    <string name="morphe_logo_content_description">የMorphe አርማ</string>
+    <string name="morphe_logo_content_description">የAutoMorphe አርማ</string>
     <string name="dismiss">ዘጋ</string>
     <string name="ok">እሺ</string>
     <string name="retry">እንደገና ይሞክሩ</string>
@@ -216,8 +216,8 @@
     <string name="home_app_row_not_on_device">በዚህ መሳሪያ ላይ የለም</string>
     <string name="home_app_row_on_device">በመሳሪያው ላይ አለ</string>
     <string name="home_app_row_on_device_with_version">በመሳሪያው ላይ አለ · v%1$s</string>
-    <string name="home_app_row_on_device_not_signed">በመሳሪያው ላይ አለ · በMorphe ያልተፈረመ</string>
-    <string name="home_app_row_on_device_with_version_not_signed">በመሳሪያው ላይ አለ · v%1$s · በMorphe ያልተፈረመ</string>
+    <string name="home_app_row_on_device_not_signed">በመሳሪያው ላይ አለ · በAutoMorphe ያልተፈረመ</string>
+    <string name="home_app_row_on_device_with_version_not_signed">በመሳሪያው ላይ አለ · v%1$s · በAutoMorphe ያልተፈረመ</string>
     <string name="home_app_row_update_available_badge">ማሻሻያ ይገኛል</string>
     <string name="home_app_row_modified_badge">የተሻሻለ</string>
     <string name="home_app_row_apk_missing_badge">APK የለም</string>
@@ -615,8 +615,8 @@
     <string name="source_error_failed_to_load">ለመጫን አልተቻለም</string>
     <string name="source_error_github_pat_required">የፑል ሪኩዌስት ምንጮችን ለማውረድ የGitHub PAT ያስፈልጋል</string>
     <string name="source_error_pr_no_artifact">ለፑል ሪኩዌስቱ ምንም አርቲፋክቶች አልተገኙም</string>
-    <string name="source_error_patcher_incompatible">ይህ ምንጭ የተሰራው ለፓቸር %1$s ነው፣ ነገር ግን Morphe %2$s ፓቸር %3$sን ያካትታል። ለመጠቀም Morpheን ያዘምኑ</string>
-    <string name="source_error_bundle_linkage">ይህ ምንጭ ከ Morphe %1$s ጋር አይሰራም፦ %2$s መጫን አልቻለም። ጸሐፊው ሊያዘምነው ይኖር ይሆናል</string>
+    <string name="source_error_patcher_incompatible">ይህ ምንጭ የተሰራው ለፓቸር %1$s ነው፣ ነገር ግን AutoMorphe %2$s ፓቸር %3$sን ያካትታል። ለመጠቀም AutoMorpheን ያዘምኑ</string>
+    <string name="source_error_bundle_linkage">ይህ ምንጭ ከ AutoMorphe %1$s ጋር አይሰራም፦ %2$s መጫን አልቻለም። ጸሐፊው ሊያዘምነው ይኖር ይሆናል</string>
     <string name="version_label_local">ሎካል</string>
     <string name="add_source">ምንጭ አክል</string>
     <string name="source_sheet_title">የፓች ምንጮች</string>
@@ -764,7 +764,7 @@
     <string name="device_indicator_no_device">ምንም መሳሪያ የለም</string>
     <string name="device_indicator_details_description">የመሳሪያ ዝርዝሮች</string>
     <string name="device_indicator_adb_is_off_title">ADB ጠፍቷል</string>
-    <string name="device_indicator_adb_is_off_subtitle">Morphe የተገናኙ መሳሪያዎችን እየተከታተለ አይደለም</string>
+    <string name="device_indicator_adb_is_off_subtitle">AutoMorphe የተገናኙ መሳሪያዎችን እየተከታተለ አይደለም</string>
     <string name="device_indicator_adb_not_found_title">ADB አልተገኘም</string>
     <string name="device_indicator_adb_not_found_subtitle">Android SDK Platform Tools ይጫኑ</string>
     <string name="device_indicator_no_devices_title">ምንም መሳሪያዎች አልተገኙም</string>
@@ -793,10 +793,10 @@
     <string name="update_banner_verifying">የዘመና aggiornamento እየተረጋገጠ ነው · v%1$s</string>
     <string name="update_banner_verifying_subtitle">የወረደው ፓኬጅ እየተፈተሸ ነው…</string>
     <string name="update_banner_ready">ማዘመኛ ዝግጁ ነው · v%1$s</string>
-    <string name="update_banner_ready_subtitle">ማዘመኑን ለማጠናቀቅ Morphe Desktopን እንደገና ያስጀምሩ</string>
+    <string name="update_banner_ready_subtitle">ማዘመኑን ለማጠናቀቅ AutoMorpheን እንደገና ያስጀምሩ</string>
     <string name="update_banner_ready_patching_subtitle">እንደገና ከመጀመርዎ በፊት ማስተካከያውን ያጠናቅቁ</string>
     <string name="update_banner_applying">ማዘመኛ እየተጫነ ነው · v%1$s</string>
-    <string name="update_banner_applying_subtitle">Morphe Desktop እንደገና እየተጀመረ ነው…</string>
+    <string name="update_banner_applying_subtitle">AutoMorphe እንደገና እየተጀመረ ነው…</string>
     <string name="update_banner_failed">ማዘመን አልተሳካም</string>
     <string name="update_banner_restart_button">አሁን እንደገና አስጀምር</string>
     <string name="update_banner_open_releases">ልቀቶችን ክፈት</string>
@@ -845,8 +845,8 @@
     <string name="settings_theme_dark">ጨለማ</string>
     <string name="settings_theme_amoled">አሞሌድ</string>
     <string name="settings_appearance_color_style">የቀለም ስታይል</string>
-    <string name="settings_appearance_color_style_description">የተቀባ Morphe የዲዛይን ፓሌት ወይም ግሬይስኬል ሞኖክሮም ስታይል</string>
-    <string name="settings_appearance_style_morphe">Morphe</string>
+    <string name="settings_appearance_color_style_description">የተቀባ AutoMorphe የዲዛይን ፓሌት ወይም ግሬይስኬል ሞኖክሮም ስታይል</string>
+    <string name="settings_appearance_style_morphe">AutoMorphe</string>
     <string name="settings_appearance_monochrome">ሞኖክሮም</string>
     <string name="settings_toggle_sharp_corners_label">ሹል ማዕዘኖች</string>
     <string name="settings_toggle_sharp_corners_desc">ካርዶችን፣ የንግግር ሳጥኖችን እና ቁልፎችን ካሬ ማድረግ</string>
@@ -889,7 +889,7 @@
     <string name="settings_section_signing">ፊርማ</string>
     <string name="settings_section_strip_libs">ላይብረሪዎችን አስወግድ</string>
     <string name="settings_toggle_developer_options_label">የልማት አማራጮች</string>
-    <string name="settings_toggle_developer_options_desc">ለፓች አልሚዎች። ፓቾችን ለመገንባት እና ለመሞከር የሚያስችሉ የሥራ ፍሰት አማራጮችን ይከፍታል (ሙሉ ዝርዝሩን ለማየት ሰነዱን ይመልከቱ)። ለጊዜው፣ ይህ Morphe ሁልጊዜ አዲሱን .mpp እንዲጭን የአካባቢ ምንጭን ወደ ፎልደር መጠቆም ነው</string>
+    <string name="settings_toggle_developer_options_desc">ለፓች አልሚዎች። ፓቾችን ለመገንባት እና ለመሞከር የሚያስችሉ የሥራ ፍሰት አማራጮችን ይከፍታል (ሙሉ ዝርዝሩን ለማየት ሰነዱን ይመልከቱ)። ለጊዜው፣ ይህ AutoMorphe ሁልጊዜ አዲሱን .mpp እንዲጭን የአካባቢ ምንጭን ወደ ፎልደር መጠቆም ነው</string>
     <string name="settings_dev_validate_label">የጣት አሻራ ማረጋገጫ</string>
     <string name="settings_dev_validate_desc">እያንዳንዱ match() አንድ ዘዴ ብቻ እንደሚዛመድ ያረጋግጡ (ፓቺንግን ያዘገያል፣ ለፓች ሙከራ)</string>
     <string name="settings_dev_verify_sdk_label">የAndroid SDK ማረጋገጫ</string>
@@ -920,10 +920,10 @@
     <string name="settings_original_apks_kept_title">የተቀመጡ ኦሪጅናል APKዎች</string>
     <string name="settings_original_apks_open_button">ፎልደሩን ክፈት</string>
     <string name="settings_original_apks_confirm_title">የተያዙትን ዋና ዋና APKዎች ይሰርዙ?</string>
-    <string name="settings_original_apks_confirm_message">ይህ Morphe ያስቀመጣቸውን ሁሉንም ዋና ዋና APKዎች ይሰርዛል። መተግበሪያን እንደገና ፓች ለማድረግ APKው እንደገና ያስፈልጋል</string>
+    <string name="settings_original_apks_confirm_message">ይህ AutoMorphe ያስቀመጣቸውን ሁሉንም ዋና ዋና APKዎች ይሰርዛል። መተግበሪያን እንደገና ፓች ለማድረግ APKው እንደገና ያስፈልጋል</string>
     <string name="settings_section_adb_install">ADB እና ተከላ</string>
     <string name="settings_toggle_auto_start_adb_label">ADBን በራስ-ሰር አስጀምር</string>
-    <string name="settings_toggle_auto_start_adb_desc">የተገናኙ መሳሪያዎች ክትትል እንዲደረግባቸው ሲጀምር ADB daemon እንዲነሳ ያድርጉ። ሲጠፋ Morphe ሰርቨሩን በፍጹም አያስጀምረውም፣ እና የጫን/የላከ ባህሪያት አይሰሩም</string>
+    <string name="settings_toggle_auto_start_adb_desc">የተገናኙ መሳሪያዎች ክትትል እንዲደረግባቸው ሲጀምር ADB daemon እንዲነሳ ያድርጉ። ሲጠፋ AutoMorphe ሰርቨሩን በፍጹም አያስጀምረውም፣ እና የጫን/የላከ ባህሪያት አይሰሩም</string>
     <string name="settings_toggle_auto_install_label">ከፓች በኋላ በራስ-ሰር ይጫን</string>
     <string name="settings_toggle_auto_install_desc">ፓች ማድረግ ሲጠናቀቅ ፓች የተደረጉ አፖችን በተመረጠው የADB መሣሪያ ላይ በራስ-ሰር ይጫን ወይም ይግጠም</string>
     <string name="settings_section_storage">ማከማቻ እና ካሼ</string>
@@ -971,8 +971,8 @@
     <string name="settings_signing_picker_title">Keystore ይምረጡ</string>
     <string name="settings_signing_not_found">Keystore አልተገኘም፣ እስኪመልሱት፣ ሌላ እስኪመርጡ ወይም እስኪያድሱት ድረስ ፓቺንግ አልተሳካም</string>
     <string name="settings_signing_invalid_file_type">የፋይል ዓይነት ስህተት ነው። የሚጠበቀው: %1$s</string>
-    <string name="settings_signing_using_default">የMorphe ነባር የቁልፍ ማከማቻ በ %1$s ጥቅም ላይ እየዋለ ነው</string>
-    <string name="settings_signing_will_create_default">የMorphe ነባር የቁልፍ ማከማቻ በ %1$s ላይ ይፈጠራል</string>
+    <string name="settings_signing_using_default">የAutoMorphe ነባር የቁልፍ ማከማቻ በ %1$s ጥቅም ላይ እየዋለ ነው</string>
+    <string name="settings_signing_will_create_default">የAutoMorphe ነባር የቁልፍ ማከማቻ በ %1$s ላይ ይፈጠራል</string>
     <string name="settings_signing_keystore_password_label">የቁልፍ ማከማቻ የይለፍ ቃል</string>
     <string name="settings_signing_key_alias_label">የቁልፍ ቅጽል ስም</string>
     <string name="settings_signing_key_password_label">የቁልፍ የይለፍ ቃል</string>

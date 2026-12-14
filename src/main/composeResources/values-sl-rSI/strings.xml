@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Common Components -->
-    <string name="morphe_logo_content_description">Logotip Morphe</string>
+    <string name="morphe_logo_content_description">Logotip AutoMorphe</string>
     <string name="dismiss">Zapri</string>
     <string name="ok">V redu</string>
     <string name="retry">Poskusi znova</string>
@@ -216,8 +216,8 @@
     <string name="home_app_row_not_on_device">Ni na tej napravi</string>
     <string name="home_app_row_on_device">Na napravi</string>
     <string name="home_app_row_on_device_with_version">Na napravi · v%1$s</string>
-    <string name="home_app_row_on_device_not_signed">Na napravi · ni podpisano z Morphe</string>
-    <string name="home_app_row_on_device_with_version_not_signed">Na napravi · v%1$s · ni podpisano z Morphe</string>
+    <string name="home_app_row_on_device_not_signed">Na napravi · ni podpisano z AutoMorphe</string>
+    <string name="home_app_row_on_device_with_version_not_signed">Na napravi · v%1$s · ni podpisano z AutoMorphe</string>
     <string name="home_app_row_update_available_badge">Na voljo je posodobitev</string>
     <string name="home_app_row_modified_badge">Spremenjeno</string>
     <string name="home_app_row_apk_missing_badge">APK manjka</string>
@@ -615,8 +615,8 @@
     <string name="source_error_failed_to_load">Nalaganje ni uspelo</string>
     <string name="source_error_github_pat_required">GitHub PAT je potreben za prenos virov pull requesta</string>
     <string name="source_error_pr_no_artifact">Za pull request ni bilo najdenih artefaktov</string>
-    <string name="source_error_patcher_incompatible">Ta vir je izdelan za popravek %1$s, vendar Morphe %2$s vključuje popravek %3$s. Posodobite Morphe za uporabo</string>
-    <string name="source_error_bundle_linkage">Ta vir ne deluje z Morphe %1$s: ni moglo naložiti %2$s. Avtor ga morda mora posodobiti</string>
+    <string name="source_error_patcher_incompatible">Ta vir je izdelan za popravek %1$s, vendar AutoMorphe %2$s vključuje popravek %3$s. Posodobite AutoMorphe za uporabo</string>
+    <string name="source_error_bundle_linkage">Ta vir ne deluje z AutoMorphe %1$s: ni moglo naložiti %2$s. Avtor ga morda mora posodobiti</string>
     <string name="version_label_local">Lokalno</string>
     <string name="add_source">Dodaj vir</string>
     <string name="source_sheet_title">Viri popravkov</string>
@@ -764,7 +764,7 @@
     <string name="device_indicator_no_device">Ni naprave</string>
     <string name="device_indicator_details_description">Podrobnosti naprave</string>
     <string name="device_indicator_adb_is_off_title">ADB je izklopljen</string>
-    <string name="device_indicator_adb_is_off_subtitle">Morphe ne spremlja povezanih naprav</string>
+    <string name="device_indicator_adb_is_off_subtitle">AutoMorphe ne spremlja povezanih naprav</string>
     <string name="device_indicator_adb_not_found_title">ADB ni najden</string>
     <string name="device_indicator_adb_not_found_subtitle">Namestite Android SDK Platform Tools</string>
     <string name="device_indicator_no_devices_title">Ni zaznanih naprav</string>
@@ -793,10 +793,10 @@
     <string name="update_banner_verifying">Preverjanje posodobitve · v%1$s</string>
     <string name="update_banner_verifying_subtitle">Preverjanje prenesenega paketa…</string>
     <string name="update_banner_ready">Posodobitev je pripravljena · v%1$s</string>
-    <string name="update_banner_ready_subtitle">Ponovno zaščite Morphe Desktop, da dokončate posodobitev</string>
+    <string name="update_banner_ready_subtitle">Ponovno zaščite AutoMorphe, da dokončate posodobitev</string>
     <string name="update_banner_ready_patching_subtitle">Pred ponovnim pomlkanjem dokončajte krepitev</string>
     <string name="update_banner_applying">Nameščanje posodobitve · v%1$s</string>
-    <string name="update_banner_applying_subtitle">Ponovni zagon Morphe Desktop…</string>
+    <string name="update_banner_applying_subtitle">Ponovni zagon AutoMorphe…</string>
     <string name="update_banner_failed">Posodobitev ni uspela</string>
     <string name="update_banner_restart_button">Ponovni zagon zdaj</string>
     <string name="update_banner_open_releases">Odpri izdaje</string>
@@ -845,8 +845,8 @@
     <string name="settings_theme_dark">Temna</string>
     <string name="settings_theme_amoled">Amoled</string>
     <string name="settings_appearance_color_style">Slog barv</string>
-    <string name="settings_appearance_color_style_description">Barvna paleta Morphe ali grayscale monokromski slog</string>
-    <string name="settings_appearance_style_morphe">Morphe</string>
+    <string name="settings_appearance_color_style_description">Barvna paleta AutoMorphe ali grayscale monokromski slog</string>
+    <string name="settings_appearance_style_morphe">AutoMorphe</string>
     <string name="settings_appearance_monochrome">Enobarvno</string>
     <string name="settings_toggle_sharp_corners_label">Ostri vogali</string>
     <string name="settings_toggle_sharp_corners_desc">Kartice, pogovorna okna in gumbe naredi pravo kotne</string>
@@ -889,7 +889,7 @@
     <string name="settings_section_signing">Podpisovanje</string>
     <string name="settings_section_strip_libs">Odstrani knjižnice</string>
     <string name="settings_toggle_developer_options_label">Možnosti za razvijalce</string>
-    <string name="settings_toggle_developer_options_desc">Za razvijalce popravkov. Odkleni nabor možnosti dela za ustvarjanje in testiranje popravkov (celoten seznam je v dokumentaciji). Za zdaj to pomeni usmerjanje lokalnega vira na mapo, tako da Morphe vedno naloži njegov najnovejši .mpp</string>
+    <string name="settings_toggle_developer_options_desc">Za razvijalce popravkov. Odkleni nabor možnosti dela za ustvarjanje in testiranje popravkov (celoten seznam je v dokumentaciji). Za zdaj to pomeni usmerjanje lokalnega vira na mapo, tako da AutoMorphe vedno naloži njegov najnovejši .mpp</string>
     <string name="settings_dev_validate_label">Kvalifikacija odtiska</string>
     <string name="settings_dev_validate_desc">Preveri, da vsak match() ustreza samo eni metodi (počasnejše zakrpanje, za testiranje zakrp)</string>
     <string name="settings_dev_verify_sdk_label">Preverjanje Android SDK</string>
@@ -920,10 +920,10 @@
     <string name="settings_original_apks_kept_title">Ohranjeni izvirni APK</string>
     <string name="settings_original_apks_open_button">Odpri mapo</string>
     <string name="settings_original_apks_confirm_title">Izbrisati ohranjene izvirne APK?</string>
-    <string name="settings_original_apks_confirm_message">To bo izbrisalo vsak izvirni APK, ki ga je Morphe ohranil. Za ponovno zakrpitev aplikacije bo APK ponovno potreben</string>
+    <string name="settings_original_apks_confirm_message">To bo izbrisalo vsak izvirni APK, ki ga je AutoMorphe ohranil. Za ponovno zakrpitev aplikacije bo APK ponovno potreben</string>
     <string name="settings_section_adb_install">ADB &amp; Namestitev</string>
     <string name="settings_toggle_auto_start_adb_label">Samodejni zagon ADB</string>
-    <string name="settings_toggle_auto_start_adb_desc">Ob zagonu zaženi ozadnji program ADB, da se povezane naprave spremljajo. Ko je izklopljeno, Morphe nikoli ne zažene strežnika, funkciji nameščanja in pošiljanja pa sta onemogočeni</string>
+    <string name="settings_toggle_auto_start_adb_desc">Ob zagonu zaženi ozadnji program ADB, da se povezane naprave spremljajo. Ko je izklopljeno, AutoMorphe nikoli ne zažene strežnika, funkciji nameščanja in pošiljanja pa sta onemogočeni</string>
     <string name="settings_toggle_auto_install_label">Samodejna namestitev po popravku</string>
     <string name="settings_toggle_auto_install_desc">Samodejno namesti ali priklopi popravljene aplikacije na izbrano ADB napravo, ko se popravek zaključi</string>
     <string name="settings_section_storage">Shranjevanje &amp; predpomnilnik</string>
@@ -971,8 +971,8 @@
     <string name="settings_signing_picker_title">Izberi shrambo ključev</string>
     <string name="settings_signing_not_found">Shramba ključev ni najdena; popravljanje bo spodletelo, dokler je ne obnovite, izberete drugo ali jo ponastavite</string>
     <string name="settings_signing_invalid_file_type">Neveljavna vrsta datoteke. Pričakovano: %1$s</string>
-    <string name="settings_signing_using_default">Uporablja se privzeta shramba ključev Morphe v %1$s</string>
-    <string name="settings_signing_will_create_default">Privzeta shramba ključev Morphe bo ustvarjena v %1$s</string>
+    <string name="settings_signing_using_default">Uporablja se privzeta shramba ključev AutoMorphe v %1$s</string>
+    <string name="settings_signing_will_create_default">Privzeta shramba ključev AutoMorphe bo ustvarjena v %1$s</string>
     <string name="settings_signing_keystore_password_label">Geslo shrambe ključev</string>
     <string name="settings_signing_key_alias_label">Alias ključa</string>
     <string name="settings_signing_key_password_label">Geslo ključa</string>

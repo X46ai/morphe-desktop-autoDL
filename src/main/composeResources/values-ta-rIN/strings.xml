@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Common Components -->
-    <string name="morphe_logo_content_description">Morphe லோகோ</string>
+    <string name="morphe_logo_content_description">AutoMorphe லோகோ</string>
     <string name="dismiss">தள்ளு</string>
     <string name="ok">சரி</string>
     <string name="retry">மீண்டும் முயற்சிக்கவும்</string>
@@ -216,8 +216,8 @@
     <string name="home_app_row_not_on_device">இந்த சாதனத்தில் இல்லை</string>
     <string name="home_app_row_on_device">சாதனத்தில் உள்ளது</string>
     <string name="home_app_row_on_device_with_version">சாதனத்தில் உள்ளது · v%1$s</string>
-    <string name="home_app_row_on_device_not_signed">சாதனத்தில் உள்ளது · Morphe-லால் கையொப்பமிடப்படவில்லை</string>
-    <string name="home_app_row_on_device_with_version_not_signed">சாதனத்தில் உள்ளது · v%1$s · Morphe-லால் கையொப்பமிடப்படவில்லை</string>
+    <string name="home_app_row_on_device_not_signed">சாதனத்தில் உள்ளது · AutoMorphe-லால் கையொப்பமிடப்படவில்லை</string>
+    <string name="home_app_row_on_device_with_version_not_signed">சாதனத்தில் உள்ளது · v%1$s · AutoMorphe-லால் கையொப்பமிடப்படவில்லை</string>
     <string name="home_app_row_update_available_badge">புதுப்பிப்பு கிடைக்கிறது</string>
     <string name="home_app_row_modified_badge">மாற்றப்பட்டது</string>
     <string name="home_app_row_apk_missing_badge">APK விடுபட்டுள்ளது</string>
@@ -614,8 +614,8 @@
     <string name="source_error_failed_to_load">ஏற்றுவதில் தோல்வி</string>
     <string name="source_error_github_pat_required">புல் ரிக்வெஸ்ட் மூலங்களை பதிவிறக்க GitHub PAT தேவை</string>
     <string name="source_error_pr_no_artifact">புல் ரிக்வெஸ்ட்டிற்கு எந்த ஆர்டிஃபாக்ட்களும் கண்டறியப்படவில்லை</string>
-    <string name="source_error_patcher_incompatible">இந்த மூல ஆதாரம் பேட்சர் %1$s க்காக உருவாக்கப்பட்டது, ஆனால் Morphe %2$s இல் பேட்சர் %3$s உள்ளது. இதைப் பயன்படுத்த Morphe-ஐப் புதுப்பிக்கவும்</string>
-    <string name="source_error_bundle_linkage">இந்த ஆதாரம் Morphe %1$s உடன் வேலை செய்யவில்லை: இதால் %2$s-ஐ ஏற்ற முடியவில்லை. இதன் ஆசிரியருக்கு இதை மேம்படுத்த வேண்டியிருக்கலாம்</string>
+    <string name="source_error_patcher_incompatible">இந்த மூல ஆதாரம் பேட்சர் %1$s க்காக உருவாக்கப்பட்டது, ஆனால் AutoMorphe %2$s இல் பேட்சர் %3$s உள்ளது. இதைப் பயன்படுத்த AutoMorphe-ஐப் புதுப்பிக்கவும்</string>
+    <string name="source_error_bundle_linkage">இந்த ஆதாரம் AutoMorphe %1$s உடன் வேலை செய்யவில்லை: இதால் %2$s-ஐ ஏற்ற முடியவில்லை. இதன் ஆசிரியருக்கு இதை மேம்படுத்த வேண்டியிருக்கலாம்</string>
     <string name="version_label_local">உள்ளூர்</string>
     <string name="add_source">மூலத்தைச் சேர்க்கவும்</string>
     <string name="source_sheet_title">பேட்ச் மூலங்கள்</string>
@@ -763,7 +763,7 @@
     <string name="device_indicator_no_device">சாதனம் இல்லை</string>
     <string name="device_indicator_details_description">சாதன விவரங்கள்</string>
     <string name="device_indicator_adb_is_off_title">ADB ஆஃப் செய்யப்பட்டுள்ளது</string>
-    <string name="device_indicator_adb_is_off_subtitle">Morphe இணைக்கப்பட்ட சாதனங்களைக் கண்காணிக்கவில்லை</string>
+    <string name="device_indicator_adb_is_off_subtitle">AutoMorphe இணைக்கப்பட்ட சாதனங்களைக் கண்காணிக்கவில்லை</string>
     <string name="device_indicator_adb_not_found_title">ADB காணப்படவில்லை</string>
     <string name="device_indicator_adb_not_found_subtitle">Android SDK Platform Tools-ஐ நிறுவவும்</string>
     <string name="device_indicator_no_devices_title">சாதனங்கள் எதுவும் கண்டறியப்படவில்லை</string>
@@ -792,10 +792,10 @@
     <string name="update_banner_verifying">புதுப்பிப்பு சரிபார்க்கப்படுகிறது · v%1$s</string>
     <string name="update_banner_verifying_subtitle">பதிவிறக்கப்பட்ட தொகுப்பு சரிபார்க்கப்படுகிறது…</string>
     <string name="update_banner_ready">புதுப்பிப்பு தயாராக உள்ளது · v%1$s</string>
-    <string name="update_banner_ready_subtitle">புதுப்பிப்பை முடிக்க Morphe Desktop-ஐ மீண்டும் தொடங்கவும்</string>
+    <string name="update_banner_ready_subtitle">புதுப்பிப்பை முடிக்க AutoMorphe-ஐ மீண்டும் தொடங்கவும்</string>
     <string name="update_banner_ready_patching_subtitle">மீண்டும் தொடங்குவதற்கு முன் பேட்ச் செய்வதை முடிக்கவும்</string>
     <string name="update_banner_applying">புதுப்பிப்பு நிறுவப்படுகிறது · v%1$s</string>
-    <string name="update_banner_applying_subtitle">Morphe Desktop மீண்டும் தொடங்கப்படுகிறது…</string>
+    <string name="update_banner_applying_subtitle">AutoMorphe மீண்டும் தொடங்கப்படுகிறது…</string>
     <string name="update_banner_failed">புதுப்பிப்பு தோல்வியுற்றது</string>
     <string name="update_banner_restart_button">இப்போதே மீண்டும் தொடங்கவும்</string>
     <string name="update_banner_open_releases">வெளியீடுகளைத் திறக்கவும்</string>
@@ -844,8 +844,8 @@
     <string name="settings_theme_dark">இருண்டது</string>
     <string name="settings_theme_amoled">அமோலெட்</string>
     <string name="settings_appearance_color_style">நிற ஸ்டைல்</string>
-    <string name="settings_appearance_color_style_description">Tinted Morphe பலகைய அல்லது கிரேஸ்கேல் மோனோக்ரோம் ஸ்டைல்</string>
-    <string name="settings_appearance_style_morphe">Morphe</string>
+    <string name="settings_appearance_color_style_description">Tinted AutoMorphe பலகைய அல்லது கிரேஸ்கேல் மோனோக்ரோம் ஸ்டைல்</string>
+    <string name="settings_appearance_style_morphe">AutoMorphe</string>
     <string name="settings_appearance_monochrome">ஒற்றை நிறம்</string>
     <string name="settings_toggle_sharp_corners_label">கூர்மையான மூலைகள்</string>
     <string name="settings_toggle_sharp_corners_desc">கார்டுகள், உரையாடல்கள் மற்றும் பொத்தான்களை சதுரமாக்குங்கள்</string>
@@ -888,7 +888,7 @@
     <string name="settings_section_signing">கையொப்பமிடல்</string>
     <string name="settings_section_strip_libs">லைப்ஸை நீக்குதல்</string>
     <string name="settings_toggle_developer_options_label">டெவலப்பர் விருப்பங்கள்</string>
-    <string name="settings_toggle_developer_options_desc">பேட்ச் டெவலப்பர்களுக்காக. பேட்ச்களை உருவாக்குவதற்கும் மற்றும் சோதனை செய்வதற்கும் தேவையான பணிப்பாய்வு விருப்பங்களின் தொகுப்பை இது திறக்கிறது (முழு பட்டியலுக்கு ஆவணங்களைப் பார்க்கவும்). தற்போது, Morphe எப்போதும் அதன் புதிய .mpp கோப்பை ஏற்றும் வகையில் ஒரு லோக்கல் சோர்ஸை ஃபோல்டரில் குறிப்பிடுவது இதில் அடங்கும்</string>
+    <string name="settings_toggle_developer_options_desc">பேட்ச் டெவலப்பர்களுக்காக. பேட்ச்களை உருவாக்குவதற்கும் மற்றும் சோதனை செய்வதற்கும் தேவையான பணிப்பாய்வு விருப்பங்களின் தொகுப்பை இது திறக்கிறது (முழு பட்டியலுக்கு ஆவணங்களைப் பார்க்கவும்). தற்போது, AutoMorphe எப்போதும் அதன் புதிய .mpp கோப்பை ஏற்றும் வகையில் ஒரு லோக்கல் சோர்ஸை ஃபோல்டரில் குறிப்பிடுவது இதில் அடங்கும்</string>
     <string name="settings_dev_validate_label">கைரேகை சரிபார்ப்பு</string>
     <string name="settings_dev_validate_desc">ஒவ்வொரு match()-உம் ஒரு மெத்தடை மட்டுமே பொருத்துகிறது என்பதை சரிபார்க்கவும் (மெதுவான பேட்ச்சிங், பேட்ச் சோதனைக்காக)</string>
     <string name="settings_dev_verify_sdk_label">Android SDK சரிபார்ப்பு</string>
@@ -919,10 +919,10 @@
     <string name="settings_original_apks_kept_title">வைக்கப்பட்ட அசல் APK-கள்</string>
     <string name="settings_original_apks_open_button">கோப்புறையைத் திறக்கவும்</string>
     <string name="settings_original_apks_confirm_title">சேமிக்கப்பட்ட அசல் APK-களை நீக்க வேண்டுமா?</string>
-    <string name="settings_original_apks_confirm_message">Morphe சேமித்து வைத்திருக்கும் அனைத்து அசல் APK-களும் இதன் மூலம் நீக்கப்படும். ஒரு செயலியை மீண்டும் பேட்ச் செய்ய அதன் APK மீண்டும் தேவைப்படும்</string>
+    <string name="settings_original_apks_confirm_message">AutoMorphe சேமித்து வைத்திருக்கும் அனைத்து அசல் APK-களும் இதன் மூலம் நீக்கப்படும். ஒரு செயலியை மீண்டும் பேட்ச் செய்ய அதன் APK மீண்டும் தேவைப்படும்</string>
     <string name="settings_section_adb_install">ADB &amp; நிறுவல்</string>
     <string name="settings_toggle_auto_start_adb_label">ADB-ஐ தானாகத் தொடங்கு</string>
-    <string name="settings_toggle_auto_start_adb_desc">இணைக்கப்பட்ட சாதனங்கள் கண்காணிக்கப்படுவதை உறுதி செய்ய, தொடக்கத்திலேயே ADB டீமினை உருவாக்குகிறது. இது ஆஃப் செய்யப்பட்டிருக்கும் போது, Morphe சர்வரை ஒருபோதும் தொடக்காது, மேலும் நிறுவல்/புஷ் வசதிகள் முடக்கப்படும்</string>
+    <string name="settings_toggle_auto_start_adb_desc">இணைக்கப்பட்ட சாதனங்கள் கண்காணிக்கப்படுவதை உறுதி செய்ய, தொடக்கத்திலேயே ADB டீமினை உருவாக்குகிறது. இது ஆஃப் செய்யப்பட்டிருக்கும் போது, AutoMorphe சர்வரை ஒருபோதும் தொடக்காது, மேலும் நிறுவல்/புஷ் வசதிகள் முடக்கப்படும்</string>
     <string name="settings_toggle_auto_install_label">பேட்ச்சிங் செய்த பிறகு தானாக நிறுவு</string>
     <string name="settings_toggle_auto_install_desc">பேட்ச்சிங் முடிந்ததும், தேர்ந்தெடுக்கப்பட்ட ADB சாதனத்தில் பேட்ச் செய்யப்பட்ட செயலிகளைத் தானாகவே நிறுவு அல்லது மவுண்ட் செய்</string>
     <string name="settings_section_storage">சேமிப்பு &amp; தற்காலிக சேமிப்பு</string>
@@ -970,8 +970,8 @@
     <string name="settings_signing_picker_title">கீஸ்டோரைத் தேர்ந்தெடுக்கவும்</string>
     <string name="settings_signing_not_found">Keystore கண்டறியப்படவில்லை, நீங்கள் அதை மீட்டெடுக்கும் வரை, வேறொன்றைத் தேர்ந்தெடுக்கும் வரை அல்லது மீட்டமைக்கும் வரை பேட்ச் செய்தல் தோல்வியடையும்</string>
     <string name="settings_signing_invalid_file_type">தவறான கோப்பு வகை. எதிர்பார்க்கப்பட்டது: %1$s</string>
-    <string name="settings_signing_using_default">%1$s இல் Morphe-இன் இயல்பான கீஸ்டோரைப் பயன்படுத்துகிறது</string>
-    <string name="settings_signing_will_create_default">%1$s இல் Morphe-இன் இயல்பான கீஸ்டோரை உருவாக்கும்</string>
+    <string name="settings_signing_using_default">%1$s இல் AutoMorphe-இன் இயல்பான கீஸ்டோரைப் பயன்படுத்துகிறது</string>
+    <string name="settings_signing_will_create_default">%1$s இல் AutoMorphe-இன் இயல்பான கீஸ்டோரை உருவாக்கும்</string>
     <string name="settings_signing_keystore_password_label">கீஸ்டோர் கடவுச்சொல்</string>
     <string name="settings_signing_key_alias_label">திறவுகோல் பெயர்மாற்று</string>
     <string name="settings_signing_key_password_label">திறவுகோல் கடவுச்சொல்</string>

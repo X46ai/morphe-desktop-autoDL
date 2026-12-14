@@ -8,7 +8,6 @@ package app.morphe.engine
 import app.morphe.engine.network.AccessTokens
 import app.morphe.engine.network.TokenHost
 import app.morphe.engine.util.Logger
-import app.morphe.engine.util.isNewerVersion
 import app.morphe.engine.util.normalizeVersion
 import java.net.URI
 import java.net.http.HttpClient
@@ -79,7 +78,7 @@ object UpdateChecker {
         ?.use { stream -> Properties().apply { load(stream) }.getProperty("autoDLVersion") }
 
     fun defaultAssetName(version: String): String =
-        "morphe-desktop-${currentVersion()}-autoDL-v${version.normalizeVersion()}.jar"
+        "AutoMorphe-${version.normalizeVersion()}.jar"
 
     fun defaultAssetDownloadUrl(version: String): String =
         "https://github.com/$REPO/releases/download/v${version.normalizeVersion()}/${defaultAssetName(version)}"
@@ -87,17 +86,40 @@ object UpdateChecker {
     fun releasePageUrl(version: String): String =
         "https://github.com/$REPO/releases/tag/v${version.normalizeVersion()}"
 
-    // autoDL alpha tags are published as regular GitHub releases. Respect GitHub's channel flag.
+    fun upstreamVersion(): String? = javaClass.getResourceAsStream("/app/morphe/cli/version.properties")
+        ?.use { stream -> Properties().apply { load(stream) }.getProperty("upstreamVersion") }
+
+    private val appTag = Regex("""([0-9]+[.][0-9]+[.][0-9]+)(?:-b([1-9][0-9]*))?""")
+
+    // Compare beta counters numerically and rank a stable build above its betas.
+    internal fun compareAppVersions(a: String, b: String): Int {
+        val left = appTag.matchEntire(a.normalizeVersion())
+        val right = appTag.matchEntire(b.normalizeVersion())
+        if (left == null || right == null) {
+            return app.morphe.patcher.patch.compareVersions(a.normalizeVersion(), b.normalizeVersion())
+        }
+        val upstream = app.morphe.patcher.patch.compareVersions(left.groupValues[1], right.groupValues[1])
+        if (upstream != 0) return upstream
+        val x = left.groups[2]?.value
+        val y = right.groups[2]?.value
+        if (x == null) return if (y == null) 0 else 1
+        if (y == null) return -1
+        return x.length.compareTo(y.length).takeIf { it != 0 } ?: x.compareTo(y)
+    }
+
+    // The GitHub prerelease flag determines channel eligibility.
     internal fun resolveRelease(body: String, current: String, channel: ReleaseChannel): AppUpdateCheck {
         val releases = json.decodeFromString<List<GitHubTagRelease>>(body)
         val release = releases.filter {
             !it.draft && (!it.prerelease || channel == ReleaseChannel.DEV) && tagPattern.matches(it.tag)
         }.maxWithOrNull { a, b ->
-            app.morphe.patcher.patch.compareVersions(a.tag.normalizeVersion(), b.tag.normalizeVersion())
+            compareAppVersions(a.tag, b.tag)
         } ?: return AppUpdateCheck.UpToDate
         val latest = release.tag.normalizeVersion()
-        if (!isNewerVersion(latest, current)) return AppUpdateCheck.UpToDate
-        val asset = release.assets.singleOrNull {
+        if (compareAppVersions(latest, current) <= 0) return AppUpdateCheck.UpToDate
+        val preferred = release.assets.filter { it.name == defaultAssetName(latest) }
+        val asset = if (preferred.isNotEmpty()) preferred.singleOrNull() ?: return AppUpdateCheck.Failed
+        else release.assets.singleOrNull {
             val suffix = "-autoDL-${release.tag}.jar"
             it.name.endsWith(suffix) && desktopName.matches(it.name.removeSuffix(suffix))
         } ?: return AppUpdateCheck.Failed
@@ -130,7 +152,7 @@ object UpdateChecker {
             if (response.statusCode() != 200) return AppUpdateCheck.Failed
             resolveRelease(response.body(), current, channel ?: ReleaseChannel.STABLE)
         } catch (ex: Exception) {
-            Logger.debug("Could not check for autoDL update: $ex")
+            Logger.debug("Could not check for AutoMorphe update: $ex")
             AppUpdateCheck.Failed
         }
     }
@@ -155,6 +177,6 @@ object UpdateChecker {
         } else ""
 
         return "Update available: v${info.latestVersion} (current: v${info.currentVersion})" +
-                "$trackChangesMessage\nRun 'morphe-desktop utility update' or download from ${info.downloadLink}"
+                "$trackChangesMessage\nRun 'automorphe utility update' or download from ${info.downloadLink}"
     }
 }

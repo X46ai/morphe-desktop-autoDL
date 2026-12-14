@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Common Components -->
-    <string name="morphe_logo_content_description">Morphe-ի լոգոն</string>
+    <string name="morphe_logo_content_description">AutoMorphe-ի լոգոն</string>
     <string name="dismiss">Փակել</string>
     <string name="ok">Համաձայն եմ</string>
     <string name="retry">Կրկնել</string>
@@ -216,8 +216,8 @@
     <string name="home_app_row_not_on_device">Այս սարքի վրա չկա</string>
     <string name="home_app_row_on_device">Սարքի վրա է</string>
     <string name="home_app_row_on_device_with_version">Սարքի վրա է · v%1$s</string>
-    <string name="home_app_row_on_device_not_signed">Սարքի վրա է · չի ստորագրվել Morphe-ով</string>
-    <string name="home_app_row_on_device_with_version_not_signed">Սարքի վրա է · v%1$s · չի ստորագրվել Morphe-ով</string>
+    <string name="home_app_row_on_device_not_signed">Սարքի վրա է · չի ստորագրվել AutoMorphe-ով</string>
+    <string name="home_app_row_on_device_with_version_not_signed">Սարքի վրա է · v%1$s · չի ստորագրվել AutoMorphe-ով</string>
     <string name="home_app_row_update_available_badge">Թարմացում հասանելի է</string>
     <string name="home_app_row_modified_badge">Փոփոխված է</string>
     <string name="home_app_row_apk_missing_badge">APK-ն բացակայում է</string>
@@ -615,8 +615,8 @@
     <string name="source_error_failed_to_load">Բեռնումը ձախողվեց</string>
     <string name="source_error_github_pat_required">GitHub PAT-ը պահանջվում է pull request-ի աղբյուրները ներբեռնելու համար</string>
     <string name="source_error_pr_no_artifact">Pull request-ի համար արտեֆակտներ չեն գտնվել</string>
-    <string name="source_error_patcher_incompatible">Այս աղբյուրը ստեղծված է %1$s փաթեթավորիչի համար, սակայն Morphe %2$s-ը ներառում է %3$s փաթեթավորիչը: Թարմացրեք Morphe-ը այն օգտագործելու համար</string>
-    <string name="source_error_bundle_linkage">Այս աղբյուրը չի աշխատում Morphe %1$s-ի հետ. այն չկարողացավ բեռնել %2$s-ը: Հնարավոր է՝ հեղինակը պետք է թարմացնի այն</string>
+    <string name="source_error_patcher_incompatible">Այս աղբյուրը ստեղծված է %1$s փաթեթավորիչի համար, սակայն AutoMorphe %2$s-ը ներառում է %3$s փաթեթավորիչը: Թարմացրեք AutoMorphe-ը այն օգտագործելու համար</string>
+    <string name="source_error_bundle_linkage">Այս աղբյուրը չի աշխատում AutoMorphe %1$s-ի հետ. այն չկարողացավ բեռնել %2$s-ը: Հնարավոր է՝ հեղինակը պետք է թարմացնի այն</string>
     <string name="version_label_local">Տեղական</string>
     <string name="add_source">Ավելացնել աղբյուր</string>
     <string name="source_sheet_title">Պատչերի աղբյուրներ</string>
@@ -764,7 +764,7 @@
     <string name="device_indicator_no_device">Սարք չկա</string>
     <string name="device_indicator_details_description">Սարքի մանրամասները</string>
     <string name="device_indicator_adb_is_off_title">ADB-ն անջատված է</string>
-    <string name="device_indicator_adb_is_off_subtitle">Morphe-ը չի վերահսկում միացված սարքերը</string>
+    <string name="device_indicator_adb_is_off_subtitle">AutoMorphe-ը չի վերահսկում միացված սարքերը</string>
     <string name="device_indicator_adb_not_found_title">ADB-ն չի գտնվել</string>
     <string name="device_indicator_adb_not_found_subtitle">Տեղադրեք Android SDK Platform Tools-ը</string>
     <string name="device_indicator_no_devices_title">Սարքեր չեն հայտնաբերվել</string>
@@ -793,10 +793,10 @@
     <string name="update_banner_verifying">Թարմացման ստուգում · v%1$s</string>
     <string name="update_banner_verifying_subtitle">Ներբեռնված փաթեթի ստուգում…</string>
     <string name="update_banner_ready">Թարմացումը պատրաստ է · v%1$s</string>
-    <string name="update_banner_ready_subtitle">Վերագործարկեք Morphe Desktop-ը՝ թարմացումն ավարտելու համար</string>
+    <string name="update_banner_ready_subtitle">Վերագործարկեք AutoMorphe-ը՝ թարմացումն ավարտելու համար</string>
     <string name="update_banner_ready_patching_subtitle">Վերագործարկելուց առաջ ավարտեք փաթեթավորումը</string>
     <string name="update_banner_applying">Թարմացումը տեղադրվում է · v%1$s</string>
-    <string name="update_banner_applying_subtitle">Վերագործարկվում է Morphe Desktop-ը…</string>
+    <string name="update_banner_applying_subtitle">Վերագործարկվում է AutoMorphe-ը…</string>
     <string name="update_banner_failed">Թարմացումը ձախողվեց</string>
     <string name="update_banner_restart_button">Վերագործարկել հիմա</string>
     <string name="update_banner_open_releases">Բացել թողարկումները</string>
@@ -845,8 +845,8 @@
     <string name="settings_theme_dark">Մութ</string>
     <string name="settings_theme_amoled">Amoled</string>
     <string name="settings_appearance_color_style">Գույների ոճը</string>
-    <string name="settings_appearance_color_style_description">Morphe-ի գունավոր գամման կամ մոնոխրոմ սև-սպիտակ ոճ</string>
-    <string name="settings_appearance_style_morphe">Morphe</string>
+    <string name="settings_appearance_color_style_description">AutoMorphe-ի գունավոր գամման կամ մոնոխրոմ սև-սպիտակ ոճ</string>
+    <string name="settings_appearance_style_morphe">AutoMorphe</string>
     <string name="settings_appearance_monochrome">Միագույն</string>
     <string name="settings_toggle_sharp_corners_label">Սուր անկյուններ</string>
     <string name="settings_toggle_sharp_corners_desc">Դարձնել քարտերի, երկխոսությունների և կոճակների անկյունները ուղղանկյուն</string>
@@ -889,7 +889,7 @@
     <string name="settings_section_signing">Ստորագրում</string>
     <string name="settings_section_strip_libs">Հեռացնել գրադարանները</string>
     <string name="settings_toggle_developer_options_label">Մշակողի տարբերակներ</string>
-    <string name="settings_toggle_developer_options_desc">Փաթեթների մշակողների համար: Բացում է աշխատանքային գործիքների մի շարք հնարավորություններ փաթեթների ստեղծման և թեստավորման համար (տես ամբողջական ցանկը փաստաթղթերում): Այս պահին դա տեղական աղբյուրը թղթապանակին ուղղելն է, որպեսզի Morphe-ը միշտ բեռնի իր ամենաթարմ .mpp-ն</string>
+    <string name="settings_toggle_developer_options_desc">Փաթեթների մշակողների համար: Բացում է աշխատանքային գործիքների մի շարք հնարավորություններ փաթեթների ստեղծման և թեստավորման համար (տես ամբողջական ցանկը փաստաթղթերում): Այս պահին դա տեղական աղբյուրը թղթապանակին ուղղելն է, որպեսզի AutoMorphe-ը միշտ բեռնի իր ամենաթարմ .mpp-ն</string>
     <string name="settings_dev_validate_label">Մատնահետքի վալիդացիա</string>
     <string name="settings_dev_validate_desc">Վալիդացնել, որ յուրաքանչյուր match() համապատասխանում է միայն մեկ մեթոդի (ավելի դանդաղ փաթեթավորում, փաթեթների թեստավորման համար)</string>
     <string name="settings_dev_verify_sdk_label">Android SDK-ի վերիֆիկացիա</string>
@@ -920,10 +920,10 @@
     <string name="settings_original_apks_kept_title">Պահպանված բնօրինակ APK-ներ</string>
     <string name="settings_original_apks_open_button">Բացել թղթապանակը</string>
     <string name="settings_original_apks_confirm_title">Ջնջե՞լ պահպանված բնօրինակ APK-ները։</string>
-    <string name="settings_original_apks_confirm_message">Սա կջնջի բոլոր բնօրինակ APK-ները, որոնք Morphe-ը պահպանել է: Հավելվածի վերապատച്ച്ինգի համար կրկին անհրաժեշտ կլինի դրա APK-ն</string>
+    <string name="settings_original_apks_confirm_message">Սա կջնջի բոլոր բնօրինակ APK-ները, որոնք AutoMorphe-ը պահպանել է: Հավելվածի վերապատച്ച്ինգի համար կրկին անհրաժեշտ կլինի դրա APK-ն</string>
     <string name="settings_section_adb_install">ADB և տեղադրում</string>
     <string name="settings_toggle_auto_start_adb_label">ADB-ի ավտոմատ միացում</string>
-    <string name="settings_toggle_auto_start_adb_desc">Գործարկել ADB դեմոնը հավելվածի բացման ժամանակ, որպեսզի միացված սարքերը վերահսկվեն: Անջատված լինելու դեպքում Morphe-ն երբեք չի միացնում սերվերը, իսկ տեղադրման/փոխանցման գործառույթները անջատվում են</string>
+    <string name="settings_toggle_auto_start_adb_desc">Գործարկել ADB դեմոնը հավելվածի բացման ժամանակ, որպեսզի միացված սարքերը վերահսկվեն: Անջատված լինելու դեպքում AutoMorphe-ն երբեք չի միացնում սերվերը, իսկ տեղադրման/փոխանցման գործառույթները անջատվում են</string>
     <string name="settings_toggle_auto_install_label">Ավտոմատ տեղադրում փաթեթավորումից հետո</string>
     <string name="settings_toggle_auto_install_desc">Փաթեթավորումն ավարտելուց հետո ավտոմատ կերպով տեղադրել կամ միացնել փաթեթավորված հավելվածները ընտրված ADB սարքի վրա</string>
     <string name="settings_section_storage">Պահպանում և քեշ</string>
@@ -971,8 +971,8 @@
     <string name="settings_signing_picker_title">Ընտրեք keystore-ը</string>
     <string name="settings_signing_not_found">Keystore-ը չի գտնվել, փոփոխումը կձախողվի, մինչև վերականգնեք այն, ընտրեք մեկ ուրիշը կամ վերակայեք</string>
     <string name="settings_signing_invalid_file_type">Անվավեր ֆայլի տիպ: Սպասվում էր՝ %1$s</string>
-    <string name="settings_signing_using_default">Օգտագործվում է Morphe-ի լռելյայն keystore-ը %1$s հասցեում</string>
-    <string name="settings_signing_will_create_default">Կստեղծվի Morphe-ի լռելյայն keystore %1$s հասցեում</string>
+    <string name="settings_signing_using_default">Օգտագործվում է AutoMorphe-ի լռելյայն keystore-ը %1$s հասցեում</string>
+    <string name="settings_signing_will_create_default">Կստեղծվի AutoMorphe-ի լռելյայն keystore %1$s հասցեում</string>
     <string name="settings_signing_keystore_password_label">Keystore-ի գաղտնաբառ</string>
     <string name="settings_signing_key_alias_label">Բանալու կեղծանուն</string>
     <string name="settings_signing_key_password_label">Բանալու գաղտնաբառ</string>

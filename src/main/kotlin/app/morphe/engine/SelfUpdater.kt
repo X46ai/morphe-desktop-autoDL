@@ -267,7 +267,7 @@ object SelfUpdater {
     ) {
         try {
             if (releaseSha256 != null && FileChecksum.sha256(file) != releaseSha256) {
-                throw SecurityException("autoDL release SHA-256 mismatch")
+                throw SecurityException("AutoMorphe release SHA-256 mismatch")
             }
             if (expectedSignerFingerprints.isEmpty() && releaseSha256 == null) {
                 throw SecurityException("Running JAR has no trusted signer certificates")
@@ -393,7 +393,8 @@ object SelfUpdater {
         val sha256 = info.assetSha256 ?: FileChecksum.sha256(stagedFile)
         val old = installation.jarFile
         val destJar = if (!installation.isSymlink && info.assetSha256 != null &&
-            (VERSIONED_JAR_REGEX.matches(old.name) || old.name.matches(Regex("morphe-desktop-.+-autoDL-v.+[.]jar")))
+            (VERSIONED_JAR_REGEX.matches(old.name) || old.name == UpdateChecker.defaultAssetName(info.currentVersion) ||
+                old.name.matches(Regex("morphe-desktop-.+-autoDL-v.+[.]jar")))
         ) File(old.parentFile, info.assetName) else old
         return StagedUpdate(
             stagedJar = stagedFile,

@@ -172,7 +172,7 @@ class AdbManager {
 
             if (isDaemonAlive()) {
                 if (!weStartedDaemon) {
-                    Logger.info("ADB daemon spawned by Morphe, will kill on shutdown")
+                    Logger.info("ADB daemon spawned by AutoMorphe, will kill on shutdown")
                 }
                 weStartedDaemon = true
                 loggedAttachOnce = false
@@ -193,10 +193,10 @@ class AdbManager {
         }
     }
 
-    /** Kills the ADB server if it was spawned by Morphe. */
+    /** Kills the ADB server if it was spawned by AutoMorphe. */
     suspend fun killServerIfOwned(): Result<Boolean> = withContext(Dispatchers.IO) {
         if (!weStartedDaemon) {
-            Logger.debug("Skipping adb kill-server, daemon wasn't started by Morphe")
+            Logger.debug("Skipping adb kill-server, daemon wasn't started by AutoMorphe")
             return@withContext Result.success(false)
         }
         val adb = findAdb() ?: return@withContext Result.success(false)
@@ -219,7 +219,7 @@ class AdbManager {
             }
             weStartedDaemon = false
             loggedAttachOnce = false // next attach (if any) re-logs once
-            Logger.info("ADB daemon killed by Morphe")
+            Logger.info("ADB daemon killed by AutoMorphe")
             Result.success(true)
         } catch (e: Exception) {
             Logger.error("Failed to kill ADB server", e)

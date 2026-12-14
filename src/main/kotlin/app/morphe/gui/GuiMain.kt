@@ -97,7 +97,7 @@ fun launchGui(args: Array<String>) {
 
     Window(
         onCloseRequest = ::exitApplication,
-        title = "Morphe",
+        title = "AutoMorphe",
         state = windowState,
         icon = appIcon
     ) {

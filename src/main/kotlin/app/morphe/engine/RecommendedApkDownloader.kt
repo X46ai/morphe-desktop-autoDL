@@ -92,7 +92,7 @@ object RecommendedApkDownloader {
 
         var activeSource = "Morphe original link"
         fun status(message: String) {
-            Logger.info("autoDL [$activeSource] $message")
+            Logger.info("AutoMorphe [$activeSource] $message")
             onStatus("$activeSource: $message")
         }
         fun host(url: String) = URI(url).host.orEmpty().lowercase().removePrefix("www.")
@@ -162,7 +162,7 @@ object RecommendedApkDownloader {
         fun connection(url: String, referer: String? = null): HttpURLConnection {
             if (isApkCube(url)) throw IOException("APKCube skipped by policy")
             if (providerKey(url) in blockedHosts) throw IOException("Provider rate limited (HTTP 429); skipping further requests")
-            Logger.info("autoDL [$activeSource] GET $url; referer=$referer")
+            Logger.info("AutoMorphe [$activeSource] GET $url; referer=$referer")
             val uri = URI(url)
             if (!uri.scheme.equals("https", ignoreCase = true) || uri.host.isNullOrBlank()) {
                 throw IOException("Only HTTPS download URLs are accepted")
@@ -171,7 +171,7 @@ object RecommendedApkDownloader {
                 connectTimeout = 12_000
                 readTimeout = 30_000
                 instanceFollowRedirects = true
-                setRequestProperty("User-Agent", "Mozilla/5.0 (compatible; MorpheDesktop-autoDL/2.0)")
+                setRequestProperty("User-Agent", "Mozilla/5.0 (compatible; AutoMorphe/${UpdateChecker.currentVersion()})")
                 if (!referer.isNullOrBlank()) setRequestProperty("Referer", referer)
                 if (url.startsWith("$MORPHE_API_URL/")) {
                     setRequestProperty("User-Agent", MORPHE_USER_AGENT)
@@ -207,7 +207,7 @@ object RecommendedApkDownloader {
             metadataCache[url]?.let { return it }
             val http = connection(url, referer)
             try {
-                Logger.info("autoDL [$activeSource] HTTP ${http.responseCode} ${http.url}; type=${http.contentType}")
+                Logger.info("AutoMorphe [$activeSource] HTTP ${http.responseCode} ${http.url}; type=${http.contentType}")
                 if (http.responseCode == 429) { blockedHosts.add(providerKey(url)); blockedHosts.add(providerKey(http.url.toString())) }
                 if (http.responseCode !in 200..299) {
                     throw IOException("HTTP ${http.responseCode}")
@@ -242,7 +242,7 @@ object RecommendedApkDownloader {
             val http = connection(url, referer)
             val staging = File.createTempFile("morphe-helper-", ".$suffix", destination)
             try {
-                Logger.info("autoDL [$activeSource] HTTP ${http.responseCode} ${http.url}; type=${http.contentType}")
+                Logger.info("AutoMorphe [$activeSource] HTTP ${http.responseCode} ${http.url}; type=${http.contentType}")
                 if (http.responseCode == 429) { blockedHosts.add(providerKey(url)); blockedHosts.add(providerKey(http.url.toString())) }
                 if (http.responseCode !in 200..299) {
                     throw IOException("HTTP ${http.responseCode}")
@@ -302,7 +302,7 @@ object RecommendedApkDownloader {
                 if (sha256 != null && !HelperFacade.verifySha256(staging, sha256)) throw IOException("Uptodown SHA-256 mismatch")
                 val validated = inspect(staging, expectedVersion)
                 val metadata = validated.inspection
-                Logger.info("autoDL verified package=${metadata.packageName}, version=${metadata.version}, build=${metadata.code}")
+                Logger.info("AutoMorphe verified package=${metadata.packageName}, version=${metadata.version}, build=${metadata.code}")
                 val finalFile = File(destination,
                     "${cachePrefix(metadata.version.orEmpty())}${metadata.code ?: "unknown"}-${metadata.abi.name.lowercase()}.${validated.format}")
                 try {

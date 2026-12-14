@@ -748,10 +748,10 @@ class PatchSelectionViewModel(
             if (file?.isFile == true && file.name.endsWith(".jar", ignoreCase = true)) {
                 file.name
             } else {
-                "morphe-desktop.jar"
+                "AutoMorphe.jar"
             }
         } catch (_: Throwable) {
-            "morphe-desktop.jar"
+            "AutoMorphe.jar"
         }
     }
 

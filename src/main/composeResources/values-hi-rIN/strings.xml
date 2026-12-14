@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Common Components -->
-    <string name="morphe_logo_content_description">Morphe लोगो</string>
+    <string name="morphe_logo_content_description">AutoMorphe लोगो</string>
     <string name="dismiss">खारिज करें</string>
     <string name="ok">ठीक है</string>
     <string name="retry">फिर कोशिश करें</string>
@@ -216,8 +216,8 @@
     <string name="home_app_row_not_on_device">इस डिवाइस पर नहीं</string>
     <string name="home_app_row_on_device">डिवाइस पर</string>
     <string name="home_app_row_on_device_with_version">डिवाइस पर · v%1$s</string>
-    <string name="home_app_row_on_device_not_signed">डिवाइस पर · Morphe-हस्ताक्षरित नहीं</string>
-    <string name="home_app_row_on_device_with_version_not_signed">डिवाइस पर · v%1$s · Morphe-हस्ताक्षरित नहीं</string>
+    <string name="home_app_row_on_device_not_signed">डिवाइस पर · AutoMorphe-हस्ताक्षरित नहीं</string>
+    <string name="home_app_row_on_device_with_version_not_signed">डिवाइस पर · v%1$s · AutoMorphe-हस्ताक्षरित नहीं</string>
     <string name="home_app_row_update_available_badge">अपडेट उपलब्ध</string>
     <string name="home_app_row_modified_badge">संशोधित</string>
     <string name="home_app_row_apk_missing_badge">APK गायब</string>
@@ -615,8 +615,8 @@
     <string name="source_error_failed_to_load">लोड करने में विफल</string>
     <string name="source_error_github_pat_required">पुल रिक्वेस्ट के स्रोत डाउनलोड करने के लिए GitHub PAT आवश्यक है</string>
     <string name="source_error_pr_no_artifact">पुल रिक्वेस्ट के लिए कोई आर्टिफैक्ट नहीं मिला</string>
-    <string name="source_error_patcher_incompatible">यह स्रोत पैचर %1$s के लिए बनाया गया है, लेकिन Morphe %2$s में पैचर %3$s शामिल है। इसे उपयोग करने के लिए Morphe अपडेट करें</string>
-    <string name="source_error_bundle_linkage">यह स्रोत Morphe %1$s के साथ काम नहीं करता है: यह %2$s को लोड नहीं कर सका। इसके लेखक को इसे अपडेट करने की आवश्यकता हो सकती है</string>
+    <string name="source_error_patcher_incompatible">यह स्रोत पैचर %1$s के लिए बनाया गया है, लेकिन AutoMorphe %2$s में पैचर %3$s शामिल है। इसे उपयोग करने के लिए AutoMorphe अपडेट करें</string>
+    <string name="source_error_bundle_linkage">यह स्रोत AutoMorphe %1$s के साथ काम नहीं करता है: यह %2$s को लोड नहीं कर सका। इसके लेखक को इसे अपडेट करने की आवश्यकता हो सकती है</string>
     <string name="version_label_local">स्थानीय</string>
     <string name="add_source">स्रोत जोड़ें</string>
     <string name="source_sheet_title">पैच स्रोत</string>
@@ -738,7 +738,7 @@
     <string name="device_indicator_no_device">कोई डिवाइस नहीं</string>
     <string name="device_indicator_details_description">डिवाइस विवरण</string>
     <string name="device_indicator_adb_is_off_title">ADB बंद है</string>
-    <string name="device_indicator_adb_is_off_subtitle">Morphe कनेक्टेड डिवाइसों की निगरानी नहीं कर रहा है</string>
+    <string name="device_indicator_adb_is_off_subtitle">AutoMorphe कनेक्टेड डिवाइसों की निगरानी नहीं कर रहा है</string>
     <string name="device_indicator_adb_not_found_title">ADB नहीं मिला</string>
     <string name="device_indicator_adb_not_found_subtitle">Android SDK Platform Tools इंस्टॉल करें</string>
     <string name="device_indicator_no_devices_title">कोई डिवाइस पहचाना नहीं गया</string>
@@ -767,10 +767,10 @@
     <string name="update_banner_verifying">अपडेट सत्यापित किया जा रहा है · v%1$s</string>
     <string name="update_banner_verifying_subtitle">डाउनलोड किए गए पैकेज की जाँच की जा रही है…</string>
     <string name="update_banner_ready">अपडेट तैयार है · v%1$s</string>
-    <string name="update_banner_ready_subtitle">अपडेट पूरा करने के लिए Morphe Desktop को रीस्टार्ट करें</string>
+    <string name="update_banner_ready_subtitle">अपडेट पूरा करने के लिए AutoMorphe को रीस्टार्ट करें</string>
     <string name="update_banner_ready_patching_subtitle">रीस्टार्ट करने से पहले पैचिंग पूरी करें</string>
     <string name="update_banner_applying">अपडेट इंस्टॉल हो रहा है · v%1$s</string>
-    <string name="update_banner_applying_subtitle">Morphe Desktop रीस्टार्ट हो रहा है…</string>
+    <string name="update_banner_applying_subtitle">AutoMorphe रीस्टार्ट हो रहा है…</string>
     <string name="update_banner_failed">अपडेट विफल रहा</string>
     <string name="update_banner_restart_button">अभी रीस्टार्ट करें</string>
     <string name="update_banner_open_releases">रिलीज़ खोलें</string>
@@ -819,8 +819,8 @@
     <string name="settings_theme_dark">डार्क</string>
     <string name="settings_theme_amoled">एमोलेड</string>
     <string name="settings_appearance_color_style">कलर स्टाइल</string>
-    <string name="settings_appearance_color_style_description">Tinted Morphe पैलेट या ग्रेस्केल मोनोक्रोम स्टाइल</string>
-    <string name="settings_appearance_style_morphe">Morphe</string>
+    <string name="settings_appearance_color_style_description">Tinted AutoMorphe पैलेट या ग्रेस्केल मोनोक्रोम स्टाइल</string>
+    <string name="settings_appearance_style_morphe">AutoMorphe</string>
     <string name="settings_appearance_monochrome">एक रंग का</string>
     <string name="settings_toggle_sharp_corners_label">नुकीले कोने</string>
     <string name="settings_toggle_sharp_corners_desc">कार्ड, डायलॉग और बटन को चौकोर करें</string>
@@ -863,7 +863,7 @@
     <string name="settings_section_signing">हस्ताक्षर</string>
     <string name="settings_section_strip_libs">स्ट्रिप लिब्स</string>
     <string name="settings_toggle_developer_options_label">डेवलपर विकल्प</string>
-    <string name="settings_toggle_developer_options_desc">पैच डेवलपर्स के लिए। पैच बनाने और परीक्षण के लिए वर्कफ़्लो विकल्पों का एक सेट अनलॉक करता है (पूरी सूची के लिए दस्तावेज़ देखें)। अभी के लिए, यह एक स्थानीय स्रोत को एक फ़ोल्डर पर इंगित करता है ताकि Morphe हमेशा उसका नवीनतम .mpp लोड करे</string>
+    <string name="settings_toggle_developer_options_desc">पैच डेवलपर्स के लिए। पैच बनाने और परीक्षण के लिए वर्कफ़्लो विकल्पों का एक सेट अनलॉक करता है (पूरी सूची के लिए दस्तावेज़ देखें)। अभी के लिए, यह एक स्थानीय स्रोत को एक फ़ोल्डर पर इंगित करता है ताकि AutoMorphe हमेशा उसका नवीनतम .mpp लोड करे</string>
     <string name="settings_dev_validate_label">फिंगरप्रिंट सत्यापन</string>
     <string name="settings_dev_validate_desc">सत्यापित करें कि प्रत्येक match() केवल एक मेथड से मेल खाता है (धीमी पैचिंग, पैच टेस्टिंग के लिए)</string>
     <string name="settings_dev_verify_sdk_label">Android SDK सत्यापन</string>
@@ -894,10 +894,10 @@
     <string name="settings_original_apks_kept_title">सुरक्षित रखे गए मूल APK</string>
     <string name="settings_original_apks_open_button">फ़ोल्डर खोलें</string>
     <string name="settings_original_apks_confirm_title">सुरक्षित रखे गए मूल APK हटाएं?</string>
-    <string name="settings_original_apks_confirm_message">इससे Morphe द्वारा सुरक्षित रखे गए सभी मूल APK हट जाएंगे। किसी ऐप को फिर से पैच करने के लिए उसके APK की फिर से आवश्यकता होगी</string>
+    <string name="settings_original_apks_confirm_message">इससे AutoMorphe द्वारा सुरक्षित रखे गए सभी मूल APK हट जाएंगे। किसी ऐप को फिर से पैच करने के लिए उसके APK की फिर से आवश्यकता होगी</string>
     <string name="settings_section_adb_install">ADB &amp; इंस्टॉलेशन</string>
     <string name="settings_toggle_auto_start_adb_label">ADB ऑटो-स्टार्ट</string>
-    <string name="settings_toggle_auto_start_adb_desc">लॉन्च पर ADB डेमॉन स्पॉन करें ताकि कनेक्टेड डिवाइसों की निगरानी हो। बंद होने पर, Morphe कभी सर्वर प्रारंभ नहीं करता, और इंस्टॉल/पुश सुविधाएँ अक्षम होती हैं</string>
+    <string name="settings_toggle_auto_start_adb_desc">लॉन्च पर ADB डेमॉन स्पॉन करें ताकि कनेक्टेड डिवाइसों की निगरानी हो। बंद होने पर, AutoMorphe कभी सर्वर प्रारंभ नहीं करता, और इंस्टॉल/पुश सुविधाएँ अक्षम होती हैं</string>
     <string name="settings_toggle_auto_install_label">पैचिंग के बाद ऑटो-इंस्टॉल करें</string>
     <string name="settings_toggle_auto_install_desc">पैचिंग समाप्त होने के बाद चयनित ADB डिवाइस पर पैच किए गए ऐप्स को स्वचालित रूप से इंस्टॉल या माउंट करें</string>
     <string name="settings_section_storage">स्टोरेज और कैश</string>
@@ -945,8 +945,8 @@
     <string name="settings_signing_picker_title">कीस्टोर चुनें</string>
     <string name="settings_signing_not_found">कीस्टोर नहीं मिला, जब तक आप इसे पुनर्स्थापित नहीं करते, दूसरा नहीं चुनते, या रीसेट नहीं करते, पैचिंग विफल होगी</string>
     <string name="settings_signing_invalid_file_type">अमान्य फ़ाइल प्रकार। अपेक्षित: %1$s</string>
-    <string name="settings_signing_using_default">Morphe के डिफ़ॉल्ट कीस्टोर का उपयोग %1$s पर कर रहे हैं</string>
-    <string name="settings_signing_will_create_default">Morphe का डिफ़ॉल्ट कीस्टोर %1$s पर बनाएगा</string>
+    <string name="settings_signing_using_default">AutoMorphe के डिफ़ॉल्ट कीस्टोर का उपयोग %1$s पर कर रहे हैं</string>
+    <string name="settings_signing_will_create_default">AutoMorphe का डिफ़ॉल्ट कीस्टोर %1$s पर बनाएगा</string>
     <string name="settings_signing_keystore_password_label">कीस्टोर पासवर्ड</string>
     <string name="settings_signing_key_alias_label">कुंजी उपनाम</string>
     <string name="settings_signing_key_password_label">कुंजी पासवर्ड</string>

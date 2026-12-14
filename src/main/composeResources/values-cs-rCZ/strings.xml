@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Common Components -->
-    <string name="morphe_logo_content_description">Logo Morphe</string>
+    <string name="morphe_logo_content_description">Logo AutoMorphe</string>
     <string name="dismiss">Zrušit</string>
     <string name="ok">OK</string>
     <string name="retry">Opakovat</string>
@@ -216,8 +216,8 @@
     <string name="home_app_row_not_on_device">Na tomto zařízení není</string>
     <string name="home_app_row_on_device">Na zařízení</string>
     <string name="home_app_row_on_device_with_version">Na zařízení · v%1$s</string>
-    <string name="home_app_row_on_device_not_signed">Na zařízení · bez podpisu Morphe</string>
-    <string name="home_app_row_on_device_with_version_not_signed">Na zařízení · v%1$s · bez podpisu Morphe</string>
+    <string name="home_app_row_on_device_not_signed">Na zařízení · bez podpisu AutoMorphe</string>
+    <string name="home_app_row_on_device_with_version_not_signed">Na zařízení · v%1$s · bez podpisu AutoMorphe</string>
     <string name="home_app_row_update_available_badge">K dispozici aktualizace</string>
     <string name="home_app_row_modified_badge">Upraveno</string>
     <string name="home_app_row_apk_missing_badge">Chybí APK</string>
@@ -615,8 +615,8 @@
     <string name="source_error_failed_to_load">Nepodařilo se načíst</string>
     <string name="source_error_github_pat_required">Pro stažení zdrojů pull requestu je vyžadován GitHub PAT.</string>
     <string name="source_error_pr_no_artifact">Pro pull request nebyly nalezeny žádné artefakty.</string>
-    <string name="source_error_patcher_incompatible">Tento zdroj je vytvořen pro patcher %1$s, ale Morphe %2$s obsahuje patcher %3$s. Pro jeho použití aktualizujte Morphe</string>
-    <string name="source_error_bundle_linkage">Tento zdroj s Morphe %1$s nefunguje: nepodařilo se načíst %2$s. Autor jej bude pravděpodobně muset aktualizovat</string>
+    <string name="source_error_patcher_incompatible">Tento zdroj je vytvořen pro patcher %1$s, ale AutoMorphe %2$s obsahuje patcher %3$s. Pro jeho použití aktualizujte AutoMorphe</string>
+    <string name="source_error_bundle_linkage">Tento zdroj s AutoMorphe %1$s nefunguje: nepodařilo se načíst %2$s. Autor jej bude pravděpodobně muset aktualizovat</string>
     <string name="version_label_local">Lokální</string>
     <string name="add_source">Přidat zdroj</string>
     <string name="source_sheet_title">Zdroje záplat</string>
@@ -764,7 +764,7 @@
     <string name="device_indicator_no_device">Žádné zařízení</string>
     <string name="device_indicator_details_description">Podrobnosti o zařízení</string>
     <string name="device_indicator_adb_is_off_title">ADB je vypnuto</string>
-    <string name="device_indicator_adb_is_off_subtitle">Morphe nesleduje připojená zařízení</string>
+    <string name="device_indicator_adb_is_off_subtitle">AutoMorphe nesleduje připojená zařízení</string>
     <string name="device_indicator_adb_not_found_title">ADB nenalezeno</string>
     <string name="device_indicator_adb_not_found_subtitle">Instalujte Android SDK Platform Tools</string>
     <string name="device_indicator_no_devices_title">Žádná zařízení detekována</string>
@@ -793,10 +793,10 @@
     <string name="update_banner_verifying">Ověřování aktualizace · v%1$s</string>
     <string name="update_banner_verifying_subtitle">Kontrola staženého balíčku…</string>
     <string name="update_banner_ready">Aktualizace připravena · v%1$s</string>
-    <string name="update_banner_ready_subtitle">K dokončení aktualizace restartujte Morphe Desktop</string>
+    <string name="update_banner_ready_subtitle">K dokončení aktualizace restartujte AutoMorphe</string>
     <string name="update_banner_ready_patching_subtitle">Před restartem dokončete aplikování oprav</string>
     <string name="update_banner_applying">Instalace aktualizace · v%1$s</string>
-    <string name="update_banner_applying_subtitle">Restartování Morphe Desktop…</string>
+    <string name="update_banner_applying_subtitle">Restartování AutoMorphe…</string>
     <string name="update_banner_failed">Aktualizace selhala</string>
     <string name="update_banner_restart_button">Restartovat nyní</string>
     <string name="update_banner_open_releases">Otevřít verze</string>
@@ -845,8 +845,8 @@
     <string name="settings_theme_dark">Tmavý</string>
     <string name="settings_theme_amoled">Amoled</string>
     <string name="settings_appearance_color_style">Barevný styl</string>
-    <string name="settings_appearance_color_style_description">Barevná paleta Morphe nebo grayscale monochromatický styl</string>
-    <string name="settings_appearance_style_morphe">Morphe</string>
+    <string name="settings_appearance_color_style_description">Barevná paleta AutoMorphe nebo grayscale monochromatický styl</string>
+    <string name="settings_appearance_style_morphe">AutoMorphe</string>
     <string name="settings_appearance_monochrome">Monochromatický</string>
     <string name="settings_toggle_sharp_corners_label">Ostré rohy</string>
     <string name="settings_toggle_sharp_corners_desc">Rohy karet, dialogů a tlačítek budou pravoúhlé</string>
@@ -889,7 +889,7 @@
     <string name="settings_section_signing">Podpis</string>
     <string name="settings_section_strip_libs">Odstranit knihovny</string>
     <string name="settings_toggle_developer_options_label">Možnosti pro vývojáře</string>
-    <string name="settings_toggle_developer_options_desc">Pro vývojáře záplat. Odemyká sadu možností workflow pro sestavování a testování záplat (viz dokumentace pro úplný seznam). V současnosti to znamená nasměrování lokálního zdroje na složku, aby Morphe vždy načetl nejnovější .mpp</string>
+    <string name="settings_toggle_developer_options_desc">Pro vývojáře záplat. Odemyká sadu možností workflow pro sestavování a testování záplat (viz dokumentace pro úplný seznam). V současnosti to znamená nasměrování lokálního zdroje na složku, aby AutoMorphe vždy načetl nejnovější .mpp</string>
     <string name="settings_dev_validate_label">Validace otisku</string>
     <string name="settings_dev_validate_desc">Ověřuje, zda každý match() odpovídá pouze jedné metodě (pomalejší záplatování, pro testování záplat)</string>
     <string name="settings_dev_verify_sdk_label">Ověření Android SDK</string>
@@ -920,10 +920,10 @@
     <string name="settings_original_apks_kept_title">Zachovaná původní APK</string>
     <string name="settings_original_apks_open_button">Otevřít složku</string>
     <string name="settings_original_apks_confirm_title">Smazat zachované originální soubory APK?</string>
-    <string name="settings_original_apks_confirm_message">Tímto budou smazány všechny originální soubory APK, které Morphe zachoval. Pro opětovné patchování aplikace bude být APK opět vyžadován</string>
+    <string name="settings_original_apks_confirm_message">Tímto budou smazány všechny originální soubory APK, které AutoMorphe zachoval. Pro opětovné patchování aplikace bude být APK opět vyžadován</string>
     <string name="settings_section_adb_install">ADB &amp; Instalace</string>
     <string name="settings_toggle_auto_start_adb_label">Automaticky spustit ADB</string>
-    <string name="settings_toggle_auto_start_adb_desc">Spustit démon ADB při startu, aby byly připojená zařízení monitorována. Když je tato možnost vypnutá, Morphe nikdy nespustí server a funkce instalace/push jsou zakázány</string>
+    <string name="settings_toggle_auto_start_adb_desc">Spustit démon ADB při startu, aby byly připojená zařízení monitorována. Když je tato možnost vypnutá, AutoMorphe nikdy nespustí server a funkce instalace/push jsou zakázány</string>
     <string name="settings_toggle_auto_install_label">Automatická instalace po záplatování</string>
     <string name="settings_toggle_auto_install_desc">Po dokončení patchování automaticky instalovat nebo připojit patchované aplikace na vybraném ADB zařízení</string>
     <string name="settings_section_storage">Úložiště &amp; mezipaměť</string>
@@ -971,8 +971,8 @@
     <string name="settings_signing_picker_title">Vybrat úložiště klíčů</string>
     <string name="settings_signing_not_found">Úložiště klíčů nebylo nalezeno, záplatování bude selhávat, dokud jej neobnovíte, nevyberete jiné nebo neprovedete reset.</string>
     <string name="settings_signing_invalid_file_type">Neplatný typ souboru. Očekáváno: %1$s</string>
-    <string name="settings_signing_using_default">Používá výchozí úložiště klíčů Morphe na %1$s</string>
-    <string name="settings_signing_will_create_default">Vytvoří výchozí úložiště klíčů Morphe na %1$s</string>
+    <string name="settings_signing_using_default">Používá výchozí úložiště klíčů AutoMorphe na %1$s</string>
+    <string name="settings_signing_will_create_default">Vytvoří výchozí úložiště klíčů AutoMorphe na %1$s</string>
     <string name="settings_signing_keystore_password_label">Heslo k úložišti klíčů</string>
     <string name="settings_signing_key_alias_label">Alias klíče</string>
     <string name="settings_signing_key_password_label">Heslo k klíči</string>

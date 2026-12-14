@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Common Components -->
-    <string name="morphe_logo_content_description">Morphe logo</string>
+    <string name="morphe_logo_content_description">AutoMorphe logo</string>
     <string name="dismiss">Sulge</string>
     <string name="ok">OK</string>
     <string name="retry">Proovi uuesti</string>
@@ -216,8 +216,8 @@
     <string name="home_app_row_not_on_device">Ei ole selles seadmes</string>
     <string name="home_app_row_on_device">Seadmes</string>
     <string name="home_app_row_on_device_with_version">Seadmes · v%1$s</string>
-    <string name="home_app_row_on_device_not_signed">Seadmes · pole Morphe-allkirjastatud</string>
-    <string name="home_app_row_on_device_with_version_not_signed">Seadmes · v%1$s · pole Morphe-allkirjastatud</string>
+    <string name="home_app_row_on_device_not_signed">Seadmes · pole AutoMorphe-allkirjastatud</string>
+    <string name="home_app_row_on_device_with_version_not_signed">Seadmes · v%1$s · pole AutoMorphe-allkirjastatud</string>
     <string name="home_app_row_update_available_badge">Uuendus saadaval</string>
     <string name="home_app_row_modified_badge">Muudetud</string>
     <string name="home_app_row_apk_missing_badge">APK puudub</string>
@@ -615,8 +615,8 @@
     <string name="source_error_failed_to_load">Laadimine ebaõnnestus</string>
     <string name="source_error_github_pat_required">Pull requesti allikate allalaadimiseks on vaja GitHubi PAT-tokenit</string>
     <string name="source_error_pr_no_artifact">Pull requestile ei leitud artefakte</string>
-    <string name="source_error_patcher_incompatible">See allikas on loodud patcheri %1$s jaoks, kuid Morphe %2$s sisaldab patcherit %3$s. Selle kasutamiseks uuendage Morphe'i</string>
-    <string name="source_error_bundle_linkage">See allikas ei tööta Morphe %1$s-iga: see ei suutnud laadida %2$s. Selle autor peab seda tõenäoliselt uuendama</string>
+    <string name="source_error_patcher_incompatible">See allikas on loodud patcheri %1$s jaoks, kuid AutoMorphe %2$s sisaldab patcherit %3$s. Selle kasutamiseks uuendage AutoMorphe'i</string>
+    <string name="source_error_bundle_linkage">See allikas ei tööta AutoMorphe %1$s-iga: see ei suutnud laadida %2$s. Selle autor peab seda tõenäoliselt uuendama</string>
     <string name="version_label_local">Kohalik</string>
     <string name="add_source">Lisa allikas</string>
     <string name="source_sheet_title">Plaastriallikad</string>
@@ -764,7 +764,7 @@
     <string name="device_indicator_no_device">Seadet pole</string>
     <string name="device_indicator_details_description">Seadme üksikasjad</string>
     <string name="device_indicator_adb_is_off_title">ADB on väljas</string>
-    <string name="device_indicator_adb_is_off_subtitle">Morphe ei jälgi ühendatud seadmeid</string>
+    <string name="device_indicator_adb_is_off_subtitle">AutoMorphe ei jälgi ühendatud seadmeid</string>
     <string name="device_indicator_adb_not_found_title">ADB-d ei leitud</string>
     <string name="device_indicator_adb_not_found_subtitle">Installige Android SDK Platform Tools</string>
     <string name="device_indicator_no_devices_title">Seadmeid ei tuvastatud</string>
@@ -793,10 +793,10 @@
     <string name="update_banner_verifying">Uuenduse kontrollimine · v%1$s</string>
     <string name="update_banner_verifying_subtitle">Allalaaditud paketi kontrollimine…</string>
     <string name="update_banner_ready">Uuendus on valmis · v%1$s</string>
-    <string name="update_banner_ready_subtitle">Uuendamise lõpetamiseks taaskäivitage Morphe Desktop</string>
+    <string name="update_banner_ready_subtitle">Uuendamise lõpetamiseks taaskäivitage AutoMorphe</string>
     <string name="update_banner_ready_patching_subtitle">Lõpetage parandamine enne taaskäivitamist</string>
     <string name="update_banner_applying">Paigaldatakse uuendust · v%1$s</string>
-    <string name="update_banner_applying_subtitle">Taaskäivitatakse Morphe Desktop…</string>
+    <string name="update_banner_applying_subtitle">Taaskäivitatakse AutoMorphe…</string>
     <string name="update_banner_failed">Uuendamine nurjus</string>
     <string name="update_banner_restart_button">Taaskäivita kohe</string>
     <string name="update_banner_open_releases">Ava versioonid</string>
@@ -845,8 +845,8 @@
     <string name="settings_theme_dark">Tume</string>
     <string name="settings_theme_amoled">Amoled</string>
     <string name="settings_appearance_color_style">Värvistiil</string>
-    <string name="settings_appearance_color_style_description">Värviline Morphe palett või hallaskaala monokroomne stiil</string>
-    <string name="settings_appearance_style_morphe">Morphe</string>
+    <string name="settings_appearance_color_style_description">Värviline AutoMorphe palett või hallaskaala monokroomne stiil</string>
+    <string name="settings_appearance_style_morphe">AutoMorphe</string>
     <string name="settings_appearance_monochrome">Monokroomne</string>
     <string name="settings_toggle_sharp_corners_label">Teravad nurgad</string>
     <string name="settings_toggle_sharp_corners_desc">Muuda kaardid, dialoogid ja nupud nurkades teravaks</string>
@@ -889,7 +889,7 @@
     <string name="settings_section_signing">Allkirjastamine</string>
     <string name="settings_section_strip_libs">Raamatukogude eemaldamine</string>
     <string name="settings_toggle_developer_options_label">Arendaja valikud</string>
-    <string name="settings_toggle_developer_options_desc">Plaastrite arendajatele. Avab töövoolude valiku plaastrite ehitamiseks ja testimiseks (täieliku loendi jaoks vaadake dokumentatsiooni). Hetkel võimaldab see suunata kohaliku allika kataloogi, et Morphe laeks alati kõige uuema .mpp faili</string>
+    <string name="settings_toggle_developer_options_desc">Plaastrite arendajatele. Avab töövoolude valiku plaastrite ehitamiseks ja testimiseks (täieliku loendi jaoks vaadake dokumentatsiooni). Hetkel võimaldab see suunata kohaliku allika kataloogi, et AutoMorphe laeks alati kõige uuema .mpp faili</string>
     <string name="settings_dev_validate_label">Sõrmejälgede valideerimine</string>
     <string name="settings_dev_validate_desc">Valideeri, et iga match() vastaks ainult ühe meetodiga (aeglasem patchimine, mõeldud patchide testimiseks)</string>
     <string name="settings_dev_verify_sdk_label">Android SDK verifitseerimine</string>
@@ -920,10 +920,10 @@
     <string name="settings_original_apks_kept_title">Hoidatud algsed APK-d</string>
     <string name="settings_original_apks_open_button">Ava kaust</string>
     <string name="settings_original_apks_confirm_title">Kas kustutada hoidatud algsed APK-d?</string>
-    <string name="settings_original_apks_confirm_message">See kustutab kõik algsed APK-d, mida Morphe on hoidnud. Rakenduse uue patchimise jaoks on selle APK jällegi vaja</string>
+    <string name="settings_original_apks_confirm_message">See kustutab kõik algsed APK-d, mida AutoMorphe on hoidnud. Rakenduse uue patchimise jaoks on selle APK jällegi vaja</string>
     <string name="settings_section_adb_install">ADB &amp; installimine</string>
     <string name="settings_toggle_auto_start_adb_label">ADB automaatne käivitamine</string>
-    <string name="settings_toggle_auto_start_adb_desc">Käivita käivitamisel ADB-daemon, et ühendatud seadmeid jälgitaks. Kui see on väljas, ei käivita Morphe kunagi serverit ning installimise ja saatmise funktsioonid on keelatud</string>
+    <string name="settings_toggle_auto_start_adb_desc">Käivita käivitamisel ADB-daemon, et ühendatud seadmeid jälgitaks. Kui see on väljas, ei käivita AutoMorphe kunagi serverit ning installimise ja saatmise funktsioonid on keelatud</string>
     <string name="settings_toggle_auto_install_label">Automaatne installimine pärast paigandamist</string>
     <string name="settings_toggle_auto_install_desc">Installi või ühenda paigandatud rakendused automaatselt valitud ADB-seadmel pärast paigandamise lõpule jõudmist</string>
     <string name="settings_section_storage">Salvestus &amp; vahemälu</string>
@@ -971,8 +971,8 @@
     <string name="settings_signing_picker_title">Vali võtmetükk</string>
     <string name="settings_signing_not_found">Keystore'i ei leitud, paigutamine ebaõnnestub, kuni te see taastate, valite teise või lähtestate selle</string>
     <string name="settings_signing_invalid_file_type">Failitüüp on invalidne. Oodatud: %1$s</string>
-    <string name="settings_signing_using_default">Kasutatakse Morphe vaikimisi võtmetükki asukohas %1$s</string>
-    <string name="settings_signing_will_create_default">Loob Morphe vaikimisi võtmetükke asukohas %1$s</string>
+    <string name="settings_signing_using_default">Kasutatakse AutoMorphe vaikimisi võtmetükki asukohas %1$s</string>
+    <string name="settings_signing_will_create_default">Loob AutoMorphe vaikimisi võtmetükke asukohas %1$s</string>
     <string name="settings_signing_keystore_password_label">Võtmetüki parool</string>
     <string name="settings_signing_key_alias_label">Võtme alias</string>
     <string name="settings_signing_key_password_label">Võtme parool</string>

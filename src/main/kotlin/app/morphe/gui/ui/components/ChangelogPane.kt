@@ -39,7 +39,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import app.morphe.engine.AppUpdateCheck
 import app.morphe.engine.SelfUpdater.AppInstallation
-import app.morphe.engine.util.isNewerVersion
+import app.morphe.engine.UpdateChecker
 import app.morphe.engine.util.normalizeVersion
 import app.morphe.gui.LocalExitApplication
 import app.morphe.gui.LocalIsPatching
@@ -156,7 +156,7 @@ fun ChangelogPane(
                         icon = MorpheIcons.GitHub,
                         onClick = {
                             val clean = tagVersion.normalizeVersion()
-                            uriHandler.openUri("https://github.com/MorpheApp/morphe-desktop/releases/tag/v$clean")
+                            uriHandler.openUri("${AppConstants.DESKTOP_REPO_URL}/releases/tag/v$clean")
                         },
                         variant = MorpheButtonVariant.OUTLINED,
                         size = MorpheButtonSize.COMPACT,
@@ -261,7 +261,7 @@ private fun ChangelogTimelineBody(
                         val isLast = index == entryList.lastIndex
                         val badge = when {
                             entry.version.normalizeVersion() == installedVersion -> ChangelogBadge.INSTALLED
-                            isNewest && isNewerVersion(entry.version, installedVersion) -> ChangelogBadge.LATEST
+                            isNewest && UpdateChecker.compareAppVersions(entry.version, installedVersion) > 0 -> ChangelogBadge.LATEST
                             entry.isPrerelease -> ChangelogBadge.PRERELEASE
                             else -> null
                         }

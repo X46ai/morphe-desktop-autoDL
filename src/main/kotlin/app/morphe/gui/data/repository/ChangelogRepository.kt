@@ -64,10 +64,10 @@ class ChangelogRepository(
 
     suspend fun desktopEntries(prerelease: Boolean): List<ChangelogEntry>? =
         withContext(Dispatchers.IO) {
-            val branch = if (prerelease) BRANCH_DEV else BRANCH_STABLE
-            val url = "https://${CodeHost.GITHUB.rawHost}/MorpheApp/morphe-desktop/refs/heads/$branch/$CHANGELOG_FILE"
+            val url = "https://${CodeHost.GITHUB.rawHost}/${app.morphe.engine.UpdateChecker.REPO}/refs/heads/main/$CHANGELOG_FILE"
+            val cacheKey = "$url#$prerelease"
             mutex.withLock {
-                cache[url]?.let { return@withContext it }
+                cache[cacheKey]?.let { return@withContext it }
                 val rawMarkdown = try {
                     http.request<String>(url)
                 } catch (e: CancellationException) {
@@ -82,9 +82,9 @@ class ChangelogRepository(
                     }
                 } ?: return@withContext null
 
-                val entries = ChangelogParser.parse(rawMarkdown)
+                val entries = ChangelogParser.parse(rawMarkdown).filter { prerelease || !it.version.contains('-') }
                 if (entries.isNotEmpty()) {
-                    cache[url] = entries
+                    cache[cacheKey] = entries
                 }
                 entries.ifEmpty { null }
             }

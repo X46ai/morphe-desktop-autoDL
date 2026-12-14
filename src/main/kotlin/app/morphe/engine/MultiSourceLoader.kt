@@ -124,7 +124,7 @@ object MultiSourceLoader {
                     cause = e,
                 )
                 e is LinkageError -> PatchBundleLinkageException(
-                    message = "This patch bundle doesn't work with this Morphe build: ${e.readableMessage()}",
+                    message = "This patch bundle doesn't work with this AutoMorphe build: ${e.readableMessage()}",
                     failedClass = e.failedClass,
                     cause = e,
                 )

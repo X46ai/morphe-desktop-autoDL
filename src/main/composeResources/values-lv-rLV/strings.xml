@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Common Components -->
-    <string name="morphe_logo_content_description">Morphe logotips</string>
+    <string name="morphe_logo_content_description">AutoMorphe logotips</string>
     <string name="dismiss">Noraidīt</string>
     <string name="ok">Labi</string>
     <string name="retry">Mēģināt vēlreiz</string>
@@ -216,8 +216,8 @@
     <string name="home_app_row_not_on_device">Nav šajā ierīcē</string>
     <string name="home_app_row_on_device">Ierīcē</string>
     <string name="home_app_row_on_device_with_version">Ierīcē · v%1$s</string>
-    <string name="home_app_row_on_device_not_signed">Ierīcē · nav parakstīts ar Morphe</string>
-    <string name="home_app_row_on_device_with_version_not_signed">Ierīcē · v%1$s · nav parakstīts ar Morphe</string>
+    <string name="home_app_row_on_device_not_signed">Ierīcē · nav parakstīts ar AutoMorphe</string>
+    <string name="home_app_row_on_device_with_version_not_signed">Ierīcē · v%1$s · nav parakstīts ar AutoMorphe</string>
     <string name="home_app_row_update_available_badge">Pieejams atjauninājums</string>
     <string name="home_app_row_modified_badge">Mainīts</string>
     <string name="home_app_row_apk_missing_badge">Trūkst APK</string>
@@ -615,8 +615,8 @@
     <string name="source_error_failed_to_load">Ielāde neizdevās</string>
     <string name="source_error_github_pat_required">Lai lejupielādētu pull request avotus, ir nepieciešams GitHub PAT</string>
     <string name="source_error_pr_no_artifact">Pull request artefakti netika atrasti</string>
-    <string name="source_error_patcher_incompatible">Šis avots ir izveidots lāpītājam %1$s, taču Morphe %2$s ietver lāpītāju %3$s. Atjauniniet Morphe, lai to izmantotu</string>
-    <string name="source_error_bundle_linkage">Šis avots nedarbojas ar Morphe %1$s: neizdevās ielādēt %2$s. Iespējams, ka tām autora ir nepieciešams to atjaunināt</string>
+    <string name="source_error_patcher_incompatible">Šis avots ir izveidots lāpītājam %1$s, taču AutoMorphe %2$s ietver lāpītāju %3$s. Atjauniniet AutoMorphe, lai to izmantotu</string>
+    <string name="source_error_bundle_linkage">Šis avots nedarbojas ar AutoMorphe %1$s: neizdevās ielādēt %2$s. Iespējams, ka tām autora ir nepieciešams to atjaunināt</string>
     <string name="version_label_local">Lokāls</string>
     <string name="add_source">Pievienot avotu</string>
     <string name="source_sheet_title">Lāpījumu avoti</string>
@@ -734,7 +734,7 @@
     <string name="device_indicator_no_device">Nav ierīces</string>
     <string name="device_indicator_details_description">Ierīces detaļas</string>
     <string name="device_indicator_adb_is_off_title">ADB ir izslēgts</string>
-    <string name="device_indicator_adb_is_off_subtitle">Morphe nemonitorē pievienotās ierīces</string>
+    <string name="device_indicator_adb_is_off_subtitle">AutoMorphe nemonitorē pievienotās ierīces</string>
     <string name="device_indicator_adb_not_found_title">ADB netika atrasts</string>
     <string name="device_indicator_adb_not_found_subtitle">Instalējiet Android SDK Platform Tools</string>
     <string name="device_indicator_no_devices_title">Neviena ierīce netika atrasta</string>
@@ -763,10 +763,10 @@
     <string name="update_banner_verifying">Verificējam atjauninājumu · v%1$s</string>
     <string name="update_banner_verifying_subtitle">Pārbaudām lejauklāto pakauvējumu…</string>
     <string name="update_banner_ready">Atjauninājums gatavs · v%1$s</string>
-    <string name="update_banner_ready_subtitle">Restartējiet Morphe Desktop, lai pabeigtu atjaunināšanu</string>
+    <string name="update_banner_ready_subtitle">Restartējiet AutoMorphe, lai pabeigtu atjaunināšanu</string>
     <string name="update_banner_ready_patching_subtitle">Pabeidziet lapīšanu pirms restartēšanas</string>
     <string name="update_banner_applying">Tiek instalēts atjauninājums · v%1$s</string>
-    <string name="update_banner_applying_subtitle">Tiek restartēts Morphe Desktop…</string>
+    <string name="update_banner_applying_subtitle">Tiek restartēts AutoMorphe…</string>
     <string name="update_banner_failed">Atjauninājums neveiksmīgs</string>
     <string name="update_banner_restart_button">Restartēt tagad</string>
     <string name="update_banner_open_releases">Atvērt izlaides</string>
@@ -815,8 +815,8 @@
     <string name="settings_theme_dark">Tumšā</string>
     <string name="settings_theme_amoled">Amoled</string>
     <string name="settings_appearance_color_style">Krāsu stils</string>
-    <string name="settings_appearance_color_style_description">Tonieta Morphe palete vai pelēka monohromu stils</string>
-    <string name="settings_appearance_style_morphe">Morphe</string>
+    <string name="settings_appearance_color_style_description">Tonieta AutoMorphe palete vai pelēka monohromu stils</string>
+    <string name="settings_appearance_style_morphe">AutoMorphe</string>
     <string name="settings_appearance_monochrome">Monohroma</string>
     <string name="settings_toggle_sharp_corners_label">Asi stūri</string>
     <string name="settings_toggle_sharp_corners_desc">Izveidot kartes, dialogus un pogas kvadrātveidīgas</string>
@@ -859,7 +859,7 @@
     <string name="settings_section_signing">Parakstīšana</string>
     <string name="settings_section_strip_libs">Noņemt bibliotēkas</string>
     <string name="settings_toggle_developer_options_label">Izstrādātāja iespējas</string>
-    <string name="settings_toggle_developer_options_desc">Lāpījumu izstrādātājiem. Atver darbplūsmas opciju kopumu lāpījumu veidošanai un testēšanai (pilnu sarakstu skatīt dokumentācijā). Pašlaik tas nozīmē lokāla avota norādīšanu uz mapi, lai Morphe vienmēr ielādētu jaunāko .mpp failu</string>
+    <string name="settings_toggle_developer_options_desc">Lāpījumu izstrādātājiem. Atver darbplūsmas opciju kopumu lāpījumu veidošanai un testēšanai (pilnu sarakstu skatīt dokumentācijā). Pašlaik tas nozīmē lokāla avota norādīšanu uz mapi, lai AutoMorphe vienmēr ielādētu jaunāko .mpp failu</string>
     <string name="settings_dev_validate_label">Fingerprint validēšana</string>
     <string name="settings_dev_validate_desc">Validēt, ka katrs match() atbilst tikai vienai metodei (lēnāka lāpīšana, lāpījumu testēšanai)</string>
     <string name="settings_dev_verify_sdk_label">Android SDK verificēšana</string>
@@ -890,10 +890,10 @@
     <string name="settings_original_apks_kept_title">Saglabātie oriģinālie APK</string>
     <string name="settings_original_apks_open_button">Atvērt mapi</string>
     <string name="settings_original_apks_confirm_title">Dzēst saglabātos oriģinālos APK?</string>
-    <string name="settings_original_apks_confirm_message">Tiek izdzēsts visi oriģinālie APK, kurus Morphe ir saglabājis. Lai aplikāciju pārlaboja vēlreiz, būs atkal nepieciešams tās APK</string>
+    <string name="settings_original_apks_confirm_message">Tiek izdzēsts visi oriģinālie APK, kurus AutoMorphe ir saglabājis. Lai aplikāciju pārlaboja vēlreiz, būs atkal nepieciešams tās APK</string>
     <string name="settings_section_adb_install">ADB &amp; instalēšana</string>
     <string name="settings_toggle_auto_start_adb_label">Automātiski startēt ADB</string>
-    <string name="settings_toggle_auto_start_adb_desc">Palaist ADB dēmonu, lai sekotu pievienotajām ierīcēm. Ja šī funkcija ir izslēgta, Morphe nekad nepalaiž serveri, un instalēšanas/pārsūtīšanas funkcijas ir atspējotas</string>
+    <string name="settings_toggle_auto_start_adb_desc">Palaist ADB dēmonu, lai sekotu pievienotajām ierīcēm. Ja šī funkcija ir izslēgta, AutoMorphe nekad nepalaiž serveri, un instalēšanas/pārsūtīšanas funkcijas ir atspējotas</string>
     <string name="settings_toggle_auto_install_label">Auto-instalēšana pēc patchedēšanas</string>
     <string name="settings_toggle_auto_install_desc">Automātiski instalēt vai montēt patchedētas lietotnes izvēlētajā ADB ierīcē, tiklīdz patchedēšana beidzas</string>
     <string name="settings_section_storage">Atmiņa un kešatmiņa</string>
@@ -941,8 +941,8 @@
     <string name="settings_signing_picker_title">Izvēlieties atslēgu glabātavu</string>
     <string name="settings_signing_not_found">Atslēgu glabātuve nav atrasta, patchošana neizdosies, līdz to atjaunosiet, izvēlēsieties citu vai atiestatīsiet</string>
     <string name="settings_signing_invalid_file_type">Kļūdains faila tips. Sagaidītais: %1$s</string>
-    <string name="settings_signing_using_default">Tiek izmantota Morphe noklusējuma atslēgu glabātava ceļā %1$s</string>
-    <string name="settings_signing_will_create_default">Morphe noklusējuma atslēgu krātuve tiks izveidota ceļā %1$s</string>
+    <string name="settings_signing_using_default">Tiek izmantota AutoMorphe noklusējuma atslēgu glabātava ceļā %1$s</string>
+    <string name="settings_signing_will_create_default">AutoMorphe noklusējuma atslēgu krātuve tiks izveidota ceļā %1$s</string>
     <string name="settings_signing_keystore_password_label">Atslēgu krātuves parole</string>
     <string name="settings_signing_key_alias_label">Atslēgas pseudonims</string>
     <string name="settings_signing_key_password_label">Atslēgas parole</string>

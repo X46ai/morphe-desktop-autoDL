@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Common Components -->
-    <string name="morphe_logo_content_description">Логотип Morphe</string>
+    <string name="morphe_logo_content_description">Логотип AutoMorphe</string>
     <string name="dismiss">Відхилити</string>
     <string name="ok">Гаразд</string>
     <string name="retry">Повторити</string>
@@ -216,8 +216,8 @@
     <string name="home_app_row_not_on_device">Не на цьому пристрої</string>
     <string name="home_app_row_on_device">На пристрої</string>
     <string name="home_app_row_on_device_with_version">На пристрої · v%1$s</string>
-    <string name="home_app_row_on_device_not_signed">На пристрої · не підписано Morphe</string>
-    <string name="home_app_row_on_device_with_version_not_signed">На пристрої · v%1$s · не підписано Morphe</string>
+    <string name="home_app_row_on_device_not_signed">На пристрої · не підписано AutoMorphe</string>
+    <string name="home_app_row_on_device_with_version_not_signed">На пристрої · v%1$s · не підписано AutoMorphe</string>
     <string name="home_app_row_update_available_badge">Доступне оновлення</string>
     <string name="home_app_row_modified_badge">Змінено</string>
     <string name="home_app_row_apk_missing_badge">APK відсутній</string>
@@ -615,8 +615,8 @@
     <string name="source_error_failed_to_load">Не вдалося завантажити</string>
     <string name="source_error_github_pat_required">Для завантаження джерел pull request потрібен PAT GitHub</string>
     <string name="source_error_pr_no_artifact">Не знайдено артефактів для pull request</string>
-    <string name="source_error_patcher_incompatible">Це джерело створено для патчера %1$s, але Morphe %2$s містить патчер %3$s. Оновіть Morphe, щоб використовувати його</string>
-    <string name="source_error_bundle_linkage">Це джерело не працює з Morphe %1$s: не вдалося завантажити %2$s. Його автору, можливо, потрібно оновити його</string>
+    <string name="source_error_patcher_incompatible">Це джерело створено для патчера %1$s, але AutoMorphe %2$s містить патчер %3$s. Оновіть AutoMorphe, щоб використовувати його</string>
+    <string name="source_error_bundle_linkage">Це джерело не працює з AutoMorphe %1$s: не вдалося завантажити %2$s. Його автору, можливо, потрібно оновити його</string>
     <string name="version_label_local">Локальне</string>
     <string name="add_source">Додати джерело</string>
     <string name="source_sheet_title">Джерела патчів</string>
@@ -764,7 +764,7 @@
     <string name="device_indicator_no_device">Немає пристрою</string>
     <string name="device_indicator_details_description">Деталі пристрою</string>
     <string name="device_indicator_adb_is_off_title">ADB вимкнено</string>
-    <string name="device_indicator_adb_is_off_subtitle">Morphe не відстежує підключені пристрої</string>
+    <string name="device_indicator_adb_is_off_subtitle">AutoMorphe не відстежує підключені пристрої</string>
     <string name="device_indicator_adb_not_found_title">ADB не знайдено</string>
     <string name="device_indicator_adb_not_found_subtitle">Встановіть Android SDK Platform Tools</string>
     <string name="device_indicator_no_devices_title">Пристроїв не виявлено</string>
@@ -793,10 +793,10 @@
     <string name="update_banner_verifying">Перевірка оновлення · v%1$s</string>
     <string name="update_banner_verifying_subtitle">Перевірка завантаженого пакета…</string>
     <string name="update_banner_ready">Оновлення готове · v%1$s</string>
-    <string name="update_banner_ready_subtitle">Перезапустіть Morphe Desktop, щоб завершити оновлення</string>
+    <string name="update_banner_ready_subtitle">Перезапустіть AutoMorphe, щоб завершити оновлення</string>
     <string name="update_banner_ready_patching_subtitle">Завершіть патчинг перед перезапуском</string>
     <string name="update_banner_applying">Встановлення оновлення · v%1$s</string>
-    <string name="update_banner_applying_subtitle">Перезапуск Morphe Desktop…</string>
+    <string name="update_banner_applying_subtitle">Перезапуск AutoMorphe…</string>
     <string name="update_banner_failed">Помилка оновлення</string>
     <string name="update_banner_restart_button">Перезапустити зараз</string>
     <string name="update_banner_open_releases">Відкрити релізи</string>
@@ -845,8 +845,8 @@
     <string name="settings_theme_dark">Темна</string>
     <string name="settings_theme_amoled">Amoled</string>
     <string name="settings_appearance_color_style">Стиль кольору</string>
-    <string name="settings_appearance_color_style_description">Тонована палітра Morphe або сірий монохромний стиль</string>
-    <string name="settings_appearance_style_morphe">Morphe</string>
+    <string name="settings_appearance_color_style_description">Тонована палітра AutoMorphe або сірий монохромний стиль</string>
+    <string name="settings_appearance_style_morphe">AutoMorphe</string>
     <string name="settings_appearance_monochrome">Монохромна</string>
     <string name="settings_toggle_sharp_corners_label">Гострі кути</string>
     <string name="settings_toggle_sharp_corners_desc">Зробити картки, діалоги та кнопки квадратними</string>
@@ -889,7 +889,7 @@
     <string name="settings_section_signing">Підписування</string>
     <string name="settings_section_strip_libs">Видалення бібліотек</string>
     <string name="settings_toggle_developer_options_label">Параметри розробника</string>
-    <string name="settings_toggle_developer_options_desc">Для розробників патчів. Відкриває набір параметрів робочого процесу для створення та тестування патчів (повний список див. у документації). Наразі це вказування локального джерела на теку, щоб Morphe завжди завантажував її найновіший .mpp</string>
+    <string name="settings_toggle_developer_options_desc">Для розробників патчів. Відкриває набір параметрів робочого процесу для створення та тестування патчів (повний список див. у документації). Наразі це вказування локального джерела на теку, щоб AutoMorphe завжди завантажував її найновіший .mpp</string>
     <string name="settings_dev_validate_label">Перевірка відбитків</string>
     <string name="settings_dev_validate_desc">Перевіряє, що кожен match() відповідає лише одному методу (повільніший патчинг, для тестування патчів)</string>
     <string name="settings_dev_verify_sdk_label">Перевірка Android SDK</string>
@@ -920,10 +920,10 @@
     <string name="settings_original_apks_kept_title">Збережені оригінальні файли APK</string>
     <string name="settings_original_apks_open_button">Відкрити теку</string>
     <string name="settings_original_apks_confirm_title">Видалити збережені оригінальні файли APK?</string>
-    <string name="settings_original_apks_confirm_message">Це видалить усі оригінальні файли APK, які зберіг Morphe. Для повторного патчингу застосунку знову знадобиться його файл APK</string>
+    <string name="settings_original_apks_confirm_message">Це видалить усі оригінальні файли APK, які зберіг AutoMorphe. Для повторного патчингу застосунку знову знадобиться його файл APK</string>
     <string name="settings_section_adb_install">ADB та встановлення</string>
     <string name="settings_toggle_auto_start_adb_label">Автозапуск ADB</string>
-    <string name="settings_toggle_auto_start_adb_desc">Запускати демон ADB під час старту, щоб відстежувати підключені пристрої. Коли вимкнено, Morphe не запускає сервер, а функції встановлення/надсилання вимкнено</string>
+    <string name="settings_toggle_auto_start_adb_desc">Запускати демон ADB під час старту, щоб відстежувати підключені пристрої. Коли вимкнено, AutoMorphe не запускає сервер, а функції встановлення/надсилання вимкнено</string>
     <string name="settings_toggle_auto_install_label">Автовстановлення після патчингу</string>
     <string name="settings_toggle_auto_install_desc">Автоматично встановлювати або монтувати пропатчені застосунки на вибраному пристрої ADB після завершення патчингу</string>
     <string name="settings_section_storage">Пам'ять та кеш</string>
@@ -951,7 +951,7 @@
     <string name="settings_cache_confirm_message">Це видалить завантажені патчі, файли журналів і тимчасові файли. Патчі буде завантажено повторно за потреби</string>
     <string name="settings_storage_open_app_data_button">Відкрити дані застосунку</string>
     <string name="settings_storage_open_logs_button">Відкрити журнали</string>
-    <string name="settings_section_about">Про Morphe</string>
+    <string name="settings_section_about">Про AutoMorphe</string>
     <string name="settings_about_version">Версія %1$s</string>
     <string name="settings_about_changelogs_title">Переглянути списки змін</string>
     <string name="settings_about_changelogs_desc">Ознайомтеся з останніми змінами в цьому оновленні</string>
@@ -971,8 +971,8 @@
     <string name="settings_signing_picker_title">Виберіть сховище ключів</string>
     <string name="settings_signing_not_found">Сховище ключів не знайдено. Патчинг не працюватиме, доки ви не відновите його, виберете інше або скинете налаштування</string>
     <string name="settings_signing_invalid_file_type">Недійсний тип файлу. Очікується: %1$s</string>
-    <string name="settings_signing_using_default">Використовується типове сховище ключів Morphe: %1$s</string>
-    <string name="settings_signing_will_create_default">Буде створено типове сховище ключів Morphe: %1$s</string>
+    <string name="settings_signing_using_default">Використовується типове сховище ключів AutoMorphe: %1$s</string>
+    <string name="settings_signing_will_create_default">Буде створено типове сховище ключів AutoMorphe: %1$s</string>
     <string name="settings_signing_keystore_password_label">Пароль сховища ключів</string>
     <string name="settings_signing_key_alias_label">Псевдонім ключа</string>
     <string name="settings_signing_key_password_label">Пароль ключа</string>
@@ -1067,7 +1067,7 @@
     <!-- Settings - Search & Inline Views -->
     <string name="settings_search_placeholder">Пошук налаштувань</string>
     <string name="settings_search_no_results">Немає відповідних налаштувань</string>
-    <string name="settings_back_to_about">Назад до розділу "Про Morphe"</string>
+    <string name="settings_back_to_about">Назад до розділу "Про AutoMorphe"</string>
     <string name="licenses_back_to_list">Назад до ліцензій</string>
     <!-- More apps card & community patches -->
     <string name="home_more_apps_title">Більше застосунків</string>

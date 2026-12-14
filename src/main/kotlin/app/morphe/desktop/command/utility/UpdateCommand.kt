@@ -23,7 +23,7 @@ import picocli.CommandLine.Option
 
 @Command(
     name = "update",
-    description = ["Check for and install Morphe Desktop updates."],
+    description = ["Check for and install AutoMorphe updates."],
     mixinStandardHelpOptions = true,
 )
 internal object UpdateCommand : Callable<Int> {
@@ -47,20 +47,20 @@ internal object UpdateCommand : Callable<Int> {
         if (!checkOnly && installation !is AppInstallation.WritableJar) {
             when (installation) {
                 is AppInstallation.ManagedByHomebrew ->
-                    Logger.error("Morphe Desktop is managed by Homebrew (${installation.jarFile.absolutePath}). Run 'brew upgrade morphe' to update.")
+                    Logger.error("AutoMorphe is managed by Homebrew (${installation.jarFile.absolutePath}). Run 'brew upgrade morphe' to update.")
                 is AppInstallation.UnsignedJar ->
-                    Logger.error("Self-update requires a signed Morphe Desktop JAR. Download the update manually instead.")
+                    Logger.error("Self-update requires a signed AutoMorphe JAR. Download the update manually instead.")
                 is AppInstallation.ReadOnlyJar ->
                     Logger.error("Cannot write to ${installation.jarFile.parentFile?.absolutePath ?: "JAR directory"}. Download the update manually or adjust permissions.")
                 AppInstallation.NotAJar ->
-                    Logger.error("Self-update is only supported when running from a packaged Morphe Desktop JAR.")
+                    Logger.error("Self-update is only supported when running from a packaged AutoMorphe JAR.")
             }
             return EXIT_CODE_ERROR
         }
 
         return when (val status = UpdateChecker.checkStatus(channel)) {
             AppUpdateCheck.UpToDate -> {
-                Logger.info("autoDL v${UpdateChecker.autoDLVersion() ?: "unknown"} is already up to date.")
+                Logger.info("AutoMorphe ${UpdateChecker.autoDLVersion() ?: "unknown"} is already up to date.")
                 EXIT_CODE_SUCCESS
             }
             AppUpdateCheck.Failed -> {
@@ -123,7 +123,7 @@ internal object UpdateCommand : Callable<Int> {
                             destJar = staged.destinationJar,
                             expectedSha256 = staged.sha256,
                         )
-                        Logger.info("Updated Morphe Desktop to v${info.latestVersion} (${staged.destinationJar.absolutePath}).")
+                        Logger.info("Updated AutoMorphe to v${info.latestVersion} (${staged.destinationJar.absolutePath}).")
                     }
                     EXIT_CODE_SUCCESS
                 } catch (e: Exception) {

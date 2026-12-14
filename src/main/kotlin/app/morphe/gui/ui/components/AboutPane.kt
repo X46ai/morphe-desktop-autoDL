@@ -105,7 +105,7 @@ private val OfficialLinks = listOf(
     AboutLink(
         titleRes = Res.string.about_link_github,
         icon = MorpheIcons.Code,
-        url = AppConstants.MORPHE_GITHUB_URL,
+        url = AppConstants.DESKTOP_REPO_URL,
     ),
     AboutLink(
         titleRes = Res.string.about_link_reddit,
@@ -296,7 +296,7 @@ private fun AboutHeader() {
                 color = MaterialTheme.colorScheme.onSurface,
             )
             Text(
-                text = stringResource(Res.string.about_component),
+                text = "Morphe Desktop ${app.morphe.engine.UpdateChecker.upstreamVersion().orEmpty()}",
                 style = MorpheTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -347,7 +347,7 @@ private fun VersionCard(
 
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
-                    text = "$displayVersion · autoDL v${app.morphe.engine.UpdateChecker.autoDLVersion()}",
+                    text = displayVersion,
                     style = MorpheTheme.typography.headlineSmall,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface,

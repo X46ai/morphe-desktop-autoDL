@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Common Components -->
-    <string name="morphe_logo_content_description">Morphe ロゴ</string>
+    <string name="morphe_logo_content_description">AutoMorphe ロゴ</string>
     <string name="dismiss">閉じる</string>
     <string name="ok">OK</string>
     <string name="retry">再試行</string>
@@ -216,8 +216,8 @@
     <string name="home_app_row_not_on_device">このデバイスにはありません</string>
     <string name="home_app_row_on_device">デバイス上</string>
     <string name="home_app_row_on_device_with_version">デバイス上 · v%1$s</string>
-    <string name="home_app_row_on_device_not_signed">デバイス上 · Morphe 署名なし</string>
-    <string name="home_app_row_on_device_with_version_not_signed">デバイス上 · v%1$s · Morphe 署名なし</string>
+    <string name="home_app_row_on_device_not_signed">デバイス上 · AutoMorphe 署名なし</string>
+    <string name="home_app_row_on_device_with_version_not_signed">デバイス上 · v%1$s · AutoMorphe 署名なし</string>
     <string name="home_app_row_update_available_badge">更新が利用可能です</string>
     <string name="home_app_row_modified_badge">変更済み</string>
     <string name="home_app_row_apk_missing_badge">APK が見つかりません</string>
@@ -616,8 +616,8 @@
     <string name="source_error_failed_to_load">読み込みに失敗しました</string>
     <string name="source_error_github_pat_required">プルリクエストのソースをダウンロードするには、GitHub PAT が必要です</string>
     <string name="source_error_pr_no_artifact">プルリクエストのアーティファクトが見つかりません。</string>
-    <string name="source_error_patcher_incompatible">このソースはパッチャー %1$s 用に作成されていますが、Morphe %2$s にはパッチャー %3$s が含まれています。Morphe を更新して使用してください</string>
-    <string name="source_error_bundle_linkage">このソースはMorphe %1$sで動作しません：%2$sをロードできませんでした。作者によるアップデートが必要な可能性があります</string>
+    <string name="source_error_patcher_incompatible">このソースはパッチャー %1$s 用に作成されていますが、AutoMorphe %2$s にはパッチャー %3$s が含まれています。AutoMorphe を更新して使用してください</string>
+    <string name="source_error_bundle_linkage">このソースはAutoMorphe %1$sで動作しません：%2$sをロードできませんでした。作者によるアップデートが必要な可能性があります</string>
     <string name="version_label_local">ローカル</string>
     <string name="add_source">ソースを追加</string>
     <string name="source_sheet_title">パッチソース</string>
@@ -735,7 +735,7 @@
     <string name="device_indicator_no_device">デバイスなし</string>
     <string name="device_indicator_details_description">デバイス情報</string>
     <string name="device_indicator_adb_is_off_title">ADB がオフです</string>
-    <string name="device_indicator_adb_is_off_subtitle">Morphe は接続されたデバイスを監視していません</string>
+    <string name="device_indicator_adb_is_off_subtitle">AutoMorphe は接続されたデバイスを監視していません</string>
     <string name="device_indicator_adb_not_found_title">ADB が見つかりません</string>
     <string name="device_indicator_adb_not_found_subtitle">Android SDK Platform Tools をインストールしてください</string>
     <string name="device_indicator_no_devices_title">デバイスが検出されません</string>
@@ -764,10 +764,10 @@
     <string name="update_banner_verifying">アップデートを検証中 · v%1$s</string>
     <string name="update_banner_verifying_subtitle">ダウンロードしたパッケージを確認しています…</string>
     <string name="update_banner_ready">アップデート準備完了 · v%1$s</string>
-    <string name="update_banner_ready_subtitle">更新を完了するには、Morphe Desktop を再起動してください</string>
+    <string name="update_banner_ready_subtitle">更新を完了するには、AutoMorphe を再起動してください</string>
     <string name="update_banner_ready_patching_subtitle">再起動する前にパッチ適用を完了してください</string>
     <string name="update_banner_applying">アップデートをインストール中 · v%1$s</string>
-    <string name="update_banner_applying_subtitle">Morphe Desktop を再起動しています…</string>
+    <string name="update_banner_applying_subtitle">AutoMorphe を再起動しています…</string>
     <string name="update_banner_failed">更新に失敗しました</string>
     <string name="update_banner_restart_button">今すぐ再起動</string>
     <string name="update_banner_open_releases">リリースを表示</string>
@@ -816,8 +816,8 @@
     <string name="settings_theme_dark">ダーク</string>
     <string name="settings_theme_amoled">AMOLED</string>
     <string name="settings_appearance_color_style">カラースタイル</string>
-    <string name="settings_appearance_color_style_description">色付きの Morphe パレットまたはグレースケールのモノクロ スタイル</string>
-    <string name="settings_appearance_style_morphe">Morphe</string>
+    <string name="settings_appearance_color_style_description">色付きの AutoMorphe パレットまたはグレースケールのモノクロ スタイル</string>
+    <string name="settings_appearance_style_morphe">AutoMorphe</string>
     <string name="settings_appearance_monochrome">モノクロ</string>
     <string name="settings_toggle_sharp_corners_label">角を直角に</string>
     <string name="settings_toggle_sharp_corners_desc">カード、ダイアログ、ボタンの角を直角にする</string>
@@ -860,7 +860,7 @@
     <string name="settings_section_signing">署名</string>
     <string name="settings_section_strip_libs">ライブラリをストリップ</string>
     <string name="settings_toggle_developer_options_label">開発者向け設定</string>
-    <string name="settings_toggle_developer_options_desc">パッチ開発者向け。パッチのビルドとテストのための一連のワークフローオプションを提供します（完全なリストはドキュメントを参照）。現時点では、ローカルソースをフォルダに指定して、Morphe が常にその最新の .mpp を読み込むようにします</string>
+    <string name="settings_toggle_developer_options_desc">パッチ開発者向け。パッチのビルドとテストのための一連のワークフローオプションを提供します（完全なリストはドキュメントを参照）。現時点では、ローカルソースをフォルダに指定して、AutoMorphe が常にその最新の .mpp を読み込むようにします</string>
     <string name="settings_dev_validate_label">フィンガープリント検証</string>
     <string name="settings_dev_validate_desc">各 match() が 1 つのメソッドのみに一致することを検証します（パッチテストのため、パッチ適用が遅くなります）</string>
     <string name="settings_dev_verify_sdk_label">Android SDK 検証</string>
@@ -891,10 +891,10 @@
     <string name="settings_original_apks_kept_title">保存済みのオリジナル APK</string>
     <string name="settings_original_apks_open_button">フォルダを開く</string>
     <string name="settings_original_apks_confirm_title">保存済みのオリジナル APK を削除しますか？</string>
-    <string name="settings_original_apks_confirm_message">Morphe が保存したすべてのオリジナル APK が削除されます。アプリを再度パッチする場合、もう一度 APK が必要になります</string>
+    <string name="settings_original_apks_confirm_message">AutoMorphe が保存したすべてのオリジナル APK が削除されます。アプリを再度パッチする場合、もう一度 APK が必要になります</string>
     <string name="settings_section_adb_install">ADB &amp; インストール</string>
     <string name="settings_toggle_auto_start_adb_label">ADB の自動起動</string>
-    <string name="settings_toggle_auto_start_adb_desc">起動時に ADB デーモンを起動し、接続されたデバイスを監視します。オフにすると、Morphe はサーバーを起動せず、インストール／プッシュ機能は無効になります</string>
+    <string name="settings_toggle_auto_start_adb_desc">起動時に ADB デーモンを起動し、接続されたデバイスを監視します。オフにすると、AutoMorphe はサーバーを起動せず、インストール／プッシュ機能は無効になります</string>
     <string name="settings_toggle_auto_install_label">パッチ適用後に自動インストール</string>
     <string name="settings_toggle_auto_install_desc">パッチ適用完了後、選択したADBデバイスにパッチ済みアプリを自動的にインストールまたはマウントします</string>
     <string name="settings_section_storage">ストレージ &amp; キャッシュ</string>
@@ -942,8 +942,8 @@
     <string name="settings_signing_picker_title">キーストアを選択</string>
     <string name="settings_signing_not_found">キーストアが見つかりません。復元するか、別のキーストアを選択するか、リセットするまでパッチ適用は失敗します</string>
     <string name="settings_signing_invalid_file_type">無効なファイルタイプです。期待される形式: %1$s</string>
-    <string name="settings_signing_using_default">Morphe のデフォルト キーストアを使用中: %1$s</string>
-    <string name="settings_signing_will_create_default">Morphe のデフォルト キーストアを %1$s に作成します</string>
+    <string name="settings_signing_using_default">AutoMorphe のデフォルト キーストアを使用中: %1$s</string>
+    <string name="settings_signing_will_create_default">AutoMorphe のデフォルト キーストアを %1$s に作成します</string>
     <string name="settings_signing_keystore_password_label">キーストアのパスワード</string>
     <string name="settings_signing_key_alias_label">キーのエイリアス</string>
     <string name="settings_signing_key_password_label">キーのパスワード</string>

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Common Components -->
-    <string name="morphe_logo_content_description">Morphe логотипі</string>
+    <string name="morphe_logo_content_description">AutoMorphe логотипі</string>
     <string name="dismiss">Жабу</string>
     <string name="ok">ОК</string>
     <string name="retry">Қайталау</string>
@@ -216,8 +216,8 @@
     <string name="home_app_row_not_on_device">Бұл құрылғыда жоқ</string>
     <string name="home_app_row_on_device">Құрылғыда бар</string>
     <string name="home_app_row_on_device_with_version">Құрылғыда бар · v%1$s</string>
-    <string name="home_app_row_on_device_not_signed">Құрылғыда · Morphe-қолтаңбасы жоқ</string>
-    <string name="home_app_row_on_device_with_version_not_signed">Құрылғыда · v%1$s · Morphe-қолтаңбасы жоқ</string>
+    <string name="home_app_row_on_device_not_signed">Құрылғыда · AutoMorphe-қолтаңбасы жоқ</string>
+    <string name="home_app_row_on_device_with_version_not_signed">Құрылғыда · v%1$s · AutoMorphe-қолтаңбасы жоқ</string>
     <string name="home_app_row_update_available_badge">Жаңарту қолжетімді</string>
     <string name="home_app_row_modified_badge">Өзгертілген</string>
     <string name="home_app_row_apk_missing_badge">APK жоқ</string>
@@ -615,8 +615,8 @@
     <string name="source_error_failed_to_load">Жүктеу сәтсіз аяқталды</string>
     <string name="source_error_github_pat_required">Pull request дереккөздерін жүктеу үшін GitHub PAT қажет</string>
     <string name="source_error_pr_no_artifact">Pull request үшін ешқандай артефакт табылмады</string>
-    <string name="source_error_patcher_incompatible">Бұл дереккөз %1$s патчері үшін жасалған, бірақ Morphe %2$s нұсқасына %3$s патчері кіреді. Оны пайдалану үшін Morphe-ті жаңартыңыз</string>
-    <string name="source_error_bundle_linkage">Бұл дереккөз Morphe %1$s-пен жұмыс істемейді: %2$s жүктелмеді. Оның авторына жаңарту қажет болуы мүмкін</string>
+    <string name="source_error_patcher_incompatible">Бұл дереккөз %1$s патчері үшін жасалған, бірақ AutoMorphe %2$s нұсқасына %3$s патчері кіреді. Оны пайдалану үшін AutoMorphe-ті жаңартыңыз</string>
+    <string name="source_error_bundle_linkage">Бұл дереккөз AutoMorphe %1$s-пен жұмыс істемейді: %2$s жүктелмеді. Оның авторына жаңарту қажет болуы мүмкін</string>
     <string name="version_label_local">Жергілікті</string>
     <string name="add_source">Дереккөз қосу</string>
     <string name="source_sheet_title">Патч дереккөздері</string>
@@ -731,7 +731,7 @@
     <string name="device_indicator_no_device">Құрылғы жоқ</string>
     <string name="device_indicator_details_description">Құрылғы мәліметтері</string>
     <string name="device_indicator_adb_is_off_title">ADB өшірулі</string>
-    <string name="device_indicator_adb_is_off_subtitle">Morphe қосылған құрылғыларды бақылап жатқан жоқ</string>
+    <string name="device_indicator_adb_is_off_subtitle">AutoMorphe қосылған құрылғыларды бақылап жатқан жоқ</string>
     <string name="device_indicator_adb_not_found_title">ADB табылмады</string>
     <string name="device_indicator_adb_not_found_subtitle">Android SDK Platform Tools құралын орнатыңыз</string>
     <string name="device_indicator_no_devices_title">Құрылғылар анықталмады</string>
@@ -760,10 +760,10 @@
     <string name="update_banner_verifying">Жаңарту тексерілуде · v%1$s</string>
     <string name="update_banner_verifying_subtitle">Жүктелген пакет тексерілуде…</string>
     <string name="update_banner_ready">Жаңарту дайын · v%1$s</string>
-    <string name="update_banner_ready_subtitle">Жаңартуды аяқтау үшін Morphe Desktop-ты қайта қосыңыз</string>
+    <string name="update_banner_ready_subtitle">Жаңартуды аяқтау үшін AutoMorphe-ты қайта қосыңыз</string>
     <string name="update_banner_ready_patching_subtitle">Қайта қосу алдында патчингді аяқтаңыз</string>
     <string name="update_banner_applying">Жаңарту орнатылуда · v%1$s</string>
-    <string name="update_banner_applying_subtitle">Morphe Desktop қайта қосылуда…</string>
+    <string name="update_banner_applying_subtitle">AutoMorphe қайта қосылуда…</string>
     <string name="update_banner_failed">Жаңарту сәтсіз аяқталды</string>
     <string name="update_banner_restart_button">Қазір қайта қосу</string>
     <string name="update_banner_open_releases">Релиздерді ашу</string>
@@ -812,8 +812,8 @@
     <string name="settings_theme_dark">Қою</string>
     <string name="settings_theme_amoled">Amoled</string>
     <string name="settings_appearance_color_style">Түс стилі</string>
-    <string name="settings_appearance_color_style_description">Түсті Morphe палитрасы немесе сұр түсті монохромды стиль</string>
-    <string name="settings_appearance_style_morphe">Morphe</string>
+    <string name="settings_appearance_color_style_description">Түсті AutoMorphe палитрасы немесе сұр түсті монохромды стиль</string>
+    <string name="settings_appearance_style_morphe">AutoMorphe</string>
     <string name="settings_appearance_monochrome">Монохромды</string>
     <string name="settings_toggle_sharp_corners_label">Өткір бұрыштар</string>
     <string name="settings_toggle_sharp_corners_desc">Карточкалар, диалогтар мен батырмаларды шаршы пішінге келтіру</string>
@@ -856,7 +856,7 @@
     <string name="settings_section_signing">Қол қою</string>
     <string name="settings_section_strip_libs">Кітапханаларды тазалау</string>
     <string name="settings_toggle_developer_options_label">Әзірлеуші параметрлері</string>
-    <string name="settings_toggle_developer_options_desc">Патч әзірлеушілері үшін. Патчтарды құрастыру және тестілеуге арналған жұмыс процестерінің жиынтығын ашады (толық тізімін құжаттамадан қараңыз). Қазіргі уақытта бұл Morphe әрқашан ең жаңа .mpp файлын жүктейтін жергілікті дереккөзіді папкаға бағыттауды білдіреді</string>
+    <string name="settings_toggle_developer_options_desc">Патч әзірлеушілері үшін. Патчтарды құрастыру және тестілеуге арналған жұмыс процестерінің жиынтығын ашады (толық тізімін құжаттамадан қараңыз). Қазіргі уақытта бұл AutoMorphe әрқашан ең жаңа .mpp файлын жүктейтін жергілікті дереккөзіді папкаға бағыттауды білдіреді</string>
     <string name="settings_dev_validate_label">Саусақ ізін тексеру</string>
     <string name="settings_dev_validate_desc">Әрбір match() тек бір әдіспен сәйкес келетінін тексеру (патчтау баяулайды, патчты тестілеу үшін)</string>
     <string name="settings_dev_verify_sdk_label">Android SDK тексеруі</string>
@@ -887,10 +887,10 @@
     <string name="settings_original_apks_kept_title">Сақталған түпнұсқа APK-лар</string>
     <string name="settings_original_apks_open_button">Папканы ашу</string>
     <string name="settings_original_apks_confirm_title">Сақталған түпнұсқа APK-ларды жою?</string>
-    <string name="settings_original_apks_confirm_message">Бұл Morphe сақтаған барлық түпнұсқа APK-ларды жояды. Қолданбаны қайта патчтеу үшін оның APK файлы қайта қажет болады</string>
+    <string name="settings_original_apks_confirm_message">Бұл AutoMorphe сақтаған барлық түпнұсқа APK-ларды жояды. Қолданбаны қайта патчтеу үшін оның APK файлы қайта қажет болады</string>
     <string name="settings_section_adb_install">ADB &amp; Орнату</string>
     <string name="settings_toggle_auto_start_adb_label">ADB-ді автоматты түрде бастау</string>
-    <string name="settings_toggle_auto_start_adb_desc">Қосылған құрылғылар бақылануы үшін іске қосу кезінде ADB демонын іске қосыңыз. Өшірілген кезде Morphe серверді ешқашан бастамайды, ал орнату/жіберу функциялары қолжетімсіз болады</string>
+    <string name="settings_toggle_auto_start_adb_desc">Қосылған құрылғылар бақылануы үшін іске қосу кезінде ADB демонын іске қосыңыз. Өшірілген кезде AutoMorphe серверді ешқашан бастамайды, ал орнату/жіберу функциялары қолжетімсіз болады</string>
     <string name="settings_toggle_auto_install_label">Патчтеуден кейін автоматты түрде орнату</string>
     <string name="settings_toggle_auto_install_desc">Патчтеу аяқталғаннан кейін патчтелген қолданбаларды таңдалған ADB құрылғысына автоматты түрде орнату немесе тауысау</string>
     <string name="settings_section_storage">Жады &amp; кэш</string>
@@ -938,8 +938,8 @@
     <string name="settings_signing_picker_title">Кілт қоймасын таңдаңыз</string>
     <string name="settings_signing_not_found">Keystore табылмады, оны қалпына келтіргенше, басқасын таңдағанша немесе қайта орнатқанша патчтау сәтсіз аяқталады</string>
     <string name="settings_signing_invalid_file_type">Файл түрі дұрыс емес. Күтілетіні: %1$s</string>
-    <string name="settings_signing_using_default">%1$s мекенжайындағы Morphe-тің әдепкі кілт қоймасы қолданылуда</string>
-    <string name="settings_signing_will_create_default">%1$s мекенжайында Morphe-тің әдепкі кілт қоймасы жасалады</string>
+    <string name="settings_signing_using_default">%1$s мекенжайындағы AutoMorphe-тің әдепкі кілт қоймасы қолданылуда</string>
+    <string name="settings_signing_will_create_default">%1$s мекенжайында AutoMorphe-тің әдепкі кілт қоймасы жасалады</string>
     <string name="settings_signing_keystore_password_label">Кілт қоймасының құпия сөзі</string>
     <string name="settings_signing_key_alias_label">Кілттің псевдонимі</string>
     <string name="settings_signing_key_password_label">Кілттің құпия сөзі</string>

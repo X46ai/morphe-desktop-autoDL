@@ -55,7 +55,7 @@ class BootstrapProgressWindow : BootstrapProgressListener {
 
     override fun onStart() {
         SwingUtilities.invokeAndWait {
-            val f = JFrame("Morphe")
+            val f = JFrame("AutoMorphe")
             f.isUndecorated = true
             f.defaultCloseOperation = JFrame.DO_NOTHING_ON_CLOSE
             f.isResizable = false
@@ -70,7 +70,7 @@ class BootstrapProgressWindow : BootstrapProgressListener {
 
             val header = JPanel(GridLayout(0, 1, 0, 7))
             header.isOpaque = false
-            header.add(label("Morphe", robotoFont(17f, bold = true), TEXT))
+            header.add(label("AutoMorphe", robotoFont(17f, bold = true), TEXT))
             header.add(label("Setting up // Fetching components", robotoFont(10.5f, bold = false), MUTED))
 
             val progressBar = NeonBar()

@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Common Components -->
-    <string name="app_name" translatable="false">Morphe</string>
-    <string name="morphe_logo_content_description">Morphe Logo</string>
+    <string name="app_name" translatable="false">AutoMorphe</string>
+    <string name="morphe_logo_content_description">AutoMorphe Logo</string>
     <string name="dismiss">Dismiss</string>
     <string name="ok">OK</string>
     <string name="retry">Retry</string>
@@ -228,8 +228,8 @@
     <string name="home_app_row_not_on_device">Not on this device</string>
     <string name="home_app_row_on_device">On device</string>
     <string name="home_app_row_on_device_with_version">On device · v%1$s</string>
-    <string name="home_app_row_on_device_not_signed">On device · not Morphe-signed</string>
-    <string name="home_app_row_on_device_with_version_not_signed">On device · v%1$s · not Morphe-signed</string>
+    <string name="home_app_row_on_device_not_signed">On device · not AutoMorphe-signed</string>
+    <string name="home_app_row_on_device_with_version_not_signed">On device · v%1$s · not AutoMorphe-signed</string>
     <string name="home_app_row_update_available_badge">Patch update available</string>
     <string name="home_app_update">App update available</string>
     <string name="home_both_updates">App &amp; patch update available</string>
@@ -643,8 +643,8 @@
     <string name="source_error_failed_to_load">Failed to load</string>
     <string name="source_error_github_pat_required">A GitHub PAT is required to download pull request sources</string>
     <string name="source_error_pr_no_artifact">No artifacts found for pull request</string>
-    <string name="source_error_patcher_incompatible">This source is built for patcher %1$s, but Morphe %2$s includes patcher %3$s. Update Morphe to use it</string>
-    <string name="source_error_bundle_linkage">This source doesn't work with Morphe %1$s: it couldn't load %2$s. Its author may need to update it</string>
+    <string name="source_error_patcher_incompatible">This source is built for patcher %1$s, but AutoMorphe %2$s includes patcher %3$s. Update AutoMorphe to use it</string>
+    <string name="source_error_bundle_linkage">This source doesn't work with AutoMorphe %1$s: it couldn't load %2$s. Its author may need to update it</string>
     <string name="version_label_local">Local</string>
     <string name="add_source">Add source</string>
     <string name="source_sheet_title">Patch sources</string>
@@ -795,7 +795,7 @@
     <string name="device_indicator_no_device">No device</string>
     <string name="device_indicator_details_description">Device details</string>
     <string name="device_indicator_adb_is_off_title">ADB is off</string>
-    <string name="device_indicator_adb_is_off_subtitle">Morphe is not monitoring connected devices</string>
+    <string name="device_indicator_adb_is_off_subtitle">AutoMorphe is not monitoring connected devices</string>
     <string name="device_indicator_adb_not_found_title">ADB not found</string>
     <string name="device_indicator_adb_not_found_subtitle">Install Android SDK Platform Tools</string>
     <string name="device_indicator_no_devices_title">No devices detected</string>
@@ -826,10 +826,10 @@
     <string name="update_banner_verifying">Verifying update · v%1$s</string>
     <string name="update_banner_verifying_subtitle">Checking downloaded package…</string>
     <string name="update_banner_ready">Update ready · v%1$s</string>
-    <string name="update_banner_ready_subtitle">Restart Morphe Desktop to finish updating</string>
+    <string name="update_banner_ready_subtitle">Restart AutoMorphe to finish updating</string>
     <string name="update_banner_ready_patching_subtitle">Finish patching before restarting</string>
     <string name="update_banner_applying">Installing update · v%1$s</string>
-    <string name="update_banner_applying_subtitle">Restarting Morphe Desktop…</string>
+    <string name="update_banner_applying_subtitle">Restarting AutoMorphe…</string>
     <string name="update_banner_failed">Update failed</string>
     <string name="update_banner_restart_button">Restart now</string>
     <string name="update_banner_open_releases">Open releases</string>
@@ -881,8 +881,8 @@
     <string name="settings_theme_dark">Dark</string>
     <string name="settings_theme_amoled">Amoled</string>
     <string name="settings_appearance_color_style">Color style</string>
-    <string name="settings_appearance_color_style_description">Tinted Morphe palette or grayscale monochrome style</string>
-    <string name="settings_appearance_style_morphe">Morphe</string>
+    <string name="settings_appearance_color_style_description">Tinted AutoMorphe palette or grayscale monochrome style</string>
+    <string name="settings_appearance_style_morphe">AutoMorphe</string>
     <string name="settings_appearance_monochrome">Monochrome</string>
     <string name="settings_toggle_sharp_corners_label">Sharp corners</string>
     <string name="settings_toggle_sharp_corners_desc">Square off cards, dialogs and buttons</string>
@@ -926,7 +926,7 @@
     <string name="settings_section_signing">Signing</string>
     <string name="settings_section_strip_libs">Strip libs</string>
     <string name="settings_toggle_developer_options_label">Developer options</string>
-    <string name="settings_toggle_developer_options_desc">For patch developers. Unlocks a suite of workflow options for building and testing patches (see the documentation for the full list). For now, that's pointing a local source at a folder so Morphe always loads its newest .mpp</string>
+    <string name="settings_toggle_developer_options_desc">For patch developers. Unlocks a suite of workflow options for building and testing patches (see the documentation for the full list). For now, that's pointing a local source at a folder so AutoMorphe always loads its newest .mpp</string>
     <string name="settings_dev_validate_label">Fingerprint validation</string>
     <string name="settings_dev_validate_desc">Validate that each match() matches only one method (slower patching, for patch testing)</string>
     <string name="settings_dev_verify_sdk_label">Android SDK verification</string>
@@ -958,10 +958,10 @@
     <string name="settings_original_apks_kept_title">Kept original APKs</string>
     <string name="settings_original_apks_open_button">Open folder</string>
     <string name="settings_original_apks_confirm_title">Delete kept original APKs?</string>
-    <string name="settings_original_apks_confirm_message">This will delete every original APK Morphe has kept. Repatching an app will need its APK again</string>
+    <string name="settings_original_apks_confirm_message">This will delete every original APK AutoMorphe has kept. Repatching an app will need its APK again</string>
     <string name="settings_section_adb_install">ADB &amp; Installation</string>
     <string name="settings_toggle_auto_start_adb_label">Auto-start ADB</string>
-    <string name="settings_toggle_auto_start_adb_desc">Spawn the ADB daemon on launch so connected devices are monitored. When off, Morphe never starts the server, and install/push features are disabled</string>
+    <string name="settings_toggle_auto_start_adb_desc">Spawn the ADB daemon on launch so connected devices are monitored. When off, AutoMorphe never starts the server, and install/push features are disabled</string>
     <string name="settings_toggle_auto_install_label">Auto-install after patching</string>
     <string name="settings_toggle_auto_install_desc">Automatically install or mount patched apps on the selected ADB device once patching finishes</string>
     <string name="settings_section_storage">Storage &amp; cache</string>
@@ -1011,8 +1011,8 @@
     <string name="settings_signing_picker_title">Select keystore</string>
     <string name="settings_signing_not_found">Keystore not found, patching will fail until you restore it, pick another, or reset</string>
     <string name="settings_signing_invalid_file_type">Invalid file type. Expected: %1$s</string>
-    <string name="settings_signing_using_default">Using Morphe's default keystore at %1$s</string>
-    <string name="settings_signing_will_create_default">Will create Morphe's default keystore at %1$s</string>
+    <string name="settings_signing_using_default">Using AutoMorphe's default keystore at %1$s</string>
+    <string name="settings_signing_will_create_default">Will create AutoMorphe's default keystore at %1$s</string>
     <string name="settings_signing_keystore_password_label">Keystore password</string>
     <string name="settings_signing_key_alias_label">Key alias</string>
     <string name="settings_signing_key_password_label">Key password</string>

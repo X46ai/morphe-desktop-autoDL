@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Common Components -->
-    <string name="morphe_logo_content_description">Morphe 로고</string>
+    <string name="morphe_logo_content_description">AutoMorphe 로고</string>
     <string name="dismiss">닫기</string>
     <string name="ok">확인</string>
     <string name="retry">다시 시도</string>
@@ -216,8 +216,8 @@
     <string name="home_app_row_not_on_device">이 기기에 없음</string>
     <string name="home_app_row_on_device">기기에 있음</string>
     <string name="home_app_row_on_device_with_version">기기에 있음 · v%1$s</string>
-    <string name="home_app_row_on_device_not_signed">기기에 있음 · Morphe 서명 아님</string>
-    <string name="home_app_row_on_device_with_version_not_signed">기기에 있음 · v%1$s · Morphe 서명 아님</string>
+    <string name="home_app_row_on_device_not_signed">기기에 있음 · AutoMorphe 서명 아님</string>
+    <string name="home_app_row_on_device_with_version_not_signed">기기에 있음 · v%1$s · AutoMorphe 서명 아님</string>
     <string name="home_app_row_update_available_badge">업데이트 사용 가능</string>
     <string name="home_app_row_modified_badge">수정됨</string>
     <string name="home_app_row_apk_missing_badge">APK 없음</string>
@@ -615,8 +615,8 @@
     <string name="source_error_failed_to_load">불러오기 실패</string>
     <string name="source_error_github_pat_required">Pull requests 소스를 다운로드하려면 GitHub PAT가 필요합니다</string>
     <string name="source_error_pr_no_artifact">Pull request에 대한 아티팩트를 찾을 수 없습니다</string>
-    <string name="source_error_patcher_incompatible">이 소스는 패처 %1$s용으로 빌드되었지만, Morphe %2$s에는 패처 %3$s가 포함되어 있습니다. 이를 사용하려면 Morphe를 업데이트하세요</string>
-    <string name="source_error_bundle_linkage">이 소스는 Morphe %1$s와 작동하지 않습니다: %2$s를 로드할 수 없었습니다. 작성자의 업데이트가 필요할 수 있습니다</string>
+    <string name="source_error_patcher_incompatible">이 소스는 패처 %1$s용으로 빌드되었지만, AutoMorphe %2$s에는 패처 %3$s가 포함되어 있습니다. 이를 사용하려면 AutoMorphe를 업데이트하세요</string>
+    <string name="source_error_bundle_linkage">이 소스는 AutoMorphe %1$s와 작동하지 않습니다: %2$s를 로드할 수 없었습니다. 작성자의 업데이트가 필요할 수 있습니다</string>
     <string name="version_label_local">로컬</string>
     <string name="add_source">소스 추가</string>
     <string name="source_sheet_title">패치 소스</string>
@@ -752,7 +752,7 @@
     <string name="device_indicator_no_device">기기 없음</string>
     <string name="device_indicator_details_description">기기 세부 정보</string>
     <string name="device_indicator_adb_is_off_title">ADB가 꺼져 있습니다</string>
-    <string name="device_indicator_adb_is_off_subtitle">Morphe가 연결된 기기를 모니터링하지 않습니다</string>
+    <string name="device_indicator_adb_is_off_subtitle">AutoMorphe가 연결된 기기를 모니터링하지 않습니다</string>
     <string name="device_indicator_adb_not_found_title">ADB를 찾을 수 없습니다</string>
     <string name="device_indicator_adb_not_found_subtitle">Android SDK Platform Tools 설치</string>
     <string name="device_indicator_no_devices_title">감지된 기기 없음</string>
@@ -781,10 +781,10 @@
     <string name="update_banner_verifying">업데이트 확인 중 · v%1$s</string>
     <string name="update_banner_verifying_subtitle">다운로드된 패키지 확인 중…</string>
     <string name="update_banner_ready">업데이트 준비 완료 · v%1$s</string>
-    <string name="update_banner_ready_subtitle">업데이트를 완료하려면 Morphe Desktop을 다시 시작하세요</string>
+    <string name="update_banner_ready_subtitle">업데이트를 완료하려면 AutoMorphe을 다시 시작하세요</string>
     <string name="update_banner_ready_patching_subtitle">다시 시작하기 전에 패치를 완료하세요</string>
     <string name="update_banner_applying">업데이트 설치 중 · v%1$s</string>
-    <string name="update_banner_applying_subtitle">Morphe Desktop을 다시 시작하는 중…</string>
+    <string name="update_banner_applying_subtitle">AutoMorphe을 다시 시작하는 중…</string>
     <string name="update_banner_failed">업데이트 실패</string>
     <string name="update_banner_restart_button">지금 다시 시작</string>
     <string name="update_banner_open_releases">릴리스 보기</string>
@@ -833,8 +833,8 @@
     <string name="settings_theme_dark">다크</string>
     <string name="settings_theme_amoled">Amoled</string>
     <string name="settings_appearance_color_style">색상 스타일</string>
-    <string name="settings_appearance_color_style_description">틴트 처리된 Morphe 팔레트 또는 그레이스케일 모노크롬 스타일</string>
-    <string name="settings_appearance_style_morphe">Morphe</string>
+    <string name="settings_appearance_color_style_description">틴트 처리된 AutoMorphe 팔레트 또는 그레이스케일 모노크롬 스타일</string>
+    <string name="settings_appearance_style_morphe">AutoMorphe</string>
     <string name="settings_appearance_monochrome">흑백</string>
     <string name="settings_toggle_sharp_corners_label">날카로운 모서리</string>
     <string name="settings_toggle_sharp_corners_desc">카드, 대화 상자, 버튼의 모서리를 각지게 만듭니다</string>
@@ -877,7 +877,7 @@
     <string name="settings_section_signing">서명</string>
     <string name="settings_section_strip_libs">라이브러리 제거</string>
     <string name="settings_toggle_developer_options_label">개발자 옵션</string>
-    <string name="settings_toggle_developer_options_desc">패치 개발자용입니다. 패치를 빌드하고 테스트하기 위한 일련의 워크플로 옵션을 잠금 해제합니다(전체 목록은 문서 참조). 현재로서는 로컬 소스를 폴더로 지정하여 Morphe가 항상 최신 .mpp를 불러오도록 하는 것입니다</string>
+    <string name="settings_toggle_developer_options_desc">패치 개발자용입니다. 패치를 빌드하고 테스트하기 위한 일련의 워크플로 옵션을 잠금 해제합니다(전체 목록은 문서 참조). 현재로서는 로컬 소스를 폴더로 지정하여 AutoMorphe가 항상 최신 .mpp를 불러오도록 하는 것입니다</string>
     <string name="settings_dev_validate_label">지문 검증</string>
     <string name="settings_dev_validate_desc">각 match()가 단 하나의 메서드와만 일치하는지 검증합니다 (패치 속도가 느려지며, 패치 테스트용으로 사용됩니다)</string>
     <string name="settings_dev_verify_sdk_label">Android SDK 확인</string>
@@ -908,10 +908,10 @@
     <string name="settings_original_apks_kept_title">보관된 원본 APK</string>
     <string name="settings_original_apks_open_button">폴더 열기</string>
     <string name="settings_original_apks_confirm_title">보관된 원본 APK를 삭제하시겠습니까?</string>
-    <string name="settings_original_apks_confirm_message">Morphe가 보관한 모든 원본 APK가 삭제됩니다. 앱을 다시 패치하려면 APK가 다시 필요합니다</string>
+    <string name="settings_original_apks_confirm_message">AutoMorphe가 보관한 모든 원본 APK가 삭제됩니다. 앱을 다시 패치하려면 APK가 다시 필요합니다</string>
     <string name="settings_section_adb_install">ADB &amp; 설치</string>
     <string name="settings_toggle_auto_start_adb_label">ADB 자동 시작</string>
-    <string name="settings_toggle_auto_start_adb_desc">실행 시 ADB 데몬을 시작하여 연결된 기기를 모니터링합니다. 끄면 Morphe가 서버를 시작하지 않으며 설치/푸시 기능이 비활성화됩니다</string>
+    <string name="settings_toggle_auto_start_adb_desc">실행 시 ADB 데몬을 시작하여 연결된 기기를 모니터링합니다. 끄면 AutoMorphe가 서버를 시작하지 않으며 설치/푸시 기능이 비활성화됩니다</string>
     <string name="settings_toggle_auto_install_label">패치 후 자동 설치</string>
     <string name="settings_toggle_auto_install_desc">패칭이 완료되면 선택한 ADB 기기에 패치된 앱을 자동으로 설치하거나 마운트합니다</string>
     <string name="settings_section_storage">저장 공간 및 캐시</string>
@@ -959,8 +959,8 @@
     <string name="settings_signing_picker_title">키 저장소 선택</string>
     <string name="settings_signing_not_found">키 저장소를 찾을 수 없습니다. 복원하거나 다른 것을 선택하거나 초기화할 때까지 패치가 실패합니다</string>
     <string name="settings_signing_invalid_file_type">잘못된 파일 형식입니다. 필요한 형식: %1$s</string>
-    <string name="settings_signing_using_default">%1$s에 있는 Morphe 기본 키 저장소를 사용합니다</string>
-    <string name="settings_signing_will_create_default">%1$s에 Morphe 기본 키 저장소를 만듭니다</string>
+    <string name="settings_signing_using_default">%1$s에 있는 AutoMorphe 기본 키 저장소를 사용합니다</string>
+    <string name="settings_signing_will_create_default">%1$s에 AutoMorphe 기본 키 저장소를 만듭니다</string>
     <string name="settings_signing_keystore_password_label">키 저장소 비밀번호</string>
     <string name="settings_signing_key_alias_label">키 별칭</string>
     <string name="settings_signing_key_password_label">키 비밀번호</string>

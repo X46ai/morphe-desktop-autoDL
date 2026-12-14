@@ -45,7 +45,7 @@ object Logger {
 
             val banner = buildString {
                 appendLine("=".repeat(60))
-                appendLine("Morphe-GUI Started")
+                appendLine("AutoMorphe GUI Started")
                 appendLine("Version: ${UpdateChecker.currentVersion() ?: "dev"}")
                 appendLine("morphe-patcher: ${currentPatcherVersion ?: "unknown"}")
                 appendLine("OS: ${System.getProperty("os.name")} ${System.getProperty("os.version")} (${System.getProperty("os.arch")})")

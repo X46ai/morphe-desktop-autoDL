@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Common Components -->
-    <string name="morphe_logo_content_description">Logoya Morphe</string>
+    <string name="morphe_logo_content_description">Logoya AutoMorphe</string>
     <string name="dismiss">Paşguh bike</string>
     <string name="ok">Temam</string>
     <string name="retry">Careke din bicerbibîne</string>
@@ -216,8 +216,8 @@
     <string name="home_app_row_not_on_device">Li ser vê amûrê nîn e</string>
     <string name="home_app_row_on_device">Li ser ampirî</string>
     <string name="home_app_row_on_device_with_version">Li ser amûrê · v%1$s</string>
-    <string name="home_app_row_on_device_not_signed">Li ser amûrê · ne bi îmzeyê Morphe ye</string>
-    <string name="home_app_row_on_device_with_version_not_signed">Li ser amûrê · v%1$s · ne bi îmzeyê Morphe ye</string>
+    <string name="home_app_row_on_device_not_signed">Li ser amûrê · ne bi îmzeyê AutoMorphe ye</string>
+    <string name="home_app_row_on_device_with_version_not_signed">Li ser amûrê · v%1$s · ne bi îmzeyê AutoMorphe ye</string>
     <string name="home_app_row_update_available_badge">Nûkirin heye</string>
     <string name="home_app_row_modified_badge">Hatî guhertin</string>
     <string name="home_app_row_apk_missing_badge">APK winda ye</string>
@@ -615,8 +615,8 @@
     <string name="source_error_failed_to_load">Barkirin serneket</string>
     <string name="source_error_github_pat_required">Ji bo daxistina çavkaniyên pull request, PAT-a GitHub pêwîst e</string>
     <string name="source_error_pr_no_artifact">Ji bo pull request tu artifact nehatin dîtin</string>
-    <string name="source_error_patcher_incompatible">Ev çavkanî ji bo patcher-ê %1$s hatiye çêkirin, lê Morphe %2$s patcher-ê %3$s dihewîne. Ji bo bikaranînê Morphe nû bike</string>
-    <string name="source_error_bundle_linkage">Ev çavkanî bi Morphe %1$s re naxebite: %2$s nekarî barkirîne. Dibêje ku nivîskarê wê pêdiviya bi nûkirinê heye</string>
+    <string name="source_error_patcher_incompatible">Ev çavkanî ji bo patcher-ê %1$s hatiye çêkirin, lê AutoMorphe %2$s patcher-ê %3$s dihewîne. Ji bo bikaranînê AutoMorphe nû bike</string>
+    <string name="source_error_bundle_linkage">Ev çavkanî bi AutoMorphe %1$s re naxebite: %2$s nekarî barkirîne. Dibêje ku nivîskarê wê pêdiviya bi nûkirinê heye</string>
     <string name="version_label_local">Lokal</string>
     <string name="add_source">Çavkaniyê zêde bike</string>
     <string name="source_sheet_title">Çavkanên patchê</string>
@@ -733,7 +733,7 @@
     <string name="device_indicator_no_device">Tu amûr nine</string>
     <string name="device_indicator_details_description">Hûrgiliyên amûrê</string>
     <string name="device_indicator_adb_is_off_title">ADB girtî ye</string>
-    <string name="device_indicator_adb_is_off_subtitle">Morphe amûrên girêdayî naşopîne</string>
+    <string name="device_indicator_adb_is_off_subtitle">AutoMorphe amûrên girêdayî naşopîne</string>
     <string name="device_indicator_adb_not_found_title">ADB nehat dîtin</string>
     <string name="device_indicator_adb_not_found_subtitle">Android SDK Platform Tools saz bike</string>
     <string name="device_indicator_no_devices_title">Tu amûr nehatin dîtin</string>
@@ -762,10 +762,10 @@
     <string name="update_banner_verifying">Piştrastkirina nûkirinê · v%1$s</string>
     <string name="update_banner_verifying_subtitle">Pakêta daxirandî tê kontrolkirin…</string>
     <string name="update_banner_ready">Nûkirin amade ye · v%1$s</string>
-    <string name="update_banner_ready_subtitle">Ji bo temamkirina nûkirinê, Morphe Desktop ji nû ve destpê bike</string>
+    <string name="update_banner_ready_subtitle">Ji bo temamkirina nûkirinê, AutoMorphe ji nû ve destpê bike</string>
     <string name="update_banner_ready_patching_subtitle">Berî ku tu ji nû ve destpê bikî, patching temam bike</string>
     <string name="update_banner_applying">Nûkirin tê sazkirin · v%1$s</string>
-    <string name="update_banner_applying_subtitle">Morphe Desktop ji nû ve destpê dike…</string>
+    <string name="update_banner_applying_subtitle">AutoMorphe ji nû ve destpê dike…</string>
     <string name="update_banner_failed">Nûvekirin têk çû</string>
     <string name="update_banner_restart_button">Niha ji nû ve destpê bike</string>
     <string name="update_banner_open_releases">Berhemên nû veke</string>
@@ -814,8 +814,8 @@
     <string name="settings_theme_dark">Tîrê</string>
     <string name="settings_theme_amoled">Amoled</string>
     <string name="settings_appearance_color_style">Stîlê reng</string>
-    <string name="settings_appearance_color_style_description">Paleta Morphe ya rengîn an şêwazê monochromê grayscale</string>
-    <string name="settings_appearance_style_morphe">Morphe</string>
+    <string name="settings_appearance_color_style_description">Paleta AutoMorphe ya rengîn an şêwazê monochromê grayscale</string>
+    <string name="settings_appearance_style_morphe">AutoMorphe</string>
     <string name="settings_appearance_monochrome">Monokrom</string>
     <string name="settings_toggle_sharp_corners_label">Kuncên tûj</string>
     <string name="settings_toggle_sharp_corners_desc">Kart, daxwaz û bişkokan bike çargoşê</string>
@@ -858,7 +858,7 @@
     <string name="settings_section_signing">Îmzakirin</string>
     <string name="settings_section_strip_libs">Libên zêde rake</string>
     <string name="settings_toggle_developer_options_label">Opsiyonên pêşdeveloperan</string>
-    <string name="settings_toggle_developer_options_desc">Ji bo pêşdeveloperên patchan. Conjûmeyek ji opsiyonên workflowê ji bo avakirin û testkirina patchan vedike (ji bo lîsteya tam li dokumantasyonê binêre). Niha, ev tê wateya nîşandana çavkaniyek lokal li foldeyekê da ku Morphe her tim .mpp ya xwe ya herî nû barkirîne</string>
+    <string name="settings_toggle_developer_options_desc">Ji bo pêşdeveloperên patchan. Conjûmeyek ji opsiyonên workflowê ji bo avakirin û testkirina patchan vedike (ji bo lîsteya tam li dokumantasyonê binêre). Niha, ev tê wateya nîşandana çavkaniyek lokal li foldeyekê da ku AutoMorphe her tim .mpp ya xwe ya herî nû barkirîne</string>
     <string name="settings_dev_validate_label">Valîdasyona fingerprints</string>
     <string name="settings_dev_validate_desc">Valîde bike ku her match() tenê bi yek metodê re diheve (patchingê hêdîtir dike, ji bo testkirina patchan)</string>
     <string name="settings_dev_verify_sdk_label">Verîfikasyona Android SDK</string>
@@ -889,10 +889,10 @@
     <string name="settings_original_apks_kept_title">APK-yên orîjînal yên hatine parastin</string>
     <string name="settings_original_apks_open_button">Peldankê veke</string>
     <string name="settings_original_apks_confirm_title">APKyên orîjînal ên hatine parastin jê bibin?</string>
-    <string name="settings_original_apks_confirm_message">Ev dê her APKya orîjînal ku Morphe parastiye jê bibin. Ji bo dubare patchkirina aplikasyonekê, dê dîsa hewcedariya wê bi APKya wê be</string>
+    <string name="settings_original_apks_confirm_message">Ev dê her APKya orîjînal ku AutoMorphe parastiye jê bibin. Ji bo dubare patchkirina aplikasyonekê, dê dîsa hewcedariya wê bi APKya wê be</string>
     <string name="settings_section_adb_install">ADB &amp; Sazkirin</string>
     <string name="settings_toggle_auto_start_adb_label">ADB bixweber dest pê bike</string>
-    <string name="settings_toggle_auto_start_adb_desc">Daemonê ADB di demê destpêkirinê de bîne da ku amûrên girêdayî bên şopandin. Gava vekirî be, Morphe qet serverê destpênake, û taybetmendiyên sazkirinê/şandina daneyan hatine ragirtin</string>
+    <string name="settings_toggle_auto_start_adb_desc">Daemonê ADB di demê destpêkirinê de bîne da ku amûrên girêdayî bên şopandin. Gava vekirî be, AutoMorphe qet serverê destpênake, û taybetmendiyên sazkirinê/şandina daneyan hatine ragirtin</string>
     <string name="settings_toggle_auto_install_label">Piştî patchkirinê bi xwe ve sazkirin</string>
     <string name="settings_toggle_auto_install_desc">Piştî ku patchkirin bi dawî dibe, appên patchkirî bi şêweyekî otomatîk li ser amira ADB ya hilbijartî sazkirin an mount kirin</string>
     <string name="settings_section_storage">Depo &amp; cache</string>
@@ -940,8 +940,8 @@
     <string name="settings_signing_picker_title">Keystore-ê hilbijêre</string>
     <string name="settings_signing_not_found">Keystore nehat dîtin, patching dê bi ser neket heta ku tu wê vegereynî, yekî din hilbijêrî, an reset bikî</string>
     <string name="settings_signing_invalid_file_type">Cureyê pelê ne derbasdar e. Tê hêvîkirin: %1$s</string>
-    <string name="settings_signing_using_default">Bi karanîna keystore-a default a Morphe li %1$s</string>
-    <string name="settings_signing_will_create_default">Dê keystore-a default a Morphe li %1$s çêbike</string>
+    <string name="settings_signing_using_default">Bi karanîna keystore-a default a AutoMorphe li %1$s</string>
+    <string name="settings_signing_will_create_default">Dê keystore-a default a AutoMorphe li %1$s çêbike</string>
     <string name="settings_signing_keystore_password_label">Şîfreya Keystore</string>
     <string name="settings_signing_key_alias_label">Alias-a kilîtê</string>
     <string name="settings_signing_key_password_label">Şîfreya kleyê</string>

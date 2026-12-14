@@ -11,6 +11,33 @@ import kotlin.test.assertIs
 
 class UpdateCheckerTest {
 
+    @Test
+    fun betaOrderAndUpstreamAreIndependent() {
+        val versions = listOf("0.4.0-alpha", "2.7.0-b1", "2.7.0-b2", "2.7.0-b10", "2.7.0", "2.8.0-b11")
+        for ((a, b) in versions.zipWithNext()) {
+            kotlin.test.assertTrue(UpdateChecker.compareAppVersions(a, b) < 0)
+            kotlin.test.assertTrue(UpdateChecker.compareAppVersions(b, a) > 0)
+        }
+        assertEquals(0, UpdateChecker.compareAppVersions("v2.7.0-b1", "2.7.0-b1"))
+        assertEquals(UpdateChecker.currentVersion(), UpdateChecker.autoDLVersion())
+        assertEquals(UpdateChecker.upstreamVersion(), UpdateChecker.currentVersion()?.substringBefore("-b"))
+    }
+
+    @Test
+    fun betaPrefersCanonicalAssetAndRespectsUpdateChannel() {
+        val beta = "2.7.0-b10"
+        val file = "AutoMorphe-$beta.jar"
+        val old = "morphe-desktop-2.7.0-autoDL-v$beta.jar"
+        val payload = """[{"tag_name":"v$beta","prerelease":true,"assets":[
+            {"name":"$old","digest":"sha256:$digest"},
+            {"name":"$file","digest":"sha256:$digest"}]}]"""
+        assertEquals(AppUpdateCheck.UpToDate, check(payload))
+        val next = UpdateChecker.resolveRelease(payload, "2.7.0-b9", ReleaseChannel.DEV)
+        assertEquals(file, assertIs<AppUpdateCheck.Available>(next).info.assetName)
+        assertEquals(AppUpdateCheck.UpToDate, UpdateChecker.resolveRelease(payload, beta, ReleaseChannel.DEV))
+        assertEquals(AppUpdateCheck.Failed, check(payload.replace(digest, "bad"), ReleaseChannel.DEV))
+    }
+
     private val name = "morphe-desktop-2.8.0-autoDL-v0.4.0-alpha.jar"
     private val digest = "a".repeat(64)
     private val body = """[{"tag_name":"v0.4.0-alpha","assets":[{"name":"$name","digest":"sha256:$digest"}]}]"""

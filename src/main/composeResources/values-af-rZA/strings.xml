@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Common Components -->
-    <string name="morphe_logo_content_description">Morphe-logo</string>
+    <string name="morphe_logo_content_description">AutoMorphe-logo</string>
     <string name="dismiss">Verwerp</string>
     <string name="ok">OK</string>
     <string name="retry">Probeer weer</string>
@@ -216,8 +216,8 @@
     <string name="home_app_row_not_on_device">Nie op hierdie toestel nie</string>
     <string name="home_app_row_on_device">Op toestel</string>
     <string name="home_app_row_on_device_with_version">Op toestel · v%1$s</string>
-    <string name="home_app_row_on_device_not_signed">Op toestel · nie Morphe-geteken nie</string>
-    <string name="home_app_row_on_device_with_version_not_signed">Op toestel · v%1$s · nie Morphe-geteken nie</string>
+    <string name="home_app_row_on_device_not_signed">Op toestel · nie AutoMorphe-geteken nie</string>
+    <string name="home_app_row_on_device_with_version_not_signed">Op toestel · v%1$s · nie AutoMorphe-geteken nie</string>
     <string name="home_app_row_update_available_badge">Opdatering beskikbaar</string>
     <string name="home_app_row_modified_badge">Gewysig</string>
     <string name="home_app_row_apk_missing_badge">APK ontbreek</string>
@@ -615,8 +615,8 @@
     <string name="source_error_failed_to_load">Kon nie laai nie</string>
     <string name="source_error_github_pat_required">'n GitHub PAT word benodig om trekversoek-bronne af te laai</string>
     <string name="source_error_pr_no_artifact">Geen artefakte vir die trekversoek gevind nie</string>
-    <string name="source_error_patcher_incompatible">Hierdie bron is gebou vir patcher %1$s, maar Morphe %2$s sluit patcher %3$s in. Opdateer Morphe om dit te gebruik</string>
-    <string name="source_error_bundle_linkage">Hierdie bron werk nie met Morphe %1$s nie: dit kon nie %2$s laai nie. Die outeur moet dit moontlik opdateer</string>
+    <string name="source_error_patcher_incompatible">Hierdie bron is gebou vir patcher %1$s, maar AutoMorphe %2$s sluit patcher %3$s in. Opdateer AutoMorphe om dit te gebruik</string>
+    <string name="source_error_bundle_linkage">Hierdie bron werk nie met AutoMorphe %1$s nie: dit kon nie %2$s laai nie. Die outeur moet dit moontlik opdateer</string>
     <string name="version_label_local">Plaaslik</string>
     <string name="add_source">Voeg bron by</string>
     <string name="source_sheet_title">Patch-bronne</string>
@@ -764,7 +764,7 @@
     <string name="device_indicator_no_device">Geen toestel</string>
     <string name="device_indicator_details_description">Toestelbesonderhede</string>
     <string name="device_indicator_adb_is_off_title">ADB is af</string>
-    <string name="device_indicator_adb_is_off_subtitle">Morphe hou nie gekoppelde toestelle dop nie</string>
+    <string name="device_indicator_adb_is_off_subtitle">AutoMorphe hou nie gekoppelde toestelle dop nie</string>
     <string name="device_indicator_adb_not_found_title">ADB nie gevind nie</string>
     <string name="device_indicator_adb_not_found_subtitle">Installeer Android SDK Platform Tools</string>
     <string name="device_indicator_no_devices_title">Geen toestelle bespeur nie</string>
@@ -793,10 +793,10 @@
     <string name="update_banner_verifying">Verifieer opdatering · v%1$s</string>
     <string name="update_banner_verifying_subtitle">Kontroleer afgelaide pakket…</string>
     <string name="update_banner_ready">Opdatering gereed · v%1$s</string>
-    <string name="update_banner_ready_subtitle">Herbegin Morphe Desktop om opdatering te voltooi</string>
+    <string name="update_banner_ready_subtitle">Herbegin AutoMorphe om opdatering te voltooi</string>
     <string name="update_banner_ready_patching_subtitle">Voltooi regstellings voordat jy herbegin</string>
     <string name="update_banner_applying">Installeer opdatering · v%1$s</string>
-    <string name="update_banner_applying_subtitle">Herbegin Morphe Desktop…</string>
+    <string name="update_banner_applying_subtitle">Herbegin AutoMorphe…</string>
     <string name="update_banner_failed">Opdatering het misluk</string>
     <string name="update_banner_restart_button">Herbegin nou</string>
     <string name="update_banner_open_releases">Maak vrystellings oop</string>
@@ -845,8 +845,8 @@
     <string name="settings_theme_dark">Donker</string>
     <string name="settings_theme_amoled">AMOLED</string>
     <string name="settings_appearance_color_style">Kleurstyl</string>
-    <string name="settings_appearance_color_style_description">Getinte Morphe-palet of grys skaal monochroomstyl</string>
-    <string name="settings_appearance_style_morphe">Morphe</string>
+    <string name="settings_appearance_color_style_description">Getinte AutoMorphe-palet of grys skaal monochroomstyl</string>
+    <string name="settings_appearance_style_morphe">AutoMorphe</string>
     <string name="settings_appearance_monochrome">Monochroom</string>
     <string name="settings_toggle_sharp_corners_label">Skerp hoeke</string>
     <string name="settings_toggle_sharp_corners_desc">Maak kaarte, dialoogvensters en knoppies vierkantig</string>
@@ -889,7 +889,7 @@
     <string name="settings_section_signing">Ondertekening</string>
     <string name="settings_section_strip_libs">Stroop libs</string>
     <string name="settings_toggle_developer_options_label">Ontwikkelaaropsies</string>
-    <string name="settings_toggle_developer_options_desc">Vir patch-ontwikkelaars. Ontsluit 'n stel werkvloei-opsies vir die bou en toets van patches (sien die dokumentasie vir die volledige lys). Vir nou is dit om 'n lokale bron na 'n vouer te wys sodat Morphe altyd sy nuutste .mpp laai</string>
+    <string name="settings_toggle_developer_options_desc">Vir patch-ontwikkelaars. Ontsluit 'n stel werkvloei-opsies vir die bou en toets van patches (sien die dokumentasie vir die volledige lys). Vir nou is dit om 'n lokale bron na 'n vouer te wys sodat AutoMorphe altyd sy nuutste .mpp laai</string>
     <string name="settings_dev_validate_label">Vingerafdruk-validering</string>
     <string name="settings_dev_validate_desc">Valideer dat elke match() slegs een metode pas (stadiger pleistering, vir patch-toetsing)</string>
     <string name="settings_dev_verify_sdk_label">Android SDK-verifikasie</string>
@@ -920,10 +920,10 @@
     <string name="settings_original_apks_kept_title">Oorspronklike APK's behou</string>
     <string name="settings_original_apks_open_button">Maak gids oop</string>
     <string name="settings_original_apks_confirm_title">Verwyder behoue oorspronklike APK's?</string>
-    <string name="settings_original_apks_confirm_message">Dit sal elke oorspronklike APK wat Morphe behou het, verwyder. Om 'n toepassing weer te patch, sal die APK weer nodig wees</string>
+    <string name="settings_original_apks_confirm_message">Dit sal elke oorspronklike APK wat AutoMorphe behou het, verwyder. Om 'n toepassing weer te patch, sal die APK weer nodig wees</string>
     <string name="settings_section_adb_install">ADB &amp; Installasie</string>
     <string name="settings_toggle_auto_start_adb_label">Begin ADB outomaties</string>
-    <string name="settings_toggle_auto_start_adb_desc">Begin die ADB-demon by opstart sodat gekoppelde toestelle gemonitor word. Wanneer af, begin Morphe nooit die bediener nie, en installeer/stoot-funksies word gedeaktiveer</string>
+    <string name="settings_toggle_auto_start_adb_desc">Begin die ADB-demon by opstart sodat gekoppelde toestelle gemonitor word. Wanneer af, begin AutoMorphe nooit die bediener nie, en installeer/stoot-funksies word gedeaktiveer</string>
     <string name="settings_toggle_auto_install_label">Outomatiese installasie na pleistering</string>
     <string name="settings_toggle_auto_install_desc">Installeer of monteer gepleisterde toepassings outomaties op die gekiesde ADB-toestel sodra pleistering voltooi is</string>
     <string name="settings_section_storage">Berging &amp; kas</string>
@@ -971,8 +971,8 @@
     <string name="settings_signing_picker_title">Kies keystore</string>
     <string name="settings_signing_not_found">Keystore nie gevind nie, patching sal misluk totdat jy dit herstel, 'n ander een kies of terugstel</string>
     <string name="settings_signing_invalid_file_type">Ongeldige lêertipe. Verwag: %1$s</string>
-    <string name="settings_signing_using_default">Gebruik Morphe se standaard keystore by %1$s</string>
-    <string name="settings_signing_will_create_default">Sal Morphe se standaard keystore by %1$s skep</string>
+    <string name="settings_signing_using_default">Gebruik AutoMorphe se standaard keystore by %1$s</string>
+    <string name="settings_signing_will_create_default">Sal AutoMorphe se standaard keystore by %1$s skep</string>
     <string name="settings_signing_keystore_password_label">Keystore-wagwoord</string>
     <string name="settings_signing_key_alias_label">Sleutelalias</string>
     <string name="settings_signing_key_password_label">Sleutelwagwoord</string>

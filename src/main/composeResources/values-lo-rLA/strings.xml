@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Common Components -->
-    <string name="morphe_logo_content_description">ໂລໂກ້ Morphe</string>
+    <string name="morphe_logo_content_description">ໂລໂກ້ AutoMorphe</string>
     <string name="dismiss">ປິດ</string>
     <string name="ok">ຕົກລົງ</string>
     <string name="retry">ລອງໃໝ່</string>
@@ -216,8 +216,8 @@
     <string name="home_app_row_not_on_device">ບໍ່ມີຢູ່ໃນອຸປະກອນນີ້</string>
     <string name="home_app_row_on_device">ມີຢູ່ໃນອຸປະກອນ</string>
     <string name="home_app_row_on_device_with_version">ຢູ່ໃນອຸປະກອນ · v%1$s</string>
-    <string name="home_app_row_on_device_not_signed">ຢູ່ໃນອຸປະກອນ · ບໍ່ໄດ້ເຊັນໂດຍ Morphe</string>
-    <string name="home_app_row_on_device_with_version_not_signed">ຢູ່ໃນອຸປະກອນ · v%1$s · ບໍ່ໄດ້ເຊັນໂດຍ Morphe</string>
+    <string name="home_app_row_on_device_not_signed">ຢູ່ໃນອຸປະກອນ · ບໍ່ໄດ້ເຊັນໂດຍ AutoMorphe</string>
+    <string name="home_app_row_on_device_with_version_not_signed">ຢູ່ໃນອຸປະກອນ · v%1$s · ບໍ່ໄດ້ເຊັນໂດຍ AutoMorphe</string>
     <string name="home_app_row_update_available_badge">ມີການອັບເດດ</string>
     <string name="home_app_row_modified_badge">ຖືກດັດແກ້</string>
     <string name="home_app_row_apk_missing_badge">ບໍ່ພົບ APK</string>
@@ -615,8 +615,8 @@
     <string name="source_error_failed_to_load">ໂຫລດບໍ່ສຳເລັດ</string>
     <string name="source_error_github_pat_required">ຕ້ອງມີ GitHub PAT ເພື່ອດາວໂຫລດແຫຼ່ງຂໍ້ມູນ pull request</string>
     <string name="source_error_pr_no_artifact">ບໍ່ພົບ artifacts ສຳລັບ pull request</string>
-    <string name="source_error_patcher_incompatible">ແຫຼ່ງຂໍ້ມູນນີ້ຖືກສ້າງຂຶ້ນສຳລັບ patcher %1$s, ແຕ່ Morphe %2$s ປະກອບມີ patcher %3$s. ອັບເດດ Morphe ເພື່ອໃຊ້ງານມັນ</string>
-    <string name="source_error_bundle_linkage">ແຫຼ່ງຂໍ້ມູນນີ້ບໍ່ເຮັດວຽກກັບ Morphe %1$s: ມັນບໍ່ສາມາດໂຫລດ %2$s ໄດ້. ຜູ້ສ້າງອາດຈະຕ້ອງໄດ້ອັບເດດມັນ</string>
+    <string name="source_error_patcher_incompatible">ແຫຼ່ງຂໍ້ມູນນີ້ຖືກສ້າງຂຶ້ນສຳລັບ patcher %1$s, ແຕ່ AutoMorphe %2$s ປະກອບມີ patcher %3$s. ອັບເດດ AutoMorphe ເພື່ອໃຊ້ງານມັນ</string>
+    <string name="source_error_bundle_linkage">ແຫຼ່ງຂໍ້ມູນນີ້ບໍ່ເຮັດວຽກກັບ AutoMorphe %1$s: ມັນບໍ່ສາມາດໂຫລດ %2$s ໄດ້. ຜູ້ສ້າງອາດຈະຕ້ອງໄດ້ອັບເດດມັນ</string>
     <string name="version_label_local">ທ້ອງຖິ່ນ</string>
     <string name="add_source">ເພີ່ມແຫຼ່ງຂໍ້ມູນ</string>
     <string name="source_sheet_title">ແຫຼ່ງຂໍ້ມູນ Patch</string>
@@ -731,7 +731,7 @@
     <string name="device_indicator_no_device">ບໍ່ມີອຸປະກອນ</string>
     <string name="device_indicator_details_description">ລາຍລະອຽດອຸປະກອນ</string>
     <string name="device_indicator_adb_is_off_title">ADB ປິດຢູ່</string>
-    <string name="device_indicator_adb_is_off_subtitle">Morphe ບໍ່ໄດ້ຕິດຕາມອຸປະກອນທີ່ເຊື່ອມຕໍ່</string>
+    <string name="device_indicator_adb_is_off_subtitle">AutoMorphe ບໍ່ໄດ້ຕິດຕາມອຸປະກອນທີ່ເຊື່ອມຕໍ່</string>
     <string name="device_indicator_adb_not_found_title">ບໍ່ພົບ ADB</string>
     <string name="device_indicator_adb_not_found_subtitle">ຕິດຕັ້ງ Android SDK Platform Tools</string>
     <string name="device_indicator_no_devices_title">ບໍ່ພົບອຸປະກອນ</string>
@@ -760,10 +760,10 @@
     <string name="update_banner_verifying">ກຳລັງກວດສອບການອັບເດດ · v%1$s</string>
     <string name="update_banner_verifying_subtitle">ກຳລັງກວດສອບແພັກເກດທີ່ດາວໂຫລດ...</string>
     <string name="update_banner_ready">ອັບເດດພ້ອມແລ້ວ · v%1$s</string>
-    <string name="update_banner_ready_subtitle">ເລີ່ມການເຮັດວຽກ Morphe Desktop ໃໝ່ ເພື່ອສຳເລັດການອັບເດດ</string>
+    <string name="update_banner_ready_subtitle">ເລີ່ມການເຮັດວຽກ AutoMorphe ໃໝ່ ເພື່ອສຳເລັດການອັບເດດ</string>
     <string name="update_banner_ready_patching_subtitle">ສຳເລັດການປັບປຸງກ່ອນເລີ່ມການເຮັດວຽກໃໝ່</string>
     <string name="update_banner_applying">ກຳລັງຕິດຕັ້ງອັບເດດ · v%1$s</string>
-    <string name="update_banner_applying_subtitle">ກຳລັງເລີ່ມການເຮັດວຽກ Morphe Desktop ໃໝ່…</string>
+    <string name="update_banner_applying_subtitle">ກຳລັງເລີ່ມການເຮັດວຽກ AutoMorphe ໃໝ່…</string>
     <string name="update_banner_failed">ການອັບເດດລົ້ມເຫຼວ</string>
     <string name="update_banner_restart_button">ເລີ່ມການເຮັດວຽກໃໝ່ດຽວນີ້</string>
     <string name="update_banner_open_releases">ເປີດເບິ່ງເວີຊັນທີ່ປ່ອຍອອກມາ</string>
@@ -812,8 +812,8 @@
     <string name="settings_theme_dark">ສີເຂັ້ມ</string>
     <string name="settings_theme_amoled">Amoled</string>
     <string name="settings_appearance_color_style">ຮູບແບບສີ</string>
-    <string name="settings_appearance_color_style_description">ຈານສີ Morphe ຫຼື ຮູບແບບສີຂາວດຳ</string>
-    <string name="settings_appearance_style_morphe">Morphe</string>
+    <string name="settings_appearance_color_style_description">ຈານສີ AutoMorphe ຫຼື ຮູບແບບສີຂາວດຳ</string>
+    <string name="settings_appearance_style_morphe">AutoMorphe</string>
     <string name="settings_appearance_monochrome">ສີຂາວດຳ</string>
     <string name="settings_toggle_sharp_corners_label">ມຸມແຫຼມ</string>
     <string name="settings_toggle_sharp_corners_desc">ປັບໃຫ້ບັດ, ປ່ອງຢ້ຽມ ແລະ ປຸ່ມເປັນຮູບສີ່ຫຼ່ຽມ</string>
@@ -856,7 +856,7 @@
     <string name="settings_section_signing">ການເຊັນຊື່</string>
     <string name="settings_section_strip_libs">ຕັດ libs ອອກ</string>
     <string name="settings_toggle_developer_options_label">ຕົວເລືອກສຳລັບນັກພັດທະນາ</string>
-    <string name="settings_toggle_developer_options_desc">ສຳລັບນັກພັດທະນາ patch. ປົດລັອກຊຸດຕົວເລືອກຂັ້ນຕອນການເຮັດວຽກສຳລັບການສ້າງ ແລະ ທົດສອບ patch (ເບິ່ງລາຍການທັງໝົດໃນເອກະສານ). ໃນປັດຈຸບັນ, ແມ່ນການຊີ້ແຫຼ່ງຂໍ້ມູນທ້ອງຖິ່ນໄປທີ່ໂຟນເດີ ເພື່ອໃຫ້ Morphe ໂຫຼດໄຟລ໌ .mpp ຫຼ້າສຸດສະເໝີ</string>
+    <string name="settings_toggle_developer_options_desc">ສຳລັບນັກພັດທະນາ patch. ປົດລັອກຊຸດຕົວເລືອກຂັ້ນຕອນການເຮັດວຽກສຳລັບການສ້າງ ແລະ ທົດສອບ patch (ເບິ່ງລາຍການທັງໝົດໃນເອກະສານ). ໃນປັດຈຸບັນ, ແມ່ນການຊີ້ແຫຼ່ງຂໍ້ມູນທ້ອງຖິ່ນໄປທີ່ໂຟນເດີ ເພື່ອໃຫ້ AutoMorphe ໂຫຼດໄຟລ໌ .mpp ຫຼ້າສຸດສະເໝີ</string>
     <string name="settings_dev_validate_label">ການກວດສອບລາຍນິ້ວມື</string>
     <string name="settings_dev_validate_desc">ກວດສອບວ່າແຕ່ລະ match() ກົງກັບພຽງ method ດຽວເທົ່ານັ້ນ (ການ patch ຈະຊ້າລົງ, ສຳລັບການທົດສອບ patch)</string>
     <string name="settings_dev_verify_sdk_label">ການຢືນຢັນ Android SDK</string>
@@ -887,10 +887,10 @@
     <string name="settings_original_apks_kept_title">APK ຕົ້ນສະບັບທີ່ຖືກເກັບຮັກສາໄວ້</string>
     <string name="settings_original_apks_open_button">ເປີດໂຟນເດີ</string>
     <string name="settings_original_apks_confirm_title">ລຶບ APK ຕົ້ນສະບັບທີ່ເກັບໄວ້ບໍ?</string>
-    <string name="settings_original_apks_confirm_message">ສິ່ງນີ້ຈະລຶບທຸກ APK ຕົ້ນສະບັບທີ່ Morphe ໄດ້ເກັບໄວ້. ການ Patch ແອັບຄືນໃໝ່ຈະຕ້ອງໃຊ້ APK ຂອງມັນອີກຄັ້ງ</string>
+    <string name="settings_original_apks_confirm_message">ສິ່ງນີ້ຈະລຶບທຸກ APK ຕົ້ນສະບັບທີ່ AutoMorphe ໄດ້ເກັບໄວ້. ການ Patch ແອັບຄືນໃໝ່ຈະຕ້ອງໃຊ້ APK ຂອງມັນອີກຄັ້ງ</string>
     <string name="settings_section_adb_install">ADB &amp; ການຕິດຕັ້ງ</string>
     <string name="settings_toggle_auto_start_adb_label">ເລີ່ມ ADB ອັດຕະໂນມັດ</string>
-    <string name="settings_toggle_auto_start_adb_desc">ເປີດ ADB daemon ເມື່ອເລີ່ມຕົ້ນ ເພື່ອໃຫ້ອຸປະກອນທີ່ເຊື່ອມຕໍ່ຖືກຕິດຕາມ. ເມື່ອປິດ, Morphe ຈະບໍ່ເລີ່ມເຊີບເວີເລີຍ, ແລະ ຄຸນສົມບັດການຕິດຕັ້ງ/push ຈະຖືກປິດການໃຊ້ງານ</string>
+    <string name="settings_toggle_auto_start_adb_desc">ເປີດ ADB daemon ເມື່ອເລີ່ມຕົ້ນ ເພື່ອໃຫ້ອຸປະກອນທີ່ເຊື່ອມຕໍ່ຖືກຕິດຕາມ. ເມື່ອປິດ, AutoMorphe ຈະບໍ່ເລີ່ມເຊີບເວີເລີຍ, ແລະ ຄຸນສົມບັດການຕິດຕັ້ງ/push ຈະຖືກປິດການໃຊ້ງານ</string>
     <string name="settings_toggle_auto_install_label">ຕິດຕັ້ງອັດຕະໂນມັດຫຼັງຈາກການປັບປຸງ</string>
     <string name="settings_toggle_auto_install_desc">ຕິດຕັ້ງ ຫຼື mount ແອັບທີ່ຖືກປັບປຸງໂດຍອັດຕະໂນມັດລົງໃນອຸປະກອນ ADB ທີ່ເລືອກ ເມື່ອການປັບປຸງສຳເລັດ</string>
     <string name="settings_section_storage">ບ່ອນເກັບຂໍ້ມູນ &amp; ແຄຊ</string>
@@ -938,8 +938,8 @@
     <string name="settings_signing_picker_title">ເລືອກ keystore</string>
     <string name="settings_signing_not_found">ບໍ່ພົບ Keystore, ການ Patch ຈະລົ້ມເຫຼວຈົນກວ່າທ່ານຈະກູ້ຄືນ, ເລືອກອັນອື່ນ, ຫຼື ຣີເຊັດ</string>
     <string name="settings_signing_invalid_file_type">ປະເພດໄຟລ໌ບໍ່ຖືກຕ້ອງ. ຄາດຫວັງ: %1$s</string>
-    <string name="settings_signing_using_default">ກຳລັງໃຊ້ keystore ເລີ່ມຕົ້ນຂອງ Morphe ຢູ່ທີ່ %1$s</string>
-    <string name="settings_signing_will_create_default">ຈະສ້າງ keystore ເລີ່ມຕົ້ນຂອງ Morphe ຢູ່ທີ່ %1$s</string>
+    <string name="settings_signing_using_default">ກຳລັງໃຊ້ keystore ເລີ່ມຕົ້ນຂອງ AutoMorphe ຢູ່ທີ່ %1$s</string>
+    <string name="settings_signing_will_create_default">ຈະສ້າງ keystore ເລີ່ມຕົ້ນຂອງ AutoMorphe ຢູ່ທີ່ %1$s</string>
     <string name="settings_signing_keystore_password_label">ລະຫັດຜ່ານ keystore</string>
     <string name="settings_signing_key_alias_label">ນາມແທນຂອງ key</string>
     <string name="settings_signing_key_password_label">ລະຫັດຜ່ານ key</string>

@@ -189,7 +189,7 @@ internal class ApkDownloader(
                 if (status === current) status = null
                 throw cancelled
             } catch (error: Exception) {
-                Logger.error("autoDL download failed", error)
+                Logger.error("AutoMorphe download failed", error)
                 current.failed = true
             }
         }

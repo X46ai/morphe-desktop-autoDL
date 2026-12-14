@@ -1,4 +1,4 @@
-name: Build Morphe autoDL JAR
+name: Build AutoMorphe JAR
 
 on:
   push:
@@ -37,7 +37,7 @@ jobs:
       - name: Upload executable fat JAR
         uses: actions/upload-artifact@v4
         with:
-          name: morphe-desktop-autoDL-jar
-          path: build/libs/*-all.jar
+          name: AutoMorphe-jar
+          path: build/libs/AutoMorphe-*-all.jar
           if-no-files-found: error
           retention-days: 30

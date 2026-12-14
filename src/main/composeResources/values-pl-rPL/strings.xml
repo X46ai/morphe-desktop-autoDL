@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Common Components -->
-    <string name="morphe_logo_content_description">Logo Morphe</string>
+    <string name="morphe_logo_content_description">Logo AutoMorphe</string>
     <string name="dismiss">Odrzuć</string>
     <string name="ok">OK</string>
     <string name="retry">Ponów</string>
@@ -216,8 +216,8 @@
     <string name="home_app_row_not_on_device">Brak na tym urządzeniu</string>
     <string name="home_app_row_on_device">Na urządzeniu</string>
     <string name="home_app_row_on_device_with_version">Na urządzeniu · v%1$s</string>
-    <string name="home_app_row_on_device_not_signed">Na urządzeniu · brak podpisu Morphe</string>
-    <string name="home_app_row_on_device_with_version_not_signed">Na urządzeniu · v%1$s · brak podpisu Morphe</string>
+    <string name="home_app_row_on_device_not_signed">Na urządzeniu · brak podpisu AutoMorphe</string>
+    <string name="home_app_row_on_device_with_version_not_signed">Na urządzeniu · v%1$s · brak podpisu AutoMorphe</string>
     <string name="home_app_row_update_available_badge">Dostępna aktualizacja</string>
     <string name="home_app_row_modified_badge">Zmodyfikowana</string>
     <string name="home_app_row_apk_missing_badge">Brak pliku APK</string>
@@ -615,9 +615,9 @@
     <string name="source_error_failed_to_load">Nie udało się wczytać</string>
     <string name="source_error_github_pat_required">Osobisty token dostępu GitHub jest wymagany do pobrania źródeł z pull requestów</string>
     <string name="source_error_pr_no_artifact">Nie znaleziono artefaktów dla tego pull requesta</string>
-    <string name="source_error_patcher_incompatible">To źródło zostało przygotowane dla modyfikatora %1$s, ale Morphe %2$s zawiera modyfikator %3$s. Zaktualizuj Morphe, aby go użyć
+    <string name="source_error_patcher_incompatible">To źródło zostało przygotowane dla modyfikatora %1$s, ale AutoMorphe %2$s zawiera modyfikator %3$s. Zaktualizuj AutoMorphe, aby go użyć
 </string>
-    <string name="source_error_bundle_linkage">To źródło nie działa z Morphe %1$s: nie udało się wczytać %2$s. Jego autor może musieć je zaktualizować</string>
+    <string name="source_error_bundle_linkage">To źródło nie działa z AutoMorphe %1$s: nie udało się wczytać %2$s. Jego autor może musieć je zaktualizować</string>
     <string name="version_label_local">Lokalne</string>
     <string name="add_source">Dodaj źródło</string>
     <string name="source_sheet_title">Źródła modyfikacji</string>
@@ -765,7 +765,7 @@
     <string name="device_indicator_no_device">Brak urządzenia</string>
     <string name="device_indicator_details_description">Szczegóły urządzenia</string>
     <string name="device_indicator_adb_is_off_title">ADB jest wyłączone</string>
-    <string name="device_indicator_adb_is_off_subtitle">Morphe nie monitoruje podłączonych urządzeń</string>
+    <string name="device_indicator_adb_is_off_subtitle">AutoMorphe nie monitoruje podłączonych urządzeń</string>
     <string name="device_indicator_adb_not_found_title">Nie znaleziono ADB</string>
     <string name="device_indicator_adb_not_found_subtitle">Zainstaluj Android SDK Platform Tools</string>
     <string name="device_indicator_no_devices_title">Nie wykryto urządzeń</string>
@@ -794,10 +794,10 @@
     <string name="update_banner_verifying">Weryfikowanie aktualizacji · v%1$s</string>
     <string name="update_banner_verifying_subtitle">Sprawdzanie pobranego pakietu…</string>
     <string name="update_banner_ready">Aktualizacja gotowa · v%1$s</string>
-    <string name="update_banner_ready_subtitle">Uruchom ponownie Morphe Desktop, aby zakończyć aktualizację</string>
+    <string name="update_banner_ready_subtitle">Uruchom ponownie AutoMorphe, aby zakończyć aktualizację</string>
     <string name="update_banner_ready_patching_subtitle">Zakończ modyfikowanie przed ponownym uruchomieniem</string>
     <string name="update_banner_applying">Instalowanie aktualizacji · v%1$s</string>
-    <string name="update_banner_applying_subtitle">Ponowne uruchamianie Morphe Desktop…</string>
+    <string name="update_banner_applying_subtitle">Ponowne uruchamianie AutoMorphe…</string>
     <string name="update_banner_failed">Błąd aktualizacji</string>
     <string name="update_banner_restart_button">Uruchom ponownie teraz</string>
     <string name="update_banner_open_releases">Otwórz wydania</string>
@@ -846,8 +846,8 @@
     <string name="settings_theme_dark">Ciemny</string>
     <string name="settings_theme_amoled">AMOLED</string>
     <string name="settings_appearance_color_style">Styl kolorów</string>
-    <string name="settings_appearance_color_style_description">Barwiona paleta Morphe lub monochromatyczny styl w skali szarości</string>
-    <string name="settings_appearance_style_morphe">Morphe</string>
+    <string name="settings_appearance_color_style_description">Barwiona paleta AutoMorphe lub monochromatyczny styl w skali szarości</string>
+    <string name="settings_appearance_style_morphe">AutoMorphe</string>
     <string name="settings_appearance_monochrome">Monochromatyczny</string>
     <string name="settings_toggle_sharp_corners_label">Ostre narożniki</string>
     <string name="settings_toggle_sharp_corners_desc">Usuwa zaokrąglenia kart, okien dialogowych i przycisków</string>
@@ -890,7 +890,7 @@
     <string name="settings_section_signing">Podpisywanie</string>
     <string name="settings_section_strip_libs">Usuwanie bibliotek</string>
     <string name="settings_toggle_developer_options_label">Opcje programisty</string>
-    <string name="settings_toggle_developer_options_desc">Dla twórców modyfikacji. Odblokowuje zestaw opcji ułatwiających budowanie i testowanie modyfikacji (pełna lista w dokumentacji). Na ten moment pozwala wskazać folder jako źródło lokalne, aby Morphe zawsze wczytywało z niego najnowszy plik .mpp</string>
+    <string name="settings_toggle_developer_options_desc">Dla twórców modyfikacji. Odblokowuje zestaw opcji ułatwiających budowanie i testowanie modyfikacji (pełna lista w dokumentacji). Na ten moment pozwala wskazać folder jako źródło lokalne, aby AutoMorphe zawsze wczytywało z niego najnowszy plik .mpp</string>
     <string name="settings_dev_validate_label">Walidacja sygnatur</string>
     <string name="settings_dev_validate_desc">Sprawdzaj, czy każde wywołanie match() pasuje tylko do jednej metody (wolniejsze modyfikowanie, przeznaczone do testowania modyfikacji)</string>
     <string name="settings_dev_verify_sdk_label">Weryfikacja Android SDK</string>
@@ -921,10 +921,10 @@
     <string name="settings_original_apks_kept_title">Zachowane oryginalne pliki APK</string>
     <string name="settings_original_apks_open_button">Otwórz folder</string>
     <string name="settings_original_apks_confirm_title">Usunąć zachowane oryginalne pliki APK?</string>
-    <string name="settings_original_apks_confirm_message">Spowoduje to usunięcie każdego oryginalnego pliku APK zachowanego przez Morphe. Ponowne zmodyfikowanie aplikacji będzie znów wymagać jej pliku APK</string>
+    <string name="settings_original_apks_confirm_message">Spowoduje to usunięcie każdego oryginalnego pliku APK zachowanego przez AutoMorphe. Ponowne zmodyfikowanie aplikacji będzie znów wymagać jej pliku APK</string>
     <string name="settings_section_adb_install">ADB i instalacja</string>
     <string name="settings_toggle_auto_start_adb_label">Automatyczne uruchamianie ADB</string>
-    <string name="settings_toggle_auto_start_adb_desc">Uruchamia demona ADB przy starcie aplikacji, aby monitorować podłączone urządzenia. Gdy funkcja jest wyłączona, Morphe nigdy nie uruchamia serwera, a opcje instalacji i przesyłania są niedostępne</string>
+    <string name="settings_toggle_auto_start_adb_desc">Uruchamia demona ADB przy starcie aplikacji, aby monitorować podłączone urządzenia. Gdy funkcja jest wyłączona, AutoMorphe nigdy nie uruchamia serwera, a opcje instalacji i przesyłania są niedostępne</string>
     <string name="settings_toggle_auto_install_label">Autoinstalacja po modyfikacji</string>
     <string name="settings_toggle_auto_install_desc">Automatycznie instaluj lub montuj zmodyfikowane aplikacje na wybranym urządzeniu ADB po zakończeniu modyfikowania</string>
     <string name="settings_section_storage">Pamięć wewnętrzna i podręczna</string>
@@ -972,8 +972,8 @@
     <string name="settings_signing_picker_title">Wybierz magazyn kluczy</string>
     <string name="settings_signing_not_found">Nie znaleziono magazynu kluczy. Modyfikowanie będzie się nie powodzić, dopóki go nie przywrócisz, nie wybierzesz innego lub nie zresetujesz ustawienia</string>
     <string name="settings_signing_invalid_file_type">Nieprawidłowy typ pliku. Oczekiwano: %1$s</string>
-    <string name="settings_signing_using_default">Używanie domyślnego magazynu kluczy Morphe w %1$s</string>
-    <string name="settings_signing_will_create_default">Domyślny magazyn kluczy Morphe zostanie utworzony w %1$s</string>
+    <string name="settings_signing_using_default">Używanie domyślnego magazynu kluczy AutoMorphe w %1$s</string>
+    <string name="settings_signing_will_create_default">Domyślny magazyn kluczy AutoMorphe zostanie utworzony w %1$s</string>
     <string name="settings_signing_keystore_password_label">Hasło magazynu kluczy</string>
     <string name="settings_signing_key_alias_label">Alias klucza</string>
     <string name="settings_signing_key_password_label">Hasło klucza</string>

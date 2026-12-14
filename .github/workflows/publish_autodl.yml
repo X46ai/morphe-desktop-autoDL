@@ -1,13 +1,13 @@
-name: Publish autoDL release
+name: Publish AutoMorphe release
 
 on:
   workflow_dispatch:
     inputs:
       tag:
-        description: autoDL version tag
+        description: AutoMorphe version tag
         required: true
       build_run:
-        description: Successful Build Morphe autoDL JAR run ID
+        description: Successful Build AutoMorphe JAR run ID
         required: true
       notes:
         description: Markdown release notes
@@ -19,6 +19,7 @@ permissions:
 
 jobs:
   publish:
+    concurrency: automorphe-release
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ github.token }}
@@ -36,7 +37,7 @@ jobs:
               --jq '[.status,.conclusion,.path,.head_sha] | @tsv'
           )
           [[ $status == completed && $conclusion == success && $workflow == .github/workflows/build_autodl.yml ]]
-          gh run download "$AUTO_DL_RUN" --name morphe-desktop-autoDL-jar --dir "$RUNNER_TEMP/autodl-jar"
+          gh run download "$AUTO_DL_RUN" --name AutoMorphe-jar --dir "$RUNNER_TEMP/autodl-jar"
           shopt -s nullglob
           jars=("$RUNNER_TEMP"/autodl-jar/*-all.jar)
           [[ ${#jars[@]} == 1 ]]

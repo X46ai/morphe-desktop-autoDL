@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Common Components -->
-    <string name="morphe_logo_content_description">Λογότυπο Morphe</string>
+    <string name="morphe_logo_content_description">Λογότυπο AutoMorphe</string>
     <string name="dismiss">Παράλειψη</string>
     <string name="ok">OK</string>
     <string name="retry">Επανάληψη</string>
@@ -216,8 +216,8 @@
     <string name="home_app_row_not_on_device">Όχι σε αυτή τη συσκευή</string>
     <string name="home_app_row_on_device">Στη συσκευή</string>
     <string name="home_app_row_on_device_with_version">Στη συσκευή · v%1$s</string>
-    <string name="home_app_row_on_device_not_signed">Στη συσκευή · δεν έχει υπογραφεί από το Morphe</string>
-    <string name="home_app_row_on_device_with_version_not_signed">Στη συσκευή · v%1$s · δεν έχει υπογραφεί από το Morphe</string>
+    <string name="home_app_row_on_device_not_signed">Στη συσκευή · δεν έχει υπογραφεί από το AutoMorphe</string>
+    <string name="home_app_row_on_device_with_version_not_signed">Στη συσκευή · v%1$s · δεν έχει υπογραφεί από το AutoMorphe</string>
     <string name="home_app_row_update_available_badge">Διαθέσιμη ενημέρωση</string>
     <string name="home_app_row_modified_badge">Τροποποιημένο</string>
     <string name="home_app_row_apk_missing_badge">Λείπει το APK</string>
@@ -615,8 +615,8 @@
     <string name="source_error_failed_to_load">Απέτυχε η φόρτωση</string>
     <string name="source_error_github_pat_required">Απαιτείται GitHub PAT για τη λήψη των πηγών του pull request</string>
     <string name="source_error_pr_no_artifact">Δεν βρέθηκαν artifacts για το pull request</string>
-    <string name="source_error_patcher_incompatible">Αυτή η πηγή έχει δημιουργηθεί για τον patcher %1$s, αλλά το Morphe %2$s περιλαμβάνει τον patcher %3$s. Ενημερώστε το Morphe για να τη χρησιμοποιήσετε</string>
-    <string name="source_error_bundle_linkage">Αυτή η πηγή δεν λειτουργεί με το Morphe %1$s: δεν μπόρεσε να φορτώσει το %2$s. Ίσως χρειαστεί ο δημιουργός της να την ενημερώσει</string>
+    <string name="source_error_patcher_incompatible">Αυτή η πηγή έχει δημιουργηθεί για τον patcher %1$s, αλλά το AutoMorphe %2$s περιλαμβάνει τον patcher %3$s. Ενημερώστε το AutoMorphe για να τη χρησιμοποιήσετε</string>
+    <string name="source_error_bundle_linkage">Αυτή η πηγή δεν λειτουργεί με το AutoMorphe %1$s: δεν μπόρεσε να φορτώσει το %2$s. Ίσως χρειαστεί ο δημιουργός της να την ενημερώσει</string>
     <string name="version_label_local">Τοπική</string>
     <string name="add_source">Προσθήκη πηγής</string>
     <string name="source_sheet_title">Πηγές τροποποιήσεων</string>
@@ -732,7 +732,7 @@
     <string name="device_indicator_no_device">Δεν υπάρχει συσκευή</string>
     <string name="device_indicator_details_description">Λεπτομέρειες συσκευής</string>
     <string name="device_indicator_adb_is_off_title">Το ADB είναι ανενεργό</string>
-    <string name="device_indicator_adb_is_off_subtitle">Το Morphe δεν παρακολουθεί συνδεδεμένες συσκευές</string>
+    <string name="device_indicator_adb_is_off_subtitle">Το AutoMorphe δεν παρακολουθεί συνδεδεμένες συσκευές</string>
     <string name="device_indicator_adb_not_found_title">Το ADB δεν βρέθηκε</string>
     <string name="device_indicator_adb_not_found_subtitle">Εγκαταστήστε τα Android SDK Platform Tools</string>
     <string name="device_indicator_no_devices_title">Δεν εντοπίστηκαν συσκευές</string>
@@ -761,10 +761,10 @@
     <string name="update_banner_verifying">Επαλήθευση ενημέρωσης · v%1$s</string>
     <string name="update_banner_verifying_subtitle">Έλεγχος ληφθέντος πακέτου…</string>
     <string name="update_banner_ready">Η ενημέρωση είναι έτοιμη · v%1$s</string>
-    <string name="update_banner_ready_subtitle">Επανεκκινήστε το Morphe Desktop για να ολοκληρωθεί η ενημέρωση</string>
+    <string name="update_banner_ready_subtitle">Επανεκκινήστε το AutoMorphe για να ολοκληρωθεί η ενημέρωση</string>
     <string name="update_banner_ready_patching_subtitle">Ολοκληρώστε την εφαρμογή των διορθώσεων πριν από την επανεκκίνηση</string>
     <string name="update_banner_applying">Εγκατάσταση ενημέρωσης · v%1$s</string>
-    <string name="update_banner_applying_subtitle">Επανεκκίνηση του Morphe Desktop…</string>
+    <string name="update_banner_applying_subtitle">Επανεκκίνηση του AutoMorphe…</string>
     <string name="update_banner_failed">Η ενημέρωση απέτυχε</string>
     <string name="update_banner_restart_button">Επανεκκίνηση τώρα</string>
     <string name="update_banner_open_releases">Άνοιγμα εκδόσεων</string>
@@ -813,8 +813,8 @@
     <string name="settings_theme_dark">Σκοτεινό</string>
     <string name="settings_theme_amoled">Amoled</string>
     <string name="settings_appearance_color_style">Στυλ χρώματος</string>
-    <string name="settings_appearance_color_style_description">Χρωματισμένη παλέτα Morphe ή μονοχρωματικό στυλ σε κλίμακα γκρι</string>
-    <string name="settings_appearance_style_morphe">Morphe</string>
+    <string name="settings_appearance_color_style_description">Χρωματισμένη παλέτα AutoMorphe ή μονοχρωματικό στυλ σε κλίμακα γκρι</string>
+    <string name="settings_appearance_style_morphe">AutoMorphe</string>
     <string name="settings_appearance_monochrome">Μονόχρωμο</string>
     <string name="settings_toggle_sharp_corners_label">Αιχμηρές γωνίες</string>
     <string name="settings_toggle_sharp_corners_desc">Κάντε τετράγωνες τις κάρτες, τα παράθυρα διαλόγου και τα κουμπιά</string>
@@ -857,7 +857,7 @@
     <string name="settings_section_signing">Υπογραφή</string>
     <string name="settings_section_strip_libs">Αφαίρεση βιβλιοθηκών</string>
     <string name="settings_toggle_developer_options_label">Επιλογές προγραμματιστή</string>
-    <string name="settings_toggle_developer_options_desc">Για προγραμματιστές patches. Ξεκλειδώνει μια σειρά επιλογών ροής εργασίας για τη δημιουργία και δοκιμή patches (δείτε την τεκμηρίωση για την πλήρη λίστα). Προς το παρόν, αυτό σημαίνει να ορίσετε μια τοπική πηγή σε έναν φάκελο ώστε το Morphe να φορτώνει πάντα το νεότερο .mpp</string>
+    <string name="settings_toggle_developer_options_desc">Για προγραμματιστές patches. Ξεκλειδώνει μια σειρά επιλογών ροής εργασίας για τη δημιουργία και δοκιμή patches (δείτε την τεκμηρίωση για την πλήρη λίστα). Προς το παρόν, αυτό σημαίνει να ορίσετε μια τοπική πηγή σε έναν φάκελο ώστε το AutoMorphe να φορτώνει πάντα το νεότερο .mpp</string>
     <string name="settings_dev_validate_label">Επαλήθευση αποτυπώματος</string>
     <string name="settings_dev_validate_desc">Επαλήθευση ότι κάθε match() αντιστοιχεί σε μόνο μία μέθοδο (πιο αργό patching, για δοκιμή patch)</string>
     <string name="settings_dev_verify_sdk_label">Επαλήθευση Android SDK</string>
@@ -888,10 +888,10 @@
     <string name="settings_original_apks_kept_title">Διατήρησε τα αρχικά APK</string>
     <string name="settings_original_apks_open_button">Άνοιγμα φακέλου</string>
     <string name="settings_original_apks_confirm_title">Διαγραφή των διατηρημένων αρχικών APK;</string>
-    <string name="settings_original_apks_confirm_message">Αυτό θα διαγράψει κάθε αρχικό APK που έχει διατηρήσει το Morphe. Για τη νέα εφαρμογή ενός patch σε μια εφαρμογή θα χρειαστεί ξανά το APK της</string>
+    <string name="settings_original_apks_confirm_message">Αυτό θα διαγράψει κάθε αρχικό APK που έχει διατηρήσει το AutoMorphe. Για τη νέα εφαρμογή ενός patch σε μια εφαρμογή θα χρειαστεί ξανά το APK της</string>
     <string name="settings_section_adb_install">ADB &amp; Εγκατάσταση</string>
     <string name="settings_toggle_auto_start_adb_label">Αυτόματη εκκίνηση ADB</string>
-    <string name="settings_toggle_auto_start_adb_desc">Εκκινεί τον δαίμονα ADB κατά την εκκίνηση ώστε να παρακολουθούνται οι συνδεδεμένες συσκευές. Όταν είναι απενεργοποιημένο, το Morphe δεν ξεκινά ποτέ τον διακομιστή και οι δυνατότητες εγκατάστασης/προώθησης είναι απενεργοποιημένες</string>
+    <string name="settings_toggle_auto_start_adb_desc">Εκκινεί τον δαίμονα ADB κατά την εκκίνηση ώστε να παρακολουθούνται οι συνδεδεμένες συσκευές. Όταν είναι απενεργοποιημένο, το AutoMorphe δεν ξεκινά ποτέ τον διακομιστή και οι δυνατότητες εγκατάστασης/προώθησης είναι απενεργοποιημένες</string>
     <string name="settings_toggle_auto_install_label">Αυτόματη εγκατάσταση μετά την τροποποίηση</string>
     <string name="settings_toggle_auto_install_desc">Αυτόματη εγκατάσταση ή τοποθέτηση τροποποιημένων εφαρμογών στη συσκευή ADB που έχει επιλεγεί μόλις ολοκληρωθεί η τροποποίηση</string>
     <string name="settings_section_storage">Αποθηκευτικός χώρος &amp; προσωρινή μνήμη</string>
@@ -939,8 +939,8 @@
     <string name="settings_signing_picker_title">Επιλογή keystore</string>
     <string name="settings_signing_not_found">Το keystore δεν βρέθηκε, το patch θα αποτυγχάνει έως ότου το επαναφέρετε, επιλέξετε άλλο ή το επαναφέρετε στις προεπιλογές</string>
     <string name="settings_signing_invalid_file_type">Μη έγκυρος τύπος αρχείου. Αναμενόμενο: %1$s</string>
-    <string name="settings_signing_using_default">Χρήση του προεπιλεγμένου keystore του Morphe στο %1$s</string>
-    <string name="settings_signing_will_create_default">Θα δημιουργηθεί το προεπιλεγμένο keystore του Morphe στο %1$s</string>
+    <string name="settings_signing_using_default">Χρήση του προεπιλεγμένου keystore του AutoMorphe στο %1$s</string>
+    <string name="settings_signing_will_create_default">Θα δημιουργηθεί το προεπιλεγμένο keystore του AutoMorphe στο %1$s</string>
     <string name="settings_signing_keystore_password_label">Κωδικός πρόσβασης keystore</string>
     <string name="settings_signing_key_alias_label">Ψευδώνυμο κλειδιού</string>
     <string name="settings_signing_key_password_label">Κωδικός πρόσβασης κλειδιού</string>

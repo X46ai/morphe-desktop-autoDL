@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Common Components -->
-    <string name="morphe_logo_content_description">Morphe лого</string>
+    <string name="morphe_logo_content_description">AutoMorphe лого</string>
     <string name="dismiss">Одбаци</string>
     <string name="ok">ОК</string>
     <string name="retry">Покушај поново</string>
@@ -216,8 +216,8 @@
     <string name="home_app_row_not_on_device">Није на овом уређају</string>
     <string name="home_app_row_on_device">На уређају</string>
     <string name="home_app_row_on_device_with_version">На уређају · v%1$s</string>
-    <string name="home_app_row_on_device_not_signed">На уређају · није потписано Morphe-ом</string>
-    <string name="home_app_row_on_device_with_version_not_signed">На уређају · v%1$s · није потписано Morphe-ом</string>
+    <string name="home_app_row_on_device_not_signed">На уређају · није потписано AutoMorphe-ом</string>
+    <string name="home_app_row_on_device_with_version_not_signed">На уређају · v%1$s · није потписано AutoMorphe-ом</string>
     <string name="home_app_row_update_available_badge">Доступно ажурирање</string>
     <string name="home_app_row_modified_badge">Измењено</string>
     <string name="home_app_row_apk_missing_badge">APK недостаје</string>
@@ -615,8 +615,8 @@
     <string name="source_error_failed_to_load">Учитавање није успело</string>
     <string name="source_error_github_pat_required">За преузимање извора pull request-а потребан је GitHub PAT.</string>
     <string name="source_error_pr_no_artifact">Нису пронађени артефакти за pull request.</string>
-    <string name="source_error_patcher_incompatible">Овај извор је направљен за патчер %1$s, али Morphe %2$s укључује патчер %3$s. Ажурирајте Morphe да бисте га користили</string>
-    <string name="source_error_bundle_linkage">Овај извор не ради са Morphe %1$s: није успео да учита %2$s. Аутор ће можда морати да га ажурира</string>
+    <string name="source_error_patcher_incompatible">Овај извор је направљен за патчер %1$s, али AutoMorphe %2$s укључује патчер %3$s. Ажурирајте AutoMorphe да бисте га користили</string>
+    <string name="source_error_bundle_linkage">Овај извор не ради са AutoMorphe %1$s: није успео да учита %2$s. Аутор ће можда морати да га ажурира</string>
     <string name="version_label_local">Локално</string>
     <string name="add_source">Додај извор</string>
     <string name="source_sheet_title">Извори закрпа</string>
@@ -764,7 +764,7 @@
     <string name="device_indicator_no_device">Нема уређаја</string>
     <string name="device_indicator_details_description">Детаљи уређаја</string>
     <string name="device_indicator_adb_is_off_title">ADB је искључен</string>
-    <string name="device_indicator_adb_is_off_subtitle">Morphe не надгледа повезане уређаје</string>
+    <string name="device_indicator_adb_is_off_subtitle">AutoMorphe не надгледа повезане уређаје</string>
     <string name="device_indicator_adb_not_found_title">ADB није пронађен</string>
     <string name="device_indicator_adb_not_found_subtitle">Инсталирајте Android SDK Platform Tools</string>
     <string name="device_indicator_no_devices_title">Ниједан уређај није откривен</string>
@@ -793,10 +793,10 @@
     <string name="update_banner_verifying">Верификација ажурирања · v%1$s</string>
     <string name="update_banner_verifying_subtitle">Провера преузетог пакета…</string>
     <string name="update_banner_ready">Ажурирање је спремно · v%1$s</string>
-    <string name="update_banner_ready_subtitle">Рестартујте Morphe Desktop да бисте завршили ажурирање</string>
+    <string name="update_banner_ready_subtitle">Рестартујте AutoMorphe да бисте завршили ажурирање</string>
     <string name="update_banner_ready_patching_subtitle">Завршите apply-овање патча пре рестартирања</string>
     <string name="update_banner_applying">Инсталирање ажурирања · v%1$s</string>
-    <string name="update_banner_applying_subtitle">Рестартовање Morphe Desktop-а…</string>
+    <string name="update_banner_applying_subtitle">Рестартовање AutoMorphe-а…</string>
     <string name="update_banner_failed">Ажурирање није успело</string>
     <string name="update_banner_restart_button">Рестартуј сада</string>
     <string name="update_banner_open_releases">Отвори издања</string>
@@ -845,8 +845,8 @@
     <string name="settings_theme_dark">Тамно</string>
     <string name="settings_theme_amoled">Amoled</string>
     <string name="settings_appearance_color_style">Стил боје</string>
-    <string name="settings_appearance_color_style_description">Забојена Morphe палета или монохромни стил у нијансама сиве</string>
-    <string name="settings_appearance_style_morphe">Morphe</string>
+    <string name="settings_appearance_color_style_description">Забојена AutoMorphe палета или монохромни стил у нијансама сиве</string>
+    <string name="settings_appearance_style_morphe">AutoMorphe</string>
     <string name="settings_appearance_monochrome">Монохромно</string>
     <string name="settings_toggle_sharp_corners_label">Оштри углови</string>
     <string name="settings_toggle_sharp_corners_desc">Зашиљује картице, дијалоге и дугмад</string>
@@ -889,7 +889,7 @@
     <string name="settings_section_signing">Потписивање</string>
     <string name="settings_section_strip_libs">Уклони библиотеке</string>
     <string name="settings_toggle_developer_options_label">Опције за програмере</string>
-    <string name="settings_toggle_developer_options_desc">За програмере закрпа. Откључава низ опција радног процеса за прављење и тестирање закрпа (погледајте документацију за пун списак). За сада, то усмерава локални извор на фасциклу тако да Morphe увек учитава њен најновији .mpp</string>
+    <string name="settings_toggle_developer_options_desc">За програмере закрпа. Откључава низ опција радног процеса за прављење и тестирање закрпа (погледајте документацију за пун списак). За сада, то усмерава локални извор на фасциклу тако да AutoMorphe увек учитава њен најновији .mpp</string>
     <string name="settings_dev_validate_label">Валидација отиска прста</string>
     <string name="settings_dev_validate_desc">Валидирај да сваки match() одговара само једној методи (спорији патчинг, за тестирање патчева)</string>
     <string name="settings_dev_verify_sdk_label">Верификација Android SDK-а</string>
@@ -920,10 +920,10 @@
     <string name="settings_original_apks_kept_title">Зачувани оригинални APK-ови</string>
     <string name="settings_original_apks_open_button">Отвори фолдер</string>
     <string name="settings_original_apks_confirm_title">Обрисати сачуване оригиналне APK датотеке?</string>
-    <string name="settings_original_apks_confirm_message">Ово ће обрисати сваку оригиналну APK датотеку коју је Morphe сачувао. За поновно патчовање апликације поново ће бити потребен њен APK</string>
+    <string name="settings_original_apks_confirm_message">Ово ће обрисати сваку оригиналну APK датотеку коју је AutoMorphe сачувао. За поновно патчовање апликације поново ће бити потребен њен APK</string>
     <string name="settings_section_adb_install">ADB &amp; инсталација</string>
     <string name="settings_toggle_auto_start_adb_label">Аутоматско покретање ADB-а</string>
-    <string name="settings_toggle_auto_start_adb_desc">Покрени ADB демона при покретању како би повезани уређаји били надгледани. Када је искључено, Morphe никад не покреће сервер, а функције инсталације/слања су онемогућене</string>
+    <string name="settings_toggle_auto_start_adb_desc">Покрени ADB демона при покретању како би повезани уређаји били надгледани. Када је искључено, AutoMorphe никад не покреће сервер, а функције инсталације/слања су онемогућене</string>
     <string name="settings_toggle_auto_install_label">Аутоматика инсталације након закрпљивања</string>
     <string name="settings_toggle_auto_install_desc">Аутоматизујте инсталацију или монтирање закрпљених апликација на одабрани ADB уређај након што се закрпљивање заврши</string>
     <string name="settings_section_storage">Складиште &amp; кеш</string>
@@ -971,8 +971,8 @@
     <string name="settings_signing_picker_title">Изаберите складиште кључева</string>
     <string name="settings_signing_not_found">Складиште кључева није пронађено, закрпљивање неће успети док га не вратите, изаберете друго или ресетујете</string>
     <string name="settings_signing_invalid_file_type">Неисправан тип датотеке. Очекује се: %1$s</string>
-    <string name="settings_signing_using_default">Користи се Morphe-ово подразумевано складиште кључева на %1$s</string>
-    <string name="settings_signing_will_create_default">Креираће се Morphe-ово подразумевано складиште кључева на %1$s</string>
+    <string name="settings_signing_using_default">Користи се AutoMorphe-ово подразумевано складиште кључева на %1$s</string>
+    <string name="settings_signing_will_create_default">Креираће се AutoMorphe-ово подразумевано складиште кључева на %1$s</string>
     <string name="settings_signing_keystore_password_label">Лозинка складишта кључева</string>
     <string name="settings_signing_key_alias_label">Алијас кључа</string>
     <string name="settings_signing_key_password_label">Лозинка кључа</string>

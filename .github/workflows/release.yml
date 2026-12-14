@@ -8,7 +8,8 @@ on:
 
 jobs:
   release:
-    if: github.event_name == 'workflow_dispatch' || !contains(github.event.head_commit.message, '[skip release]')
+    # The fork uses publish_autodl.yml with its own beta counter.
+    if: github.repository == 'MorpheApp/morphe-desktop' && (github.event_name == 'workflow_dispatch' || !contains(github.event.head_commit.message, '[skip release]'))
     name: Release
     permissions:
       contents: write

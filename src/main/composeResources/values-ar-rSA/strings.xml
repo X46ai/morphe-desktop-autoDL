@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Common Components -->
-    <string name="morphe_logo_content_description">شعار Morphe</string>
+    <string name="morphe_logo_content_description">شعار AutoMorphe</string>
     <string name="dismiss">تجاهل</string>
     <string name="ok">حسنًا</string>
     <string name="retry">إعادة المحاولة</string>
@@ -216,8 +216,8 @@
     <string name="home_app_row_not_on_device">ليس على هذا الجهاز</string>
     <string name="home_app_row_on_device">على الجهاز</string>
     <string name="home_app_row_on_device_with_version">على الجهاز · v%1$s</string>
-    <string name="home_app_row_on_device_not_signed">على الجهاز · غير موقّع من Morphe</string>
-    <string name="home_app_row_on_device_with_version_not_signed">على الجهاز · v%1$s · غير موقّع من Morphe</string>
+    <string name="home_app_row_on_device_not_signed">على الجهاز · غير موقّع من AutoMorphe</string>
+    <string name="home_app_row_on_device_with_version_not_signed">على الجهاز · v%1$s · غير موقّع من AutoMorphe</string>
     <string name="home_app_row_update_available_badge">تحديث متاح</string>
     <string name="home_app_row_modified_badge">معدَّل</string>
     <string name="home_app_row_apk_missing_badge">APK مفقود</string>
@@ -615,8 +615,8 @@
     <string name="source_error_failed_to_load">فشل التحميل</string>
     <string name="source_error_github_pat_required">مطلوب رمز وصول شخصي (PAT) من GitHub لتنزيل مصادر طلب السحب</string>
     <string name="source_error_pr_no_artifact">لم يتم العثور على أي ملفات ناتجة عن طلب السحب</string>
-    <string name="source_error_patcher_incompatible">تم إنشاء هذا المصدر لأداة التعديل %1$s، لكن Morphe %2$s يتضمن أداة التعديل %3$s. قم بتحديث Morphe لاستخدامها</string>
-    <string name="source_error_bundle_linkage">هذا المصدر لا يعمل مع Morphe %1$s: تعذر تحميل %2$s. قد يحتاج المؤلف إلى تحديثه</string>
+    <string name="source_error_patcher_incompatible">تم إنشاء هذا المصدر لأداة التعديل %1$s، لكن AutoMorphe %2$s يتضمن أداة التعديل %3$s. قم بتحديث AutoMorphe لاستخدامها</string>
+    <string name="source_error_bundle_linkage">هذا المصدر لا يعمل مع AutoMorphe %1$s: تعذر تحميل %2$s. قد يحتاج المؤلف إلى تحديثه</string>
     <string name="version_label_local">محلي</string>
     <string name="add_source">إضافة مصدر</string>
     <string name="source_sheet_title">مصادر التعديل</string>
@@ -764,7 +764,7 @@
     <string name="device_indicator_no_device">لا يوجد جهاز</string>
     <string name="device_indicator_details_description">تفاصيل الجهاز</string>
     <string name="device_indicator_adb_is_off_title">ADB معطّل</string>
-    <string name="device_indicator_adb_is_off_subtitle">Morphe لا يراقب الأجهزة المتصلة</string>
+    <string name="device_indicator_adb_is_off_subtitle">AutoMorphe لا يراقب الأجهزة المتصلة</string>
     <string name="device_indicator_adb_not_found_title">ADB غير موجود</string>
     <string name="device_indicator_adb_not_found_subtitle">ثبّت Android SDK Platform Tools</string>
     <string name="device_indicator_no_devices_title">لا توجد أجهزة مكتشفة</string>
@@ -793,10 +793,10 @@
     <string name="update_banner_verifying">جارٍ التحقق من التحديث · v%1$s</string>
     <string name="update_banner_verifying_subtitle">جارٍ فحص الحزمة التي تم تنزيلها…</string>
     <string name="update_banner_ready">التحديث جاهز · v%1$s</string>
-    <string name="update_banner_ready_subtitle">أعد تشغيل Morphe Desktop لإنهاء التحديث</string>
+    <string name="update_banner_ready_subtitle">أعد تشغيل AutoMorphe لإنهاء التحديث</string>
     <string name="update_banner_ready_patching_subtitle">أنهِ عملية التعديل قبل إعادة التشغيل</string>
     <string name="update_banner_applying">جارٍ تثبيت التحديث · v%1$s</string>
-    <string name="update_banner_applying_subtitle">جارٍ إعادة تشغيل Morphe Desktop…</string>
+    <string name="update_banner_applying_subtitle">جارٍ إعادة تشغيل AutoMorphe…</string>
     <string name="update_banner_failed">فشل التحديث</string>
     <string name="update_banner_restart_button">أعد التشغيل الآن</string>
     <string name="update_banner_open_releases">فتح الإصدارات</string>
@@ -845,8 +845,8 @@
     <string name="settings_theme_dark">داكن</string>
     <string name="settings_theme_amoled">أموليد</string>
     <string name="settings_appearance_color_style">نمط الألوان</string>
-    <string name="settings_appearance_color_style_description">لوحة ألوان Morphe الملونة أو نمط أحادي اللون بتدرج رمادي</string>
-    <string name="settings_appearance_style_morphe">Morphe</string>
+    <string name="settings_appearance_color_style_description">لوحة ألوان AutoMorphe الملونة أو نمط أحادي اللون بتدرج رمادي</string>
+    <string name="settings_appearance_style_morphe">AutoMorphe</string>
     <string name="settings_appearance_monochrome">أحادي اللون</string>
     <string name="settings_toggle_sharp_corners_label">زوايا حادة</string>
     <string name="settings_toggle_sharp_corners_desc">اجعل البطاقات والحوارات والأزرار مربعة</string>
@@ -889,7 +889,7 @@
     <string name="settings_section_signing">التوقيع</string>
     <string name="settings_section_strip_libs">إزالة المكتبات</string>
     <string name="settings_toggle_developer_options_label">خيارات المطور</string>
-    <string name="settings_toggle_developer_options_desc">لمطوّري التعديلات. يفتح مجموعة من خيارات سير العمل لبناء واختبار التعديلات (راجع الوثائق للقائمة الكاملة). حاليًا، يعني توجيه مصدر محلي إلى مجلد بحيث يقوم Morphe دائمًا بتحميل أحدث ملف .mpp فيه</string>
+    <string name="settings_toggle_developer_options_desc">لمطوّري التعديلات. يفتح مجموعة من خيارات سير العمل لبناء واختبار التعديلات (راجع الوثائق للقائمة الكاملة). حاليًا، يعني توجيه مصدر محلي إلى مجلد بحيث يقوم AutoMorphe دائمًا بتحميل أحدث ملف .mpp فيه</string>
     <string name="settings_dev_validate_label">تحقق البصمة</string>
     <string name="settings_dev_validate_desc">التحقق من أن كل match() يطابق طريقة واحدة فقط (تعديل أبطأ، لاختبار التعديل)</string>
     <string name="settings_dev_verify_sdk_label">تحقق Android SDK</string>
@@ -920,10 +920,10 @@
     <string name="settings_original_apks_kept_title">ملفات APK الأصلية المحفوظة</string>
     <string name="settings_original_apks_open_button">فتح المجلد</string>
     <string name="settings_original_apks_confirm_title">حذف ملفات APK الأصلية المحفوظة؟</string>
-    <string name="settings_original_apks_confirm_message">سيؤدي هذا إلى حذف كل ملف APK أصلي احتفظ به Morphe. ستتطلب إعادة تعديل التطبيق ملف APK الخاص به مرة أخرى</string>
+    <string name="settings_original_apks_confirm_message">سيؤدي هذا إلى حذف كل ملف APK أصلي احتفظ به AutoMorphe. ستتطلب إعادة تعديل التطبيق ملف APK الخاص به مرة أخرى</string>
     <string name="settings_section_adb_install">ADB و&amp; التثبيت</string>
     <string name="settings_toggle_auto_start_adb_label">بدء ADB تلقائيًا</string>
-    <string name="settings_toggle_auto_start_adb_desc">شغّل خادم ADB عند الإقلاع لمراقبة الأجهزة المتصلة. عند إيقافه، لا يبدأ Morphe الخادم أبدًا، وتكون ميزات التثبيت/الإرسال معطلة</string>
+    <string name="settings_toggle_auto_start_adb_desc">شغّل خادم ADB عند الإقلاع لمراقبة الأجهزة المتصلة. عند إيقافه، لا يبدأ AutoMorphe الخادم أبدًا، وتكون ميزات التثبيت/الإرسال معطلة</string>
     <string name="settings_toggle_auto_install_label">التثبيت التلقائي بعد التعديل</string>
     <string name="settings_toggle_auto_install_desc">تثبيت أو تركيب التطبيقات المعدلة تلقائيًا على جهاز ADB المحدد بمجرد انتهاء عملية التعديل</string>
     <string name="settings_section_storage">مكان التخزين &amp; ذاكرة التخزين المؤقت</string>
@@ -971,8 +971,8 @@
     <string name="settings_signing_picker_title">اختر ملف Keystore</string>
     <string name="settings_signing_not_found">Keystore غير موجود، سيفشل التعديل حتى تقوم باستعادته أو اختيار غيره أو إعادة تعيينه</string>
     <string name="settings_signing_invalid_file_type">نوع ملف غير صالح. المتوقع: %1$s</string>
-    <string name="settings_signing_using_default">استخدام Keystore الافتراضي من Morphe في %1$s</string>
-    <string name="settings_signing_will_create_default">سيتم إنشاء Keystore الافتراضي من Morphe في %1$s</string>
+    <string name="settings_signing_using_default">استخدام Keystore الافتراضي من AutoMorphe في %1$s</string>
+    <string name="settings_signing_will_create_default">سيتم إنشاء Keystore الافتراضي من AutoMorphe في %1$s</string>
     <string name="settings_signing_keystore_password_label">كلمة مرور Keystore</string>
     <string name="settings_signing_key_alias_label">اسم المفتاح المستعار</string>
     <string name="settings_signing_key_password_label">كلمة مرور المفتاح</string>

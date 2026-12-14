@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Common Components -->
-    <string name="morphe_logo_content_description">لۆگۆی Morphe</string>
+    <string name="morphe_logo_content_description">لۆگۆی AutoMorphe</string>
     <string name="dismiss">ڕەتکردنەوە</string>
     <string name="ok">باشە</string>
     <string name="retry">دووبارە هەوڵ بدەرەوە</string>
@@ -220,8 +220,8 @@
     <string name="home_app_row_not_on_device">لەسەر ئەم ئامێرە نییە</string>
     <string name="home_app_row_on_device">لەسەر ئامێرەکەیە</string>
     <string name="home_app_row_on_device_with_version">لەسەر ئامێرەکەیە · v%1$s</string>
-    <string name="home_app_row_on_device_not_signed">لەسەر ئامێرەکە · بە واژۆی Morphe واژۆ نەکراوە</string>
-    <string name="home_app_row_on_device_with_version_not_signed">لەسەر ئامێرەکە · v%1$s · بە واژۆی Morphe واژۆ نەکراوە</string>
+    <string name="home_app_row_on_device_not_signed">لەسەر ئامێرەکە · بە واژۆی AutoMorphe واژۆ نەکراوە</string>
+    <string name="home_app_row_on_device_with_version_not_signed">لەسەر ئامێرەکە · v%1$s · بە واژۆی AutoMorphe واژۆ نەکراوە</string>
     <string name="home_app_row_update_available_badge">نوێکردنەوە بەردەستە</string>
     <string name="home_app_row_modified_badge">گۆڕدراوە</string>
     <string name="home_app_row_apk_missing_badge">APK نەدۆزرایەوە</string>
@@ -619,8 +619,8 @@
     <string name="source_error_failed_to_load">سەرکەوتوو نەبوو لە بارکردنی</string>
     <string name="source_error_github_pat_required">GitHub PAT پێویستە بۆ داگرتنی سەرچاوەکانی pull request</string>
     <string name="source_error_pr_no_artifact">هیچ ئارتێفاکتێک بۆ pull request نەدۆزرایەوە</string>
-    <string name="source_error_patcher_incompatible">ئەم سەرچاوەیە بۆ پاتچەری %1$s دروستکراوە، بەڵام Morphe %2$s پاتچەری %3$s لەخۆ دەگرێت. Morphe نوێ بکەرەوە بۆ بەکارهێنانی</string>
-    <string name="source_error_bundle_linkage">ئەم سەرچاوەیە لەگەڵ Morphe %1$s کار ناکات: نەیتوانی %2$s باربکات. ڕەنگە نووسەری پێویست بێت نوێی بکاتەوە</string>
+    <string name="source_error_patcher_incompatible">ئەم سەرچاوەیە بۆ پاتچەری %1$s دروستکراوە، بەڵام AutoMorphe %2$s پاتچەری %3$s لەخۆ دەگرێت. AutoMorphe نوێ بکەرەوە بۆ بەکارهێنانی</string>
+    <string name="source_error_bundle_linkage">ئەم سەرچاوەیە لەگەڵ AutoMorphe %1$s کار ناکات: نەیتوانی %2$s باربکات. ڕەنگە نووسەری پێویست بێت نوێی بکاتەوە</string>
     <string name="version_label_local">ناوخۆ</string>
     <string name="add_source">زیادکردنی سەرچاوە</string>
     <string name="source_sheet_title">سەرچاوەکانی پاتچ</string>
@@ -768,7 +768,7 @@
     <string name="device_indicator_no_device">هیچ ئامێرێک نییە</string>
     <string name="device_indicator_details_description">وردەکاری ئامێر</string>
     <string name="device_indicator_adb_is_off_title">ADB کوژاوەتەوە</string>
-    <string name="device_indicator_adb_is_off_subtitle">Morphe چاودێری ئامێرە بەستراوەکان ناکات</string>
+    <string name="device_indicator_adb_is_off_subtitle">AutoMorphe چاودێری ئامێرە بەستراوەکان ناکات</string>
     <string name="device_indicator_adb_not_found_title">ADB نەدۆزرایەوە</string>
     <string name="device_indicator_adb_not_found_subtitle">Android SDK Platform Tools دابەزێنە</string>
     <string name="device_indicator_no_devices_title">هیچ ئامێرێک نەدۆزرایەوە</string>
@@ -797,10 +797,10 @@
     <string name="update_banner_verifying">پشکنینی نوێکردنەوە · v%1$s</string>
     <string name="update_banner_verifying_subtitle">پشکنینی پاکێجی داگرتراو…</string>
     <string name="update_banner_ready">نوێکردنەوە ئامادەیە · v%1$s</string>
-    <string name="update_banner_ready_subtitle">بۆ تەواوکردنی نوێکردنەوەکە، Morphe Desktop دووبارە دەستپێبکەرەوە</string>
+    <string name="update_banner_ready_subtitle">بۆ تەواوکردنی نوێکردنەوەکە، AutoMorphe دووبارە دەستپێبکەرەوە</string>
     <string name="update_banner_ready_patching_subtitle">پێش دووبارە دەستپێکردنەوە، پرۆسەی چاکسازی تەواو بکە</string>
     <string name="update_banner_applying">دامەزراندنی نوێکردنەوەکە · v%1$s</string>
-    <string name="update_banner_applying_subtitle">دووبارە دەستپێکردنەوەی Morphe Desktop…</string>
+    <string name="update_banner_applying_subtitle">دووبارە دەستپێکردنەوەی AutoMorphe…</string>
     <string name="update_banner_failed">نوێکردنەوە شکستس هێنا</string>
     <string name="update_banner_restart_button">ئێستا دووبارە دەستپێبکەرەوە</string>
     <string name="update_banner_open_releases">کردنەوەی بڵاوکراوەکان</string>
@@ -849,8 +849,8 @@
     <string name="settings_theme_dark">تاریک</string>
     <string name="settings_theme_amoled">ئامۆلێد</string>
     <string name="settings_appearance_color_style">ستایلی ڕەنگ</string>
-    <string name="settings_appearance_color_style_description">پالێت ڕەنگاوڕەنگی Morphe یان ستایلی مۆنۆکرۆمی ڕەنگەی خۆڵ</string>
-    <string name="settings_appearance_style_morphe">Morphe</string>
+    <string name="settings_appearance_color_style_description">پالێت ڕەنگاوڕەنگی AutoMorphe یان ستایلی مۆنۆکرۆمی ڕەنگەی خۆڵ</string>
+    <string name="settings_appearance_style_morphe">AutoMorphe</string>
     <string name="settings_appearance_monochrome">مۆنۆکرۆم</string>
     <string name="settings_toggle_sharp_corners_label">گۆشەی تیژ</string>
     <string name="settings_toggle_sharp_corners_desc">کارتەکان، دیالۆگەکان و دوگمەکان بکە بە چوارگۆشە</string>
@@ -893,7 +893,7 @@
     <string name="settings_section_signing">واژۆکردن</string>
     <string name="settings_section_strip_libs">لادانی کتێبخانەکان</string>
     <string name="settings_toggle_developer_options_label">بژاردەکانی گەشەپێدەر</string>
-    <string name="settings_toggle_developer_options_desc">بۆ گەشەپێدەرانی پاتچ. کۆمەڵێک بژاردەی ڕێڕەوی کارکردن دەکاتەوە بۆ دروستکردن و تاقیکردنەوەی پاتچەکان (بۆ لیستی تەواو سەیری دۆکیومێنتەکان بکە). بۆ ئێستا، ئەوە ئاماژەیەکە بۆ سەرچاوەیەکی ناوخۆیی لە فۆڵدەرێکدا بۆ ئەوەی Morphe هەمیشە نوێترین .mpp لۆد بکات</string>
+    <string name="settings_toggle_developer_options_desc">بۆ گەشەپێدەرانی پاتچ. کۆمەڵێک بژاردەی ڕێڕەوی کارکردن دەکاتەوە بۆ دروستکردن و تاقیکردنەوەی پاتچەکان (بۆ لیستی تەواو سەیری دۆکیومێنتەکان بکە). بۆ ئێستا، ئەوە ئاماژەیەکە بۆ سەرچاوەیەکی ناوخۆیی لە فۆڵدەرێکدا بۆ ئەوەی AutoMorphe هەمیشە نوێترین .mpp لۆد بکات</string>
     <string name="settings_dev_validate_label">سەلماندنی پەنجەمۆر</string>
     <string name="settings_dev_validate_desc">سەلماندنی ئەوەی کە هەر match() تەنها لەگەڵ یەک میتۆد بگونجێت (پاتچکردنەکە خاوتر دەبێت، بۆ تاقیکردنەوەی پاتچ)</string>
     <string name="settings_dev_verify_sdk_label">پشکنینی Android SDK</string>
@@ -924,10 +924,10 @@
     <string name="settings_original_apks_kept_title">APK ڕەسەنەکانی پاشەکەوتکراو</string>
     <string name="settings_original_apks_open_button">کردنەوەی فۆڵدەر</string>
     <string name="settings_original_apks_confirm_title">سڕینی APK-کانی ڕەسەنی پارێزراو؟</string>
-    <string name="settings_original_apks_confirm_message">ئەمە هەموو APK-کانی ڕەسەن کە Morphe پارێزیویەتی دەسڕێتەوە. بۆ دووبارەکردنەوەی پاتچی ئەپێک، دووبارە پێویستی بە APK-ی دەبێت</string>
+    <string name="settings_original_apks_confirm_message">ئەمە هەموو APK-کانی ڕەسەن کە AutoMorphe پارێزیویەتی دەسڕێتەوە. بۆ دووبارەکردنەوەی پاتچی ئەپێک، دووبارە پێویستی بە APK-ی دەبێت</string>
     <string name="settings_section_adb_install">ADB &amp; دامەزراندن</string>
     <string name="settings_toggle_auto_start_adb_label">دەستپێکردنی خۆکار ADB</string>
-    <string name="settings_toggle_auto_start_adb_desc">دەستپێکردنی ADB daemon لە کاتی کردنەوەی ئەپدا بۆ ئەوەی ئامێرە بەستراوەکان چاودێری بکرێن. کاتێک لایە، Morphe هەرگیز سێرڤەرەکە دەستپێناکات، و تایبەتمەندییەکانی دامەزراندن/ناردن ناچالێن</string>
+    <string name="settings_toggle_auto_start_adb_desc">دەستپێکردنی ADB daemon لە کاتی کردنەوەی ئەپدا بۆ ئەوەی ئامێرە بەستراوەکان چاودێری بکرێن. کاتێک لایە، AutoMorphe هەرگیز سێرڤەرەکە دەستپێناکات، و تایبەتمەندییەکانی دامەزراندن/ناردن ناچالێن</string>
     <string name="settings_toggle_auto_install_label">دامەزراندنی خۆکار دوای پاتچکردن</string>
     <string name="settings_toggle_auto_install_desc">بە شێوەیەکی خۆکار ئەپەکانی پاتچکراو لەسەر ئامێری ADBی دیاریکراو دابەزێنە یان مۆنت بکە کاتێک پاتچکردن تەواو دەبێت</string>
     <string name="settings_section_storage">کۆگا و کاش</string>
@@ -975,8 +975,8 @@
     <string name="settings_signing_picker_title">Keystore هەڵبژێرە</string>
     <string name="settings_signing_not_found">کیستۆر نەدۆزرایەوە، پاتچکردن شکستی دەهێنێت تاوەکو پێی بگەڕێیتەوە، یان دانەیەکی تری هەڵبژێریت، یان ڕیسێتی بکەیت</string>
     <string name="settings_signing_invalid_file_type">جۆری فایلی نادروستە. چاوەڕوان دەکرا: %1$s</string>
-    <string name="settings_signing_using_default">بەکارهێنانی keystoreی پێشنیارکراوی Morphe لە %1$s</string>
-    <string name="settings_signing_will_create_default">کەیس ستۆری پێشنیارکراوی Morphe لە %1$s دروست دەکرێت</string>
+    <string name="settings_signing_using_default">بەکارهێنانی keystoreی پێشنیارکراوی AutoMorphe لە %1$s</string>
+    <string name="settings_signing_will_create_default">کەیس ستۆری پێشنیارکراوی AutoMorphe لە %1$s دروست دەکرێت</string>
     <string name="settings_signing_keystore_password_label">وشەی نهێنی کەیس ستۆر</string>
     <string name="settings_signing_key_alias_label">ناوی جێگرەوەی کلیل</string>
     <string name="settings_signing_key_password_label">وشەی نهێنی کلیل</string>
