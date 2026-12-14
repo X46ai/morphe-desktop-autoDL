@@ -39,6 +39,7 @@ internal fun OriginalApksSection(enabled: Boolean) {
     val dir = MorpheData.originalApksDir
     var stats by remember { mutableStateOf(CacheManager.DirStats(0L, 0)) }
     // Null until cleared, then whether clearing deleted everything
+    var failure by remember { mutableStateOf<String?>(null) }
     var clearSucceeded by remember { mutableStateOf<Boolean?>(null) }
     var showConfirm by remember { mutableStateOf(false) }
     val title = stringResource(Res.string.settings_original_apks_kept_title)
@@ -67,7 +68,7 @@ internal fun OriginalApksSection(enabled: Boolean) {
                 text = when {
                     !enabled -> stringResource(Res.string.disabled_while_patching)
                     clearSucceeded == true -> stringResource(Res.string.settings_cache_category_cleared, title)
-                    clearSucceeded == false -> stringResource(Res.string.settings_cache_category_clear_failed, title)
+                    clearSucceeded == false -> stringResource(Res.string.settings_cache_category_clear_failed, title) + "\n" + failure.orEmpty()
                     else -> pluralStringResource(
                         Res.plurals.settings_cache_category_summary,
                         stats.fileCount,
@@ -105,7 +106,7 @@ internal fun OriginalApksSection(enabled: Boolean) {
         MorpheButton(
             label = stringResource(Res.string.clear),
             onClick = { showConfirm = true },
-            enabled = enabled && stats.bytes > 0L,
+            enabled = enabled && stats.fileCount > 0,
             variant = MorpheButtonVariant.OUTLINED,
             size = MorpheButtonSize.COMPACT,
         )
@@ -130,9 +131,11 @@ internal fun OriginalApksSection(enabled: Boolean) {
                         scope.launch {
                             withContext(NonCancellable) {
                                 val (result, remaining) = withContext(Dispatchers.IO) {
-                                    CacheManager.clearDirectoryContents("Original APKs", dir) to
-                                        CacheManager.getDirectoryStats(dir)
+                                    val outcome = CacheManager.clearDirectoryContents("Original APKs", dir)
+                                    app.morphe.engine.apk.ApkRegistry.shared.reconcile()
+                                    outcome to CacheManager.getDirectoryStats(dir)
                                 }
+                                failure = result.firstFailure
                                 clearSucceeded = result.failedFiles == 0
                                 stats = remaining
                             }

@@ -37,8 +37,8 @@ data class AppConfig(
     val language: String = "system",
     val themePreference: String = ThemePreference.SYSTEM.name,
     val themeStyle: String = ThemeStyle.MORPHE.name,
-    val backgroundType: String = "CIRCLES",
-    val enableParallax: Boolean = true,
+    val backgroundType: String = "NONE",
+    val enableParallax: Boolean = false,
     val customAccentColorArgb: Int? = null,
     val lastCliVersion: String? = null,
     /** Legacy single-source version pin kept for config migration. */

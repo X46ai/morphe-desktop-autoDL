@@ -67,8 +67,9 @@ open class EngineConfigRepository(
         }
     }
 
-    suspend fun saveConfig(update: (EngineConfig) -> EngineConfig) = withContext(Dispatchers.IO) {
-        mutex.withLock {
+    suspend fun saveConfig(update: (EngineConfig) -> EngineConfig) = mutex.withLock {
+        // Queue before switching dispatchers so rapid clicks reach disk in order.
+        withContext(Dispatchers.IO) {
             val current = cachedConfig ?: if (configFile.exists()) {
                 runCatching {
                     json.decodeFromJsonElement<EngineConfig>(json.parseToJsonElement(configFile.readText()))

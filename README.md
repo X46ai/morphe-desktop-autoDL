@@ -38,6 +38,16 @@ For a previously patched app, open its details in **Your apps** and choose **Dow
 
 Right-click works when the patch source provides a link. If you download a file in your browser, drag it into AutoMorphe or select it manually. A browser download is not selected automatically.
 
+## AutoMorphe settings
+
+Use **Settings → AutoMorphe** to adjust the defaults above.
+
+- **Your apps and storage** controls whether unpatched APKs appear in the list and whether AutoMorphe removes superseded originals.
+- **APK downloads** lets you swap the mouse buttons on download links, reuse verified local files, search additional providers, allow F-Droid prerelease fallback, select an Android API level for APKMirror and set the read timeout.
+- **Batch patching** lets you preselect **Download all updates**, pause between downloads and choose whether patching continues after an error.
+
+New installations start with parallax off and no background animation. **Settings → System → Keep original APKs** defaults to **Move**. After a successful patch, the original moves to the managed folder. Choose **Copy** to also keep it at its previous location. Clearing the cache leaves these originals intact. They have a separate delete action.
+
 ## Update several apps at once
 
 1. Choose **Patch all** in the update banner. Review the queue and exclude any apps you want to leave alone.

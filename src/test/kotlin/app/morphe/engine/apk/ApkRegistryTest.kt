@@ -254,11 +254,16 @@ class ApkRegistryTest {
 
     @Test fun yourAppsReactsToDownloadsCatalogChangesAndFirstPatch() = runBlocking {
         val state = MutableStateFlow(HomeUiState(supportedApps = listOf(app)))
-        val observer = launch { observeIndexedInputs(state, registry) }
+        val visible = MutableStateFlow(true)
+        val observer = launch { observeIndexedInputs(state, registry, visible) }
         try {
             withTimeout(10_000) {
                 val input = download("1.0")
                 state.first { it.yourApps().singleOrNull()?.inputApkPath == input.path }
+                visible.value = false
+                state.first { it.yourApps().isEmpty() }
+                visible.value = true
+                state.first { it.yourApps().size == 1 }
                 state.update { it.copy(supportedApps = emptyList()) }
                 state.first { it.yourApps().isEmpty() }
                 state.update { it.copy(supportedApps = listOf(app)) }

@@ -19,6 +19,7 @@ import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import app.morphe.gui.ui.components.LocalSettingsState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -211,25 +212,31 @@ internal fun BatchItemCard(
 
                         if (item.needsDownload) {
                             val uri = LocalUriHandler.current
+                            val url = item.downloadUrl
+                            val swap = url != null && LocalSettingsState.current.engineConfig.autoMorphe.browserFirst
+                            val openLink = {
+                                if (url != null) openUrlAndFollowRedirects(url, item.downloadHeaders, uri::openUri)
+                            }
+                            val secondary = if (swap) onDownloadApk else openLink
                             MorpheButton(
                                 enabled = !isBusy,
-                                modifier = Modifier.pointerInput(item.downloadUrl, item.downloadHeaders) {
-                                    val url = item.downloadUrl ?: return@pointerInput
+                                modifier = Modifier.pointerInput(secondary, isBusy) {
+                                    if (url == null || isBusy) return@pointerInput
                                     awaitPointerEventScope {
                                         while (true) {
                                             val event = awaitPointerEvent(PointerEventPass.Initial)
                                             if (event.type == PointerEventType.Press && event.buttons.isSecondaryPressed) {
                                                 event.changes.forEach { it.consume() }
-                                                openUrlAndFollowRedirects(url, item.downloadHeaders, uri::openUri)
+                                                secondary()
                                             }
                                         }
                                     }
                                 },
                                 label = stringResource(Res.string.batch_patch_action_download_apk),
-                                icon = MorpheIcons.Download,
+                                icon = if (swap) MorpheIcons.OpenInNew else MorpheIcons.Download,
                                 variant = MorpheButtonVariant.OUTLINED,
                                 size = MorpheButtonSize.COMPACT,
-                                onClick = onDownloadApk,
+                                onClick = if (swap) openLink else onDownloadApk,
                             )
                         }
 

@@ -31,7 +31,8 @@ data class EngineConfig(
     val disableStockLinksAfterInstall: Boolean = false,
     val autoCleanupTempFiles: Boolean = true,
     val saveOriginalApks: Boolean? = null,
-    val moveOriginalApks: Boolean = false,
+    val moveOriginalApks: Boolean = true,
+    val autoMorphe: AutoMorpheOptions = AutoMorpheOptions(),
     val developerOptions: Boolean = false,
     val excludedMppPatterns: List<String> = emptyList(),
     val lastLocalPatchDir: String? = null,
@@ -55,7 +56,7 @@ data class EngineConfig(
 
     fun saveOriginalApkMode(saveByDefault: Boolean = true): SaveOriginalApk? = when {
         !(saveOriginalApks ?: saveByDefault) -> null
-        moveOriginalApks -> SaveOriginalApk.MOVE
+        saveOriginalApks == null || moveOriginalApks -> SaveOriginalApk.MOVE
         else -> SaveOriginalApk.COPY
     }
 

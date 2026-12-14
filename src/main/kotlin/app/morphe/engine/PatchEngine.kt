@@ -720,7 +720,8 @@ object PatchEngine {
                         val previous = PatchedAppStore.shared.get(originalPkg)
                         PatchedAppStore.shared.upsert(record)
                         historyRecord = record
-                        if (PatchedAppStore.shared.get(originalPkg) == record) {
+                        if (PatchedAppStore.shared.get(originalPkg) == record &&
+                            app.morphe.engine.config.EngineConfigRepository.shared.loadConfig().autoMorphe.pruneOriginals) {
                             ApkRegistry.shared.retainOriginals(
                                 MorpheData.originalApksDir, originalPkg, record, previous = previous,
                             )

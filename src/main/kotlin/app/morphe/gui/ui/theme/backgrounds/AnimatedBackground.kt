@@ -55,8 +55,8 @@ enum class BackgroundType {
 /** Renders an animated background matching [type]. */
 @Composable
 fun AnimatedBackground(
-    type: BackgroundType = BackgroundType.CIRCLES,
-    enableParallax: Boolean = true,
+    type: BackgroundType = BackgroundType.NONE,
+    enableParallax: Boolean = false,
     speedMultiplier: () -> Float = { 1f },
     patchingCompleted: () -> Boolean = { false }
 ) {

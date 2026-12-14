@@ -34,6 +34,11 @@ class BatchPatchModelsTest {
             downloadApp = app.morphe.engine.model.SupportedApp(pkg, pkg, listOf("1.0"), recommendedVersion = "1.0"),
         )
         val queue = listOf(pending("a"), pending("skip").excluded(), pending("b"))
+        var firstStarted = 0L
+        prepareBatchDownloads(queue, { item ->
+            if (item.id == "a") firstStarted = System.nanoTime()
+            else assertTrue(System.nanoTime() - firstStarted >= 20_000_000L)
+        }, delayMillis = 30) { assertTrue(it.isEmpty()) }
         val events = mutableListOf<String>()
         prepareBatchDownloads(queue, {
             events += "begin ${it.id}"

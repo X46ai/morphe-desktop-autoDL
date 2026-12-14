@@ -240,7 +240,7 @@ private fun appContent(
     val patchingSession by patchingSessionTracker.state.collectAsState()
     val batchState by batchPatchCoordinator.state.collectAsState()
     val scope = rememberCoroutineScope()
-    val enableParallaxState = remember { mutableStateOf(true) }
+    val enableParallaxState = remember { mutableStateOf(false) }
     val (parallaxState, parallaxMod) = rememberParallaxState(
         enableParallax = enableParallaxState.value,
         coroutineScope = scope
@@ -252,7 +252,7 @@ private fun appContent(
     var appLanguage by remember { mutableStateOf("system") }
     var autoStartAdb by remember { mutableStateOf(false) }
     var isLoading by remember { mutableStateOf(true) }
-    val backgroundTypeState = remember { mutableStateOf(BackgroundType.CIRCLES) }
+    val backgroundTypeState = remember { mutableStateOf(BackgroundType.NONE) }
     var cardFills by remember { mutableStateOf(emptyMap<String, MorpheFill>()) }
     var globalCardFill by remember { mutableStateOf<MorpheFill?>(null) }
     val sharpCornersState = remember { mutableStateOf(false) }
@@ -271,7 +271,7 @@ private fun appContent(
         backgroundTypeState.value = try {
             BackgroundType.valueOf(config.backgroundType)
         } catch (_: Exception) {
-            BackgroundType.CIRCLES
+            BackgroundType.NONE
         }
         enableParallaxState.value = config.enableParallax
         cardFills = config.cardFills
@@ -330,7 +330,7 @@ private fun appContent(
     val onAutoStartAdbChange: (Boolean) -> Unit = { enabled ->
         autoStartAdb = enabled
         scope.launch {
-            withContext(Dispatchers.IO) { engineConfigRepository.setAutoStartAdb(enabled) }
+            engineConfigRepository.setAutoStartAdb(enabled)
             if (enabled) {
                 DeviceMonitor.startMonitoring()
             } else {

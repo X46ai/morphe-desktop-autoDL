@@ -31,7 +31,7 @@ import kotlinx.serialization.json.jsonObject
 /**
  * Repository for managing app configuration (config.json)
  */
-open class ConfigRepository {
+open class ConfigRepository(private val file: java.io.File? = null) {
 
     private val json = Json {
         prettyPrint = true
@@ -40,7 +40,9 @@ open class ConfigRepository {
         classDiscriminator = "#kind"
     }
 
-    private var cachedConfig: AppConfig? = null
+    // Serialize the entire read-modify-write, not just the final JSON merge.
+    private val editMutex = Mutex()
+    @Volatile private var cachedConfig: AppConfig? = null
     private val loadMutex = Mutex()
 
     /**
@@ -55,9 +57,9 @@ open class ConfigRepository {
 
             // One-time migration from the legacy per-OS app-data path to the
             // unified morphe-data location. Runs once and is a no-op thereafter.
-            ConfigMigration.runIfNeeded()
+            if (file == null) ConfigMigration.runIfNeeded()
 
-            val configFile = MorpheData.configFile
+            val configFile = file ?: MorpheData.configFile
 
             try {
                 if (configFile.exists()) {
@@ -84,9 +86,9 @@ open class ConfigRepository {
     /**
      * Save config to file.
      */
-    suspend fun saveConfig(config: AppConfig) = withContext(Dispatchers.IO) {
+    private suspend fun saveConfig(config: AppConfig) = withContext(Dispatchers.IO) {
         try {
-            val configFile = MorpheData.configFile
+            val configFile = file ?: MorpheData.configFile
             val guiObj = json.encodeToJsonElement(AppConfig.serializer(), config).jsonObject
             mergeAndSaveJsonObject(configFile, json, guiObj)
             cachedConfig = config
@@ -96,62 +98,62 @@ open class ConfigRepository {
         }
     }
 
-    suspend fun setLanguage(language: String) {
+    suspend fun setLanguage(language: String): Unit = editMutex.withLock {
         val current = loadConfig()
         saveConfig(current.copy(language = language))
     }
 
-    suspend fun setThemePreference(theme: ThemePreference) {
+    suspend fun setThemePreference(theme: ThemePreference): Unit = editMutex.withLock {
         val current = loadConfig()
         saveConfig(current.copy(themePreference = theme.name))
     }
 
-    suspend fun setThemeStyle(style: ThemeStyle) {
+    suspend fun setThemeStyle(style: ThemeStyle): Unit = editMutex.withLock {
         val current = loadConfig()
         saveConfig(current.copy(themeStyle = style.name))
     }
 
-    suspend fun setUseSharpCorners(enabled: Boolean) {
+    suspend fun setUseSharpCorners(enabled: Boolean): Unit = editMutex.withLock {
         val current = loadConfig()
         saveConfig(current.copy(useSharpCorners = enabled))
     }
 
-    suspend fun setUseOutlines(enabled: Boolean) {
+    suspend fun setUseOutlines(enabled: Boolean): Unit = editMutex.withLock {
         val current = loadConfig()
         saveConfig(current.copy(useOutlines = enabled))
     }
 
-    suspend fun setShowAppIcons(enabled: Boolean) {
+    suspend fun setShowAppIcons(enabled: Boolean): Unit = editMutex.withLock {
         val current = loadConfig()
         saveConfig(current.copy(showAppIcons = enabled))
     }
 
-    suspend fun setShowMoreAppsCard(enabled: Boolean) {
+    suspend fun setShowMoreAppsCard(enabled: Boolean): Unit = editMutex.withLock {
         val current = loadConfig()
         saveConfig(current.copy(showMoreAppsCard = enabled))
     }
 
-    suspend fun setCommunityNoticeAcknowledged(acknowledged: Boolean) {
+    suspend fun setCommunityNoticeAcknowledged(acknowledged: Boolean): Unit = editMutex.withLock {
         val current = loadConfig()
         saveConfig(current.copy(communityNoticeAcknowledged = acknowledged))
     }
 
-    suspend fun setHomeAppSortMode(mode: String) {
+    suspend fun setHomeAppSortMode(mode: String): Unit = editMutex.withLock {
         val current = loadConfig()
         saveConfig(current.copy(homeAppSortMode = mode))
     }
 
-    suspend fun setGlobalCardFill(fill: MorpheFill?) {
+    suspend fun setGlobalCardFill(fill: MorpheFill?): Unit = editMutex.withLock {
         val current = loadConfig()
         saveConfig(current.copy(globalCardFill = fill))
     }
 
-    suspend fun clearCardFills() {
+    suspend fun clearCardFills(): Unit = editMutex.withLock {
         val current = loadConfig()
         saveConfig(current.copy(cardFills = emptyMap()))
     }
 
-    suspend fun setCardFill(packageName: String, fill: MorpheFill?) {
+    suspend fun setCardFill(packageName: String, fill: MorpheFill?): Unit = editMutex.withLock {
         val current = loadConfig()
         val updated = current.cardFills.toMutableMap().apply {
             if (fill == null) remove(packageName) else put(packageName, fill)
@@ -159,29 +161,29 @@ open class ConfigRepository {
         saveConfig(current.copy(cardFills = updated))
     }
 
-    suspend fun setBackgroundType(type: String) {
+    suspend fun setBackgroundType(type: String): Unit = editMutex.withLock {
         val current = loadConfig()
         saveConfig(current.copy(backgroundType = type))
     }
 
-    suspend fun setEnableParallax(enabled: Boolean) {
+    suspend fun setEnableParallax(enabled: Boolean): Unit = editMutex.withLock {
         val current = loadConfig()
         saveConfig(current.copy(enableParallax = enabled))
     }
     
-    suspend fun setCustomAccentColorArgb(color: Int?) {
+    suspend fun setCustomAccentColorArgb(color: Int?): Unit = editMutex.withLock {
         val current = loadConfig()
         saveConfig(current.copy(customAccentColorArgb = color))
     }
 
     /** Sets the version tracking preference for a patch source. */
-    suspend fun setSourceVersionPref(sourceId: String, pref: SourceVersionPref) {
+    suspend fun setSourceVersionPref(sourceId: String, pref: SourceVersionPref): Unit = editMutex.withLock {
         val current = loadConfig()
         saveConfig(current.copy(sourceVersionPrefs = current.sourceVersionPrefs + (sourceId to pref)))
     }
 
     /** Returns per-source version preferences, migrating legacy fields on first read. */
-    suspend fun getSourceVersionPrefs(): Map<String, SourceVersionPref> {
+    suspend fun getSourceVersionPrefs(): Map<String, SourceVersionPref> = editMutex.withLock {
         val current = loadConfig()
         if (current.sourceVersionPrefs.isNotEmpty()) return current.sourceVersionPrefs
 
@@ -201,7 +203,12 @@ open class ConfigRepository {
     }
 
     suspend fun migrateSourceChannelFlags() {
-        val prefs = getSourceVersionPrefs()
+        getSourceVersionPrefs()
+        seedChannelFlags()
+    }
+
+    private suspend fun seedChannelFlags(): Unit = editMutex.withLock {
+        val prefs = loadConfig().sourceVersionPrefs
         val config = loadConfig()
         if (config.sourceChannelFlagsSeeded) return
 
@@ -214,13 +221,13 @@ open class ConfigRepository {
     }
 
     /** Records the update version dismissed by the user, or null to clear. */
-    suspend fun setDismissedUpdateVersion(version: String?) {
+    suspend fun setDismissedUpdateVersion(version: String?): Unit = editMutex.withLock {
         val current = loadConfig()
         saveConfig(current.copy(dismissedUpdateVersion = version))
     }
 
     /** Persists explicit update channel preference and clears prior dismissal. */
-    suspend fun setUpdateChannelPreference(pref: UpdateChannelPreference) {
+    suspend fun setUpdateChannelPreference(pref: UpdateChannelPreference): Unit = editMutex.withLock {
         val current = loadConfig()
         saveConfig(
             current.copy(
@@ -232,7 +239,7 @@ open class ConfigRepository {
     }
 
     /** Returns active update channel preference, deriving from current build if unset. */
-    suspend fun getOrInitUpdateChannelPreference(currentVersion: String): UpdateChannelPreference {
+    suspend fun getOrInitUpdateChannelPreference(currentVersion: String): UpdateChannelPreference = editMutex.withLock {
         val current = loadConfig()
         val saved = current.getUpdateChannelPreference()
         if (current.userDidChooseUpdateChannel && saved != null) {
@@ -249,7 +256,7 @@ open class ConfigRepository {
         return derived
     }
 
-    suspend fun setUseSimpleMode(enabled: Boolean) {
+    suspend fun setUseSimpleMode(enabled: Boolean): Unit = editMutex.withLock {
         val current = loadConfig()
         saveConfig(current.copy(useSimpleMode = enabled))
     }
@@ -262,7 +269,7 @@ open class ConfigRepository {
     }
 
     /** Sets the active patch source by ID. */
-    suspend fun setActivePatchSource(id: String) {
+    suspend fun setActivePatchSource(id: String): Unit = editMutex.withLock {
         val current = loadConfig()
         if (current.patchSource.any { it.id == id }) {
             saveConfig(current.copy(activePatchSourceId = id))
@@ -270,7 +277,7 @@ open class ConfigRepository {
     }
 
     /** Adds a new patch source to the configuration. */
-    suspend fun addPatchSource(source: PatchSource, index: Int? = null) {
+    suspend fun addPatchSource(source: PatchSource, index: Int? = null): Unit = editMutex.withLock {
         val current = loadConfig()
         val list = current.patchSource.toMutableList()
         list.add((index ?: list.size).coerceIn(0, list.size), source)
@@ -279,7 +286,7 @@ open class ConfigRepository {
     }
 
     /** Updates an existing patch source. */
-    suspend fun updatePatchSource(updated: PatchSource) {
+    suspend fun updatePatchSource(updated: PatchSource): Unit = editMutex.withLock {
         val current = loadConfig()
         val existing = current.patchSource.find { it.id == updated.id }
         if (existing == null) return
@@ -304,7 +311,7 @@ open class ConfigRepository {
     }
 
     /** Persists reordered patch sources if [orderedIds] matches current sources. */
-    suspend fun reorderPatchSources(orderedIds: List<String>) {
+    suspend fun reorderPatchSources(orderedIds: List<String>): Unit = editMutex.withLock {
         val current = loadConfig()
         val byId = current.patchSource.associateBy { it.id }
         if (orderedIds.size != current.patchSource.size || orderedIds.toSet() != byId.keys) return
@@ -313,21 +320,21 @@ open class ConfigRepository {
     }
 
     /** Marks multi-source introduction banner as dismissed. */
-    suspend fun setMultiSourceHintDismissed() {
+    suspend fun setMultiSourceHintDismissed(): Unit = editMutex.withLock {
         val current = loadConfig()
         if (current.multiSourceHintDismissed) return
         saveConfig(current.copy(multiSourceHintDismissed = true))
     }
 
     /** Persists selected home apps filter tab. */
-    suspend fun setHomeAppListFilter(value: String) {
+    suspend fun setHomeAppListFilter(value: String): Unit = editMutex.withLock {
         val current = loadConfig()
         if (current.homeAppListFilter == value) return
         saveConfig(current.copy(homeAppListFilter = value))
     }
 
     /** Persists the preferred patch source name for a given app package in Simple mode. */
-    suspend fun setPreferredPatchSource(packageName: String, sourceName: String) {
+    suspend fun setPreferredPatchSource(packageName: String, sourceName: String): Unit = editMutex.withLock {
         val current = loadConfig()
         if (current.preferredPatchSourceByPackage[packageName] == sourceName) return
         val updated = current.preferredPatchSourceByPackage + (packageName to sourceName)
@@ -335,21 +342,21 @@ open class ConfigRepository {
     }
 
     /** Persists the batch post-patch install policy. */
-    suspend fun setBatchInstallPolicy(policy: BatchInstallPolicy) {
+    suspend fun setBatchInstallPolicy(policy: BatchInstallPolicy): Unit = editMutex.withLock {
         val current = loadConfig()
         if (current.batchInstallPolicy == policy) return
         saveConfig(current.copy(batchInstallPolicy = policy))
     }
 
     /** Persists or clears the pending batch queue kept for later. */
-    suspend fun setSavedBatchQueue(queue: SavedBatchQueue?) {
+    suspend fun setSavedBatchQueue(queue: SavedBatchQueue?): Unit = editMutex.withLock {
         val current = loadConfig()
         if (current.savedBatchQueue == queue) return
         saveConfig(current.copy(savedBatchQueue = queue))
     }
 
     /** Toggles patch source enablement, ensuring at least one source remains active. */
-    suspend fun setPatchSourceEnabled(id: String, enabled: Boolean) {
+    suspend fun setPatchSourceEnabled(id: String, enabled: Boolean): Unit = editMutex.withLock {
         val current = loadConfig()
         val updatedSources = current.patchSource.map {
             if (it.id == id) it.copy(enabled = enabled) else it
@@ -366,7 +373,7 @@ open class ConfigRepository {
     }
 
     /** Removes a patch source by ID if deletable. */
-    suspend fun removePatchSource(id: String) {
+    suspend fun removePatchSource(id: String): Unit = editMutex.withLock {
         val current = loadConfig()
         val source = current.patchSource.find { it.id == id }
         if (source == null || !source.deletable) return

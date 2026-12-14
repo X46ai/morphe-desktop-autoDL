@@ -5,6 +5,7 @@
 
 package app.morphe.gui.ui.components
 
+import app.morphe.gui.ui.icons.MorpheIcons
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -58,7 +59,10 @@ fun MorpheCardChip(
     val shape = MorpheTheme.shapes.small
     val hover = remember { MutableInteractionSource() }
     val isHovered by hover.collectIsHoveredAsState()
-    val interactive = onClick != null
+    val swap = onClick != null && onRightClick != null && LocalSettingsState.current.engineConfig.autoMorphe.browserFirst
+    val primary = if (swap) onRightClick else onClick
+    val secondary = if (swap) onClick else onRightClick
+    val interactive = primary != null
 
     // Adapt ink contrast based on whether background is dark.
     val isMonochrome = LocalThemeState.current.style == ThemeStyle.MONOCHROME
@@ -91,18 +95,18 @@ fun MorpheCardChip(
                 .background(fill)
                 .outlineBorder(borderColor, shape, enabled = showBorder)
                 .hoverable(hover)
-                .then(if (onRightClick != null) Modifier.pointerInput(onRightClick) {
+                .then(if (secondary != null) Modifier.pointerInput(secondary) {
                     awaitPointerEventScope {
                         while (true) {
                             val event = awaitPointerEvent(PointerEventPass.Initial)
                             if (event.type == PointerEventType.Press && event.buttons.isSecondaryPressed) {
                                 event.changes.forEach { it.consume() }
-                                onRightClick()
+                                secondary()
                             }
                         }
                     }
                 } else Modifier)
-                .then(if (onClick != null) Modifier.handCursor().clickable(onClick = onClick) else Modifier)
+                .then(if (primary != null) Modifier.handCursor().clickable(onClick = primary) else Modifier)
                 .defaultMinSize(minHeight = MorpheTheme.dimens.chipHeight)
                 .padding(horizontal = 10.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -121,7 +125,7 @@ fun MorpheCardChip(
             )
             if (icon != null) {
                 Icon(
-                    icon,
+                    if (swap) MorpheIcons.OpenInNew else icon,
                     contentDescription = null,
                     tint = ink,
                     modifier = Modifier

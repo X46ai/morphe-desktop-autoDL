@@ -19,6 +19,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import app.morphe.engine.SaveOriginalApk
 import app.morphe.engine.config.EngineConfig
+import app.morphe.engine.config.AutoMorpheOptions
 import app.morphe.engine.config.EngineConfigRepository
 import app.morphe.gui.data.constants.AppConstants
 import app.morphe.gui.data.model.UpdateChannelPreference
@@ -133,22 +134,42 @@ class SettingsStateHolder(
 
     fun setAutoStartAdb(enabled: Boolean) {
         onAdbEnabledChange(enabled)
-        scope.launch { engineConfigRepository.setAutoStartAdb(enabled) }
+    }
+
+    // Keep optimistic clicks visible while earlier writes publish intermediate snapshots.
+    private var pendingWrites = 0
+
+    internal fun acceptEngineConfig(config: EngineConfig) {
+        if (pendingWrites == 0) engineConfig = config
+    }
+
+    private fun editEngine(change: (EngineConfig) -> EngineConfig) {
+        engineConfig = change(engineConfig)
+        pendingWrites++
+        scope.launch {
+            try {
+                engineConfigRepository.saveConfig(change)
+            } finally {
+                pendingWrites--
+                engineConfigRepository.configFlow.value?.let(::acceptEngineConfig)
+            }
+        }
+    }
+
+    fun changeAutoMorphe(change: (AutoMorpheOptions) -> AutoMorpheOptions) {
+        editEngine { it.copy(autoMorphe = change(it.autoMorphe)) }
     }
 
     fun setAutoInstallAfterPatching(enabled: Boolean) {
-        engineConfig = engineConfig.copy(autoInstallAfterPatching = enabled)
-        scope.launch { engineConfigRepository.setAutoInstallAfterPatching(enabled) }
+        editEngine { it.copy(autoInstallAfterPatching = enabled) }
     }
 
     fun setAutoCleanupTempFiles(enabled: Boolean) {
-        engineConfig = engineConfig.copy(autoCleanupTempFiles = enabled)
-        scope.launch { engineConfigRepository.setAutoCleanupTempFiles(enabled) }
+        editEngine { it.copy(autoCleanupTempFiles = enabled) }
     }
 
     fun setSaveOriginalApkMode(mode: SaveOriginalApk?) {
-        engineConfig = engineConfig.copy(saveOriginalApks = mode != null, moveOriginalApks = mode == SaveOriginalApk.MOVE)
-        scope.launch { engineConfigRepository.setSaveOriginalApkMode(mode) }
+        editEngine { it.copy(saveOriginalApks = mode != null, moveOriginalApks = mode == SaveOriginalApk.MOVE) }
     }
 
     fun setUpdateChannel(pref: UpdateChannelPreference) {
@@ -161,33 +182,27 @@ class SettingsStateHolder(
     }
 
     fun setKeepArchitectures(keep: Set<String>) {
-        engineConfig = engineConfig.copy(keepArchitectures = keep)
-        scope.launch { engineConfigRepository.setKeepArchitectures(keep) }
+        editEngine { it.copy(keepArchitectures = keep) }
     }
 
     fun setAutoRouteLinks(enabled: Boolean) {
-        engineConfig = engineConfig.copy(autoRouteLinksAfterInstall = enabled)
-        scope.launch { engineConfigRepository.setAutoRouteLinksAfterInstall(enabled) }
+        editEngine { it.copy(autoRouteLinksAfterInstall = enabled) }
     }
 
     fun setDisableStockLinks(enabled: Boolean) {
-        engineConfig = engineConfig.copy(disableStockLinksAfterInstall = enabled)
-        scope.launch { engineConfigRepository.setDisableStockLinksAfterInstall(enabled) }
+        editEngine { it.copy(disableStockLinksAfterInstall = enabled) }
     }
 
     fun setDeveloperOptions(enabled: Boolean) {
-        engineConfig = engineConfig.copy(developerOptions = enabled)
-        scope.launch { engineConfigRepository.setDeveloperOptions(enabled) }
+        editEngine { it.copy(developerOptions = enabled) }
     }
 
     fun setValidateFingerprints(enabled: Boolean) {
-        engineConfig = engineConfig.copy(validateFingerprints = enabled)
-        scope.launch { engineConfigRepository.setValidateFingerprints(enabled) }
+        editEngine { it.copy(validateFingerprints = enabled) }
     }
 
     fun setVerifyWithSdk(enabled: Boolean) {
-        engineConfig = engineConfig.copy(verifyWithSdk = enabled)
-        scope.launch { engineConfigRepository.setVerifyWithSdk(enabled) }
+        editEngine { it.copy(verifyWithSdk = enabled) }
     }
 
     fun setCustomAndroidSdkPath(path: String?) {
@@ -264,7 +279,7 @@ fun rememberSettingsStateHolder(
     }
 
     LaunchedEffect(engineConfigRepository, configRepository) {
-        holder.engineConfig = engineConfigRepository.loadConfig()
+        engineConfigRepository.loadConfig()
         holder.updateChannelPreference =
             configRepository.getOrInitUpdateChannelPreference(AppConstants.APP_VERSION)
     }
@@ -272,7 +287,7 @@ fun rememberSettingsStateHolder(
     LaunchedEffect(engineConfigRepository) {
         engineConfigRepository.configFlow.collect { updated ->
             if (updated != null) {
-                holder.engineConfig = updated
+                holder.acceptEngineConfig(updated)
             }
         }
     }

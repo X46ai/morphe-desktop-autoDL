@@ -39,7 +39,7 @@ import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 
-private data class CategoryConfirm(val type: CacheManager.Category, val title: String)
+private data class CategoryConfirm(val type: CacheManager.Category)
 
 private val CacheManager.Category.icon: ImageVector
     get() = when (this) {
@@ -73,15 +73,39 @@ internal fun StorageSection(
     var showClearAllConfirm by remember { mutableStateOf(false) }
     var categoryConfirm by remember { mutableStateOf<CategoryConfirm?>(null) }
 
+    var busy by remember { mutableStateOf(false) }
+    var results by remember { mutableStateOf(emptyMap<CacheManager.Category, CacheManager.DirResult>()) }
     var allCleared by remember { mutableStateOf(false) }
     var allClearFailed by remember { mutableStateOf(false) }
-
-    var clearedCategory by remember { mutableStateOf<String?>(null) }
-    var failedCategory by remember { mutableStateOf<String?>(null) }
 
     suspend fun refreshAllStats() {
         categoryStats = withContext(Dispatchers.IO) {
             CacheManager.Category.entries.associateWith { CacheManager.getDirectoryStats(it.dir) }
+        }
+    }
+
+    fun clear(categories: List<CacheManager.Category>) {
+        if (busy || !enabled) return
+        busy = true
+        scope.launch {
+            withContext(NonCancellable) {
+                try {
+                    val outcomes = withContext(Dispatchers.IO) { categories.associateWith { it.clear() } }
+                    val all = categories.size == CacheManager.Category.entries.size
+                    results = outcomes
+                    allClearFailed = all && outcomes.values.any { it.failedFiles > 0 }
+                    allCleared = all && !allClearFailed
+                    if (CacheManager.Category.AVATARS in categories) AvatarLoader.clearMemoryCache()
+                    if (CacheManager.Category.APP_ICONS in categories) AppIconLoader.clearMemoryCache()
+                    if (CacheManager.Category.PATCHES in categories) {
+                        patchSourceManager.notifyCacheCleared()
+                        onCacheCleared()
+                    }
+                } finally {
+                    refreshAllStats()
+                    busy = false
+                }
+            }
         }
     }
 
@@ -142,7 +166,7 @@ internal fun StorageSection(
             MorpheButton(
                 label = stringResource(Res.string.clear),
                 onClick = { showClearAllConfirm = true },
-                enabled = enabled && !allCleared && totalBytes > 0L,
+                enabled = enabled && !busy && totalFiles > 0,
                 variant = MorpheButtonVariant.OUTLINED,
                 size = MorpheButtonSize.COMPACT,
             )
@@ -155,10 +179,10 @@ internal fun StorageSection(
                 title = title,
                 stats = categoryStats[category] ?: CacheManager.DirStats(0L, 0),
                 enabled = enabled,
-                isCleared = clearedCategory == title,
-                isClearFailed = failedCategory == title,
+                busy = busy,
+                result = results[category],
                 onClearClick = {
-                    categoryConfirm = CategoryConfirm(category, title)
+                    categoryConfirm = CategoryConfirm(category)
                 }
             )
         }
@@ -229,21 +253,7 @@ internal fun StorageSection(
                     onDismiss = { showClearAllConfirm = false },
                     onConfirm = {
                         showClearAllConfirm = false
-                        scope.launch {
-                            withContext(NonCancellable) {
-                                val success = withContext(Dispatchers.IO) { clearAllCache() }
-                                allCleared = success
-                                allClearFailed = !success
-                                if (success) {
-                                    clearedCategory = null
-                                    failedCategory = null
-                                    patchSourceManager.notifyCacheCleared()
-                                    AvatarLoader.clearMemoryCache()
-                                    refreshAllStats()
-                                    onCacheCleared()
-                                }
-                            }
-                        }
+                        clear(CacheManager.Category.entries)
                     },
                 )
             },
@@ -273,35 +283,7 @@ internal fun StorageSection(
                     onDismiss = { categoryConfirm = null },
                     onConfirm = {
                         categoryConfirm = null
-                        scope.launch {
-                            withContext(NonCancellable) {
-                                val result = withContext(Dispatchers.IO) {
-                                    val r = item.type.clear()
-                                    when (item.type) {
-                                        CacheManager.Category.PATCHES -> {
-                                            patchSourceManager.notifyCacheCleared()
-                                            onCacheCleared()
-                                        }
-                                        CacheManager.Category.AVATARS -> AvatarLoader.clearMemoryCache()
-                                        CacheManager.Category.APP_ICONS -> AppIconLoader.clearMemoryCache()
-                                        CacheManager.Category.LOGS,
-                                        CacheManager.Category.TEMP -> Unit
-                                    }
-                                    r
-                                }
-                                val ok = result.failedFiles == 0
-                                if (ok) {
-                                    clearedCategory = item.title
-                                    failedCategory = null
-                                } else {
-                                    clearedCategory = null
-                                    failedCategory = item.title
-                                }
-                                allCleared = false
-                                allClearFailed = false
-                                refreshAllStats()
-                            }
-                        }
+                        clear(listOf(item.type))
                     },
                 )
             },
@@ -315,10 +297,12 @@ private fun CacheRow(
     title: String,
     stats: CacheManager.DirStats,
     enabled: Boolean,
-    isCleared: Boolean,
-    isClearFailed: Boolean,
+    busy: Boolean,
+    result: CacheManager.DirResult?,
     onClearClick: () -> Unit,
 ) {
+    val isClearFailed = result != null && result.failedFiles > 0
+    val isCleared = result != null && !isClearFailed && stats.fileCount == 0
     val alpha = if (enabled) 1f else 0.5f
     Row(
         modifier = Modifier.fillMaxWidth(),
@@ -345,7 +329,7 @@ private fun CacheRow(
                     text = when {
                         !enabled -> stringResource(Res.string.disabled_while_patching)
                         isCleared -> stringResource(Res.string.settings_cache_category_cleared, title)
-                        isClearFailed -> stringResource(Res.string.settings_cache_category_clear_failed, title)
+                        isClearFailed -> stringResource(Res.string.settings_cache_category_clear_failed, title) + "\n" + result.firstFailure.orEmpty()
                         else -> pluralStringResource(
                             Res.plurals.settings_cache_category_summary,
                             stats.fileCount,
@@ -368,19 +352,9 @@ private fun CacheRow(
         MorpheButton(
             label = stringResource(Res.string.clear),
             onClick = onClearClick,
-            enabled = enabled && !isCleared && stats.bytes > 0L,
+            enabled = enabled && !busy && (stats.fileCount > 0 || isClearFailed),
             variant = MorpheButtonVariant.OUTLINED,
             size = MorpheButtonSize.COMPACT,
         )
     }
-}
-
-private fun clearAllCache(): Boolean {
-    val result = CacheManager.clearCaches()
-    if (result.success) {
-        Logger.info("Cache cleared successfully (${result.bytesFreed} bytes freed)")
-    } else {
-        Logger.error("Cache clear incomplete: ${result.failedFiles} file(s) could not be deleted (may be locked)")
-    }
-    return result.success
 }

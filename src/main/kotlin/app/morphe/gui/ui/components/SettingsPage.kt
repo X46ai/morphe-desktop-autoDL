@@ -44,6 +44,8 @@ import app.morphe.gui.LocalIsPatching
 import app.morphe.gui.LocalLanguageState
 import app.morphe.gui.ui.components.settings.AdvancedSection
 import app.morphe.gui.ui.components.settings.AppearanceSection
+import app.morphe.gui.ui.components.settings.AutoMorpheSection
+import app.morphe.gui.ui.components.settings.autoMorpheGroups
 import app.morphe.gui.ui.components.settings.SettingsCategory
 import app.morphe.gui.ui.components.settings.SettingsRailCategoryItem
 import app.morphe.gui.ui.components.settings.SystemSection
@@ -247,6 +249,7 @@ fun SettingsPage(
                                                 settings = settings,
                                                 onOpenLanguage = { settingsSubView = SettingsSubView.LANGUAGE },
                                             )
+                                            SettingsCategory.AUTOMORPHE -> AutoMorpheSection(settings, isPatching)
                                             SettingsCategory.ADVANCED -> AdvancedSection(
                                                 settings = settings,
                                                 isPatching = isPatching,
@@ -268,7 +271,8 @@ fun SettingsPage(
                                         val advancedVis = rememberAdvancedSearchVisibility(trimmedQuery)
                                         val systemVis = rememberSystemSearchVisibility(trimmedQuery)
 
-                                        val anyMatch = appearanceVis.any || advancedVis.any || systemVis.any
+                                        val autoGroups = autoMorpheGroups(trimmedQuery)
+                                        val anyMatch = autoGroups.isNotEmpty() || appearanceVis.any || advancedVis.any || systemVis.any
 
                                         if (!anyMatch) {
                                             SearchNoResultsState(
@@ -287,6 +291,11 @@ fun SettingsPage(
                                                         searchQuery = trimmedQuery,
                                                         visibility = appearanceVis,
                                                     )
+                                                }
+                                            }
+                                            if (autoGroups.isNotEmpty()) {
+                                                SearchCategoryGroup(SettingsCategory.AUTOMORPHE) {
+                                                    AutoMorpheSection(settings, isPatching, autoGroups)
                                                 }
                                             }
                                             if (advancedVis.any) {

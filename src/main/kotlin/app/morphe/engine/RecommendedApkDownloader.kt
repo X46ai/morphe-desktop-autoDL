@@ -10,6 +10,7 @@ package app.morphe.engine
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import app.morphe.engine.apk.DownloadAbi
+import app.morphe.engine.config.EngineConfigRepository
 import app.morphe.engine.apk.ApkRegistry
 import app.morphe.engine.apk.ApkInspector
 import app.morphe.engine.apk.DownloadArchiveInspector
@@ -70,6 +71,7 @@ object RecommendedApkDownloader {
         onStatus: (String) -> Unit = {},
         onSource: (String, DownloadSourceState) -> Unit = { _, _ -> },
     ): File = downloadLock.withLock { withContext(Dispatchers.IO) {
+        val options = EngineConfigRepository.shared.loadConfig().autoMorphe
         require(version == null || version.isNotBlank()) { "Selected APK version must not be blank" }
         val pkg = app.packageName
         require(pkg.matches(Regex("[A-Za-z0-9_]+(\\.[A-Za-z0-9_]+)+"))) { "Invalid package name" }
@@ -136,7 +138,7 @@ object RecommendedApkDownloader {
         suspend fun selected(file: File): File {
             // Architecture fallbacks must survive until the final candidate is known.
             val history = PatchedAppStore.shared.get(pkg)
-            ApkRegistry.shared.retainOriginals(destination, pkg, history, selectedDownload = file)
+            if (options.pruneOriginals) ApkRegistry.shared.retainOriginals(destination, pkg, history, selectedDownload = file)
             DownloadProvenance.read(file)?.let { sourceState(it, DownloadSourceState.SELECTED) }
             status("Selected architecture: ${selection.architectureOf(file).label} (${file.name})")
             return file
@@ -149,6 +151,7 @@ object RecommendedApkDownloader {
             it.isFile && it.path != previous.outputApkPath && registry.cached(it) == null
         }?.let { registry.inspect(it) }
         fun cachedVersion(target: String): File? {
+            if (!options.reuseDownloads) return null
             val cached = verifiedCache(registry, app, target, previous?.outputApkPath, ::status) { job?.ensureActive() }
                 ?: return null
             selection.cache(cached)
@@ -169,7 +172,7 @@ object RecommendedApkDownloader {
             }
             return (uri.toURL().openConnection() as HttpURLConnection).apply {
                 connectTimeout = 12_000
-                readTimeout = 30_000
+                readTimeout = options.readTimeoutMillis
                 instanceFollowRedirects = true
                 setRequestProperty("User-Agent", "Mozilla/5.0 (compatible; AutoMorphe/${UpdateChecker.currentVersion()})")
                 if (!referer.isNullOrBlank()) setRequestProperty("Referer", referer)
@@ -408,7 +411,9 @@ object RecommendedApkDownloader {
             }
         }
 
-        val sdk = System.getProperty("morphe.autodl.androidSdk")?.toIntOrNull()?.coerceIn(19, 99) ?: if (requestedVersion == null) 99 else 35
+        val sdk = options.targetSdk.takeIf { it in 19..99 }
+            ?: System.getProperty("morphe.autodl.androidSdk")?.toIntOrNull()?.coerceIn(19, 99)
+            ?: if (requestedVersion == null) 99 else 35
 
         val fetcher = object : HelperFacade.Fetcher {
             override fun get(url: String, referer: String?): String = fetchText(url, referer)
@@ -724,7 +729,7 @@ object RecommendedApkDownloader {
             Source("GitHub Releases") { chooseAssets(github()) },
         )
 
-        for (source in sources) {
+        for (source in if (options.searchOtherSources) sources else sources.take(1)) {
             job?.ensureActive()
             activeSource = source.name
             if (source.name != "Morphe original link" && !(source.name == "APKMirror" && mirrorReleaseInspected)) {
@@ -748,7 +753,7 @@ object RecommendedApkDownloader {
         tryFallback()
             ?.let { return@withContext selected(it) }
 
-        if (requestedVersion == null && allowPrereleaseFallback) {
+        if (requestedVersion == null && allowPrereleaseFallback && options.searchOtherSources && options.prereleaseFallback) {
             val suggested = fdroid.getOrNull().orEmpty().filter { !ReleaseVersion.isStable(it.version) }
             val suggestedVersion = suggested.firstOrNull()?.version
             if (suggestedVersion != null) {

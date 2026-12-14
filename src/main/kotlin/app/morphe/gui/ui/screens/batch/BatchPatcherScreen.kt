@@ -154,7 +154,8 @@ fun BatchPatcherScreen() {
     }
     val displayState = state ?: lastState.takeIf { isLeaving }
 
-    var downloadAll by remember { mutableStateOf(false) }
+    val options = app.morphe.gui.ui.components.LocalSettingsState.current.engineConfig.autoMorphe
+    var downloadAll by remember(options.downloadAll) { mutableStateOf(options.downloadAll) }
     var downloadJob by remember { mutableStateOf<Job?>(null) }
     var downloading by remember { mutableStateOf<ApkDownloadStatus?>(null) }
 
@@ -162,7 +163,7 @@ fun BatchPatcherScreen() {
         if (downloadJob?.isActive == true || state?.busyItemIds?.isNotEmpty() == true) return
         downloadJob = scope.launch {
             try {
-                prepareBatchDownloads(items, attach = { item ->
+                prepareBatchDownloads(items, delayMillis = options.batchDelayMillis, attach = { item ->
                     val status = ApkDownloadStatus(requireNotNull(item.downloadApp), item.downloadVersion)
                     downloading = status
                     coordinator.downloadAndAttach(item, isSimpleMode,

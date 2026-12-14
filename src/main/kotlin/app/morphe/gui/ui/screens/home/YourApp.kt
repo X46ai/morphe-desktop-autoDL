@@ -5,6 +5,8 @@ import app.morphe.engine.model.PatchedAppRecord
 import app.morphe.engine.model.SupportedApp
 import app.morphe.engine.util.isNewerVersion
 import app.morphe.patcher.patch.FormFactor
+import app.morphe.engine.config.EngineConfigRepository
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
@@ -62,11 +64,18 @@ internal fun HomeUiState.yourStates() = patchedStates + indexedInputs.keys
     .associateWith { PatchedAppState.READY }
 
 /** Refresh on startup, source changes, first patch and verified input changes. */
-internal suspend fun observeIndexedInputs(state: MutableStateFlow<HomeUiState>, registry: ApkRegistry) {
+internal suspend fun observeIndexedInputs(
+    state: MutableStateFlow<HomeUiState>,
+    registry: ApkRegistry,
+    showUnpatched: Flow<Boolean> = EngineConfigRepository.shared.configFlow
+        .map { it?.autoMorphe?.showUnpatched ?: true }.distinctUntilChanged(),
+) {
     state.map { it.supportedApps to it.patchedRecords }.distinctUntilChanged()
         .combine(registry.changes) { catalog, _ -> catalog }
-        .collect { (apps, records) ->
-            val inputs = withContext(Dispatchers.IO) { indexedApps(registry, apps, records) }
+        .combine(showUnpatched) { catalog, show -> catalog to show }
+        .collect { (catalog, show) ->
+            val (apps, records) = catalog
+            val inputs = if (!show) emptyMap() else withContext(Dispatchers.IO) { indexedApps(registry, apps, records) }
             state.update { current ->
                 if (current.supportedApps == apps && current.patchedRecords == records)
                     current.copy(indexedInputs = inputs)

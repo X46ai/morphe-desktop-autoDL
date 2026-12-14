@@ -5,7 +5,17 @@
 
 package app.morphe.engine
 
-import app.morphe.engine.util.deleteRecursivelyInParallel
+import app.morphe.engine.util.Logger
+import java.io.IOException
+import java.nio.file.AccessDeniedException
+import java.nio.file.FileVisitResult
+import java.nio.file.Files
+import java.nio.file.LinkOption.NOFOLLOW_LINKS
+import java.nio.file.NoSuchFileException
+import java.nio.file.Path
+import java.nio.file.SimpleFileVisitor
+import java.nio.file.attribute.BasicFileAttributes
+import java.nio.file.attribute.DosFileAttributeView
 import app.morphe.engine.workspace.WorkspaceManager
 import java.io.File
 
@@ -24,6 +34,7 @@ object CacheManager {
         val bytesFreed: Long,
         val filesDeleted: Int,
         val failedFiles: Int,
+        val firstFailure: String? = null,
     )
 
     /** A cache folder that can be sized and cleared on its own. */
@@ -63,10 +74,15 @@ object CacheManager {
     fun getDirectoryStats(dir: File): DirStats = try {
         var bytes = 0L
         var count = 0
-        dir.walkTopDown().filter { it.isFile }.forEach {
-            bytes += it.length()
-            count++
-        }
+        Files.walkFileTree(dir.toPath(), object : SimpleFileVisitor<Path>() {
+            override fun visitFile(file: Path, attrs: BasicFileAttributes): FileVisitResult {
+                if (attrs.isRegularFile) bytes += attrs.size()
+                count++
+                return FileVisitResult.CONTINUE
+            }
+
+            override fun visitFileFailed(file: Path, exc: IOException) = FileVisitResult.CONTINUE
+        })
         DirStats(bytes, count)
     } catch (_: Exception) {
         DirStats(0L, 0)
@@ -81,35 +97,81 @@ object CacheManager {
         var filesDeleted = 0
         var failedFiles = 0
 
-        val entries = try {
-            dir.listFiles() ?: emptyArray()
-        } catch (_: Exception) {
-            emptyArray()
+        var firstFailure: String? = null
+        val root = dir.toPath()
+        val pending = linkedMapOf<Path, Long?>()
+
+        fun report(path: Path, error: Exception) {
+            if (error is NoSuchFileException || Files.notExists(path, NOFOLLOW_LINKS)) return
+            val reason = (error as? java.nio.file.FileSystemException)?.reason ?: error.javaClass.simpleName
+            val detail = "$path ($reason)"
+            if (firstFailure == null) firstFailure = detail
+            failedFiles++
+            Logger.warn("Cannot clear $label: $detail")
         }
 
-        entries.forEach { entry ->
-            runCatching {
-                val files = try {
-                    entry.walkTopDown().filter { it.isFile }.toList()
-                } catch (_: Exception) {
-                    emptyList()
+        fun remove(path: Path, bytes: Long?, retry: Boolean = false) {
+            try {
+                val deleted = try {
+                    Files.deleteIfExists(path)
+                } catch (denied: AccessDeniedException) {
+                    // Windows refuses to delete read-only files even in a writable cache.
+                    if (File.separatorChar != '\\' || !Files.isRegularFile(path, NOFOLLOW_LINKS)) throw denied
+                    val dos = Files.getFileAttributeView(path, DosFileAttributeView::class.java, NOFOLLOW_LINKS)
+                    if (dos == null || !dos.readAttributes().isReadOnly) throw denied
+                    dos.setReadOnly(false)
+                    try {
+                        Files.deleteIfExists(path)
+                    } catch (e: IOException) {
+                        runCatching { dos.setReadOnly(true) }
+                        throw e
+                    }
                 }
-                val size = files.sumOf { it.length() }
-                val deleted = if (entry.isDirectory) {
-                    entry.deleteRecursivelyInParallel()
-                } else {
-                    entry.delete()
+                if (deleted && bytes != null) {
+                    bytesFreed += bytes
+                    filesDeleted++
                 }
-                if (deleted) {
-                    bytesFreed += size
-                    filesDeleted += if (files.isNotEmpty()) files.size else 1
-                } else {
-                    failedFiles++
-                }
-            }.onFailure {
-                failedFiles++
+            } catch (e: IOException) {
+                if (retry) report(path, e) else pending[path] = bytes
+            } catch (e: SecurityException) {
+                report(path, e)
             }
         }
-        return DirResult(label, bytesFreed, filesDeleted, failedFiles)
+
+        // Do not follow links or remove the category root. Visit children before
+        // their directories so one locked file does not prevent sibling cleanup.
+        try {
+            Files.walkFileTree(root, object : SimpleFileVisitor<Path>() {
+                override fun visitFile(file: Path, attrs: BasicFileAttributes): FileVisitResult {
+                    if (file == root) report(file, java.nio.file.NotDirectoryException(file.toString()))
+                    else remove(file, if (attrs.isRegularFile) attrs.size() else 0L)
+                    return FileVisitResult.CONTINUE
+                }
+
+                override fun visitFileFailed(file: Path, exc: IOException): FileVisitResult {
+                    report(file, exc)
+                    return FileVisitResult.CONTINUE
+                }
+
+                override fun postVisitDirectory(dir: Path, exc: IOException?): FileVisitResult {
+                    if (exc != null) report(dir, exc)
+                    else if (dir != root) remove(dir, null)
+                    return FileVisitResult.CONTINUE
+                }
+            })
+            if (pending.isNotEmpty()) {
+                // Retry transient locks once, after all directory handles have closed.
+                Thread.sleep(150)
+                pending.forEach { (path, bytes) -> remove(path, bytes, retry = true) }
+            }
+        } catch (e: InterruptedException) {
+            Thread.currentThread().interrupt()
+            report(root, e)
+        } catch (e: IOException) {
+            report(root, e)
+        } catch (e: SecurityException) {
+            report(root, e)
+        }
+        return DirResult(label, bytesFreed, filesDeleted, failedFiles, firstFailure)
     }
 }

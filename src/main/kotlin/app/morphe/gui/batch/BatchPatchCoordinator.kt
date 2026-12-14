@@ -660,6 +660,11 @@ class BatchPatchCoordinator(
                                 failureDetail = error.stackTraceToString())
                         }
                     }
+                    if (!engineCfg.autoMorphe.continueAfterFailure &&
+                        _state.value?.items?.getOrNull(index)?.state == BatchItemState.FAILED) {
+                        markRemainingCancelled()
+                        break
+                    }
                 }
 
                 if (engineCfg.autoCleanupTempFiles && WorkspaceManager.hasScratchFiles()) {
@@ -1191,12 +1196,16 @@ class BatchPatchCoordinator(
 internal suspend fun prepareBatchDownloads(
     items: List<BatchPatchItem>,
     attach: suspend (BatchPatchItem) -> Unit,
+    delayMillis: Long = 0,
     onComplete: (Map<String, String>) -> Unit,
 ) {
     val failures = mutableMapOf<String, String>()
+    var started = false
     for (item in items) {
         currentCoroutineContext().ensureActive()
         if (!item.needsDownload) continue
+        if (started && delayMillis > 0) delay(delayMillis)
+        started = true
         try {
             attach(item)
         } catch (cancelled: CancellationException) {

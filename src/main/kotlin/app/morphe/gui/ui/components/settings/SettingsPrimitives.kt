@@ -79,6 +79,7 @@ enum class SettingsCategory(
     val icon: ImageVector,
 ) {
     APPEARANCE(Res.string.settings_nav_appearance, MorpheIcons.Palette),
+    AUTOMORPHE(Res.string.settings_nav_automorphe, MorpheIcons.AutoAwesome),
     ADVANCED(Res.string.settings_nav_advanced, MorpheIcons.Tune),
     SYSTEM(Res.string.settings_nav_system, MorpheIcons.Monitor),
 }
@@ -296,8 +297,10 @@ fun SettingsSection(
 }
 
 /** Stacks visible items into a grouped card column, rounding corners based on each item's position. */
+// Inline the builder so state reads invalidate the whole group. Restarting the
+// builder alone would append to an old list without re-rendering its rows.
 @Composable
-fun SettingsGroup(
+internal inline fun SettingsGroup(
     modifier: Modifier = Modifier,
     builder: @Composable SettingsGroupBuilder.() -> Unit,
 ) {
