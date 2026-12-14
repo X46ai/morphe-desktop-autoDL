@@ -151,6 +151,20 @@ class ApkRegistryTest {
         assertEquals(listOf(missing), statusBadges(missing, null))
     }
 
+    @Test fun appUpgradeIncludesNewerUsedBundleEvenWithoutScopedChangelog() {
+        val bundle = RecallUpdateInfo.SourceUpdate("Patches", "1.0", "2.0", "2.0", outdated = true)
+        val info = RecallUpdateInfo(listOf(bundle), "1.0", RecallUpdateInfo.AppChannel.STABLE, "2.0", true)
+        assertFalse(info.patchesChanged)
+        assertEquals(PatchedAppState.BOTH_UPDATES, info.updateState)
+        assertEquals(listOf(PatchedAppState.APK_MISSING, PatchedAppState.BOTH_UPDATES),
+            statusBadges(PatchedAppState.APK_MISSING, info.updateState))
+        assertEquals(PatchedAppState.APP_UPDATE, info.copy(sources = emptyList()).updateState)
+        assertEquals(PatchedAppState.APP_UPDATE, info.copy(sources = listOf(
+            bundle.copy(usedVersion = "2.0", outdated = false)
+        )).updateState)
+        assertNull(info.copy(appOutdated = false).updateState)
+    }
+
     @Test fun updatesAreIndependentOfLocalFiles() {
         fun state(app: Boolean, patch: Boolean) = RecallUpdateInfo(emptyList(), "1.0",
             RecallUpdateInfo.AppChannel.STABLE, "2.0", app, patchesChanged = patch).updateState

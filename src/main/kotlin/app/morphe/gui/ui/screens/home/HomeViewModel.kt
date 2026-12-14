@@ -1880,7 +1880,9 @@ data class RecallUpdateInfo(
     )
 
     val updateState: PatchedAppState? get() = when {
-        appOutdated && patchesChanged -> PatchedAppState.BOTH_UPDATES
+        // A newer bundle used by this app can add version support without naming
+        // the app in its changelog. Keep the scope filter for patch-only notices.
+        appOutdated && (patchesChanged || sources.any { it.outdated }) -> PatchedAppState.BOTH_UPDATES
         appOutdated -> PatchedAppState.APP_UPDATE
         patchesChanged -> PatchedAppState.PATCHED_WITH_UPDATES
         else -> null
