@@ -76,8 +76,6 @@ fun YourAppRow(
         listOfNotNull(versionPart, datePart, devicePart).joinToString(" · ")
     }
 
-    val hasUpdate = state == PatchedAppState.PATCHED_WITH_UPDATES ||
-        updateInfo?.appOutdated == true
 
     val cardColors = appCardColors()
 
@@ -152,9 +150,7 @@ fun YourAppRow(
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                if (hasUpdate) {
-                    PatchedStateBadge(PatchedAppState.PATCHED_WITH_UPDATES)
-                }
+                PatchedStateBadge(updateInfo?.updateState ?: state)
                 if (deviceInfo?.installPending == true) {
                     if (cardColors.isMonochrome) {
                         MorpheBadge(
@@ -169,9 +165,7 @@ fun YourAppRow(
                         )
                     }
                 }
-                if (state == PatchedAppState.APK_MISSING || state == PatchedAppState.MODIFIED_EXTERNALLY) {
-                    PatchedStateBadge(state)
-                }
+
             }
         }
     }

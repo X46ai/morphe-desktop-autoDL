@@ -9,6 +9,7 @@
 package app.morphe.engine
 
 import app.morphe.engine.apk.ApkInspector
+import app.morphe.engine.apk.ApkRegistry
 import app.morphe.engine.apk.ApkOutputNaming
 import app.morphe.engine.apk.BundleFormats
 import app.morphe.engine.model.PatchedAppRecord
@@ -676,6 +677,7 @@ object PatchEngine {
                     try {
                         val (sha, size) = FileChecksum.fingerprintOrNull(finalOutputApk.absolutePath)
                         val manifest = runCatching { ApkInspector.inspect(finalOutputApk) }.getOrNull()
+                        manifest?.let { ApkRegistry.shared.register(it, output = true) }
                         val originalPkg = config.historyMetadata?.originalPackageName?.takeIf { it.isNotBlank() } ?: packageName
                         val resolvedFormFactor = config.historyMetadata?.formFactor
                             ?: SupportedAppCatalog.extractFormFactors(allPatchesForLookup)[originalPkg]
@@ -692,6 +694,9 @@ object PatchEngine {
                                 warn("Failed to keep original APK: ${e.message ?: e::class.simpleName}")
                                 null
                             }
+                        }
+                        keptOriginalApk?.let { kept ->
+                            ApkRegistry.shared.cached(config.inputApk)?.let { ApkRegistry.shared.register(it.copy(file = kept)) }
                         }
                         val record = PatchedAppRecord(
                             packageName = originalPkg,

@@ -258,7 +258,7 @@ fun HomeScreenContent(
     detailRecord?.let { record ->
         val recordSources = remember(record, allSources) { viewModel.activePatchSourcesFor(record) }
         val compSources = remember(record, allSources) { viewModel.compatiblePatchSourcesFor(record.packageName) }
-        val updateInfo = remember(record) { viewModel.recallUpdateInfo(record) }
+        val updateInfo = uiState.updateInfoByPackage[record.packageName] ?: viewModel.recallUpdateInfo(record)
         PatchedAppDetailDialog(
             record = record,
             state = uiState.patchedStates[record.packageName] ?: PatchedAppState.PATCHED,

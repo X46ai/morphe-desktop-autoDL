@@ -54,7 +54,7 @@ fun SupportedApp.sortKeys(
         packageName = packageName,
         isPatched = state != null && state != PatchedAppState.NEVER_PATCHED,
         isInstalled = packageName in installed,
-        hasPatchUpdate = state == PatchedAppState.PATCHED_WITH_UPDATES,
+        hasPatchUpdate = state?.isUpdate == true,
         patchedAt = patchedAt[packageName] ?: Long.MIN_VALUE,
     )
 }
@@ -67,7 +67,7 @@ fun PatchedAppRecord.sortKeys(
     packageName = packageName,
     isPatched = true,
     isInstalled = packageName in installed,
-    hasPatchUpdate = states[packageName] == PatchedAppState.PATCHED_WITH_UPDATES,
+    hasPatchUpdate = states[packageName]?.isUpdate == true,
     patchedAt = patchedAt,
 )
 

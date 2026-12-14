@@ -8,7 +8,7 @@ package app.morphe.gui.batch
 import app.morphe.engine.OriginalApkStore
 import app.morphe.engine.PatchedAppStore
 import app.morphe.engine.apk.ApkInspectionResult
-import app.morphe.engine.apk.ApkInspector
+import app.morphe.engine.apk.ApkRegistry
 import app.morphe.engine.config.EngineConfigRepository
 import app.morphe.engine.model.PatchLockState
 import app.morphe.engine.model.PatchMetadata
@@ -293,6 +293,8 @@ class BatchPlanResolver(
             packageName = packageName,
             attachedFile = attachedFile,
             initialApkPath = target.initialApkPath,
+            app = supportedApp,
+            requiredVersion = target.requiredVersion,
             historyRecord = historyRecord,
             preInspected = preInspected,
         )
@@ -403,11 +405,13 @@ class BatchPlanResolver(
         packageName: String,
         attachedFile: File?,
         initialApkPath: String?,
+        app: SupportedApp?,
+        requiredVersion: String?,
         historyRecord: PatchedAppRecord?,
         preInspected: Map<String, ApkInspectionResult> = emptyMap(),
     ): Pair<BatchApkSource?, String?> {
         fun inspectCached(file: File): ApkInspectionResult? =
-            preInspected[file.absolutePath] ?: ApkInspector.inspect(file)
+            preInspected[file.absolutePath] ?: ApkRegistry.shared.inspect(file)
 
         if (attachedFile != null) {
             val inspected = inspectCached(attachedFile) ?: return null to null
@@ -425,7 +429,8 @@ class BatchPlanResolver(
         if (!initialApkPath.isNullOrBlank()) {
             val file = File(initialApkPath)
             val inspected = file.takeIf { it.isFile }?.let(::inspectCached)
-            if (inspected != null && inspected.packageName == packageName) {
+            if (inspected != null && inspected.packageName == packageName &&
+                (requiredVersion == null || inspected.versionName == requiredVersion)) {
                 val apkSource = if (originalApkStore.contains(file)) {
                     BatchApkSource.SavedOriginal(
                         file = file,
@@ -445,33 +450,14 @@ class BatchPlanResolver(
             }
         }
 
-        originalApkStore.findFor(packageName)?.let { storedFile ->
-            val inspected = inspectCached(storedFile)
-            if (inspected != null && inspected.packageName == packageName) {
-                return BatchApkSource.SavedOriginal(
-                    file = storedFile,
-                    version = inspected.versionName.orEmpty(),
-                    versionCode = inspected.versionCode,
-                    architectures = inspected.architectures.toList(),
-                ) to null
-            }
+        val candidate = registeredBatchInput(
+            ApkRegistry.shared, packageName, app, historyRecord, requiredVersion,
+        )
+        candidate?.let {
+            return BatchApkSource.SavedOriginal(
+                it.file, it.versionName.orEmpty(), it.versionCode, it.architectures.toList(),
+            ) to null
         }
-
-        historyRecord?.inputApkPath?.takeIf { it.isNotBlank() }?.let { path ->
-            val file = File(path)
-            if (file.isFile) {
-                val inspected = inspectCached(file)
-                if (inspected != null && inspected.packageName == packageName) {
-                    return BatchApkSource.SavedOriginal(
-                        file = file,
-                        version = inspected.versionName.orEmpty(),
-                        versionCode = inspected.versionCode,
-                        architectures = inspected.architectures.toList(),
-                    ) to null
-                }
-            }
-        }
-
         return null to null
     }
 
@@ -661,4 +647,26 @@ class BatchPlanResolver(
         val patchOptionValues: Map<String, String>,
         val selectedByHand: Boolean,
     )
+}
+
+/** An app update must not silently reuse the previous APK. */
+internal fun registeredBatchInput(
+    registry: ApkRegistry,
+    packageName: String,
+    app: SupportedApp?,
+    historyRecord: PatchedAppRecord?,
+    requiredVersion: String?,
+): ApkInspectionResult? {
+    val preferred = requiredVersion ?: app?.recommendedVersion ?: historyRecord?.apkVersion
+    fun indexed() = registry.best(packageName, app, historyRecord?.outputApkPath, preferred)
+        ?: if (requiredVersion == null && preferred != null)
+            registry.best(packageName, app, historyRecord?.outputApkPath) else null
+
+    indexed()?.let { return it }
+    // Older histories predate the index. Inspect only the recorded path and only on demand.
+    if (historyRecord == null || historyRecord.inputApkPath == historyRecord.outputApkPath) return null
+    val input = File(historyRecord.inputApkPath)
+    if (!input.isFile || registry.cached(input) != null) return null
+    registry.inspect(input) ?: return null
+    return indexed()
 }

@@ -106,7 +106,11 @@ internal fun HomeSplitLayout(
         ) {
             SupportedAppsListPane(
                 supportedApps = uiState.supportedApps,
-                patchedStates = uiState.patchedStates,
+                patchedStates = remember(uiState.patchedStates, uiState.updateInfoByPackage) {
+                    uiState.patchedStates.mapValues { (pkg, state) ->
+                        uiState.updateInfoByPackage[pkg]?.updateState ?: state
+                    }
+                },
                 patchedRecords = uiState.patchedRecords,
                 deviceAppInfo = uiState.deviceAppInfo,
                 updateInfoByPackage = uiState.updateInfoByPackage,

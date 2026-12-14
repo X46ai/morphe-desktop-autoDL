@@ -17,6 +17,7 @@ import kotlinx.serialization.Serializable
 data class BatchTarget(
     val packageName: String,
     val initialApkPath: String? = null,
+    val requiredVersion: String? = null,
 ) {
     val id: String get() = packageName
 }

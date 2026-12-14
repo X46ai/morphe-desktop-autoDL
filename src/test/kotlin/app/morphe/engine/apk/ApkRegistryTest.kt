@@ -1,0 +1,117 @@
+package app.morphe.engine.apk
+
+import app.morphe.engine.model.PatchedAppRecord
+import app.morphe.gui.batch.registeredBatchInput
+import app.morphe.gui.ui.screens.home.fileState
+import app.morphe.engine.model.SupportedApp
+import app.morphe.gui.ui.screens.home.PatchedAppState
+import app.morphe.gui.ui.screens.home.RecallUpdateInfo
+import com.reandroid.arsc.chunk.xml.AndroidManifestBlock
+import java.io.File
+import java.nio.file.Files
+import java.util.zip.ZipEntry
+import java.util.zip.ZipOutputStream
+import kotlin.test.*
+
+class ApkRegistryTest {
+    private val dir = Files.createTempDirectory("apk-index").toFile()
+    private val index = File(dir, "index.json")
+    private val registry = ApkRegistry(index)
+    private val pkg = "org.example.app"
+    private val app = SupportedApp(pkg, "Test", listOf("2.0", "1.0"), recommendedVersion = "2.0",
+        versionBuildCodes = mapOf("2.0" to setOf(42)))
+
+    @AfterTest fun cleanup() { dir.deleteRecursively() }
+
+    private fun apk(name: String, version: String, code: Int = 42, id: String = pkg): File {
+        val manifest = AndroidManifestBlock().apply {
+            packageName = id
+            versionName = version
+            versionCode = code
+            refresh()
+        }
+        return File(dir, name).also { file ->
+            ZipOutputStream(file.outputStream()).use {
+                it.putNextEntry(ZipEntry(AndroidManifestBlock.FILE_NAME))
+                it.write(manifest.bytes)
+            }
+        }
+    }
+
+    @Test fun inspectedApksSurviveRestartAndRetainMultipleVersions() {
+        val latest = apk("renamed.apk", "2.0")
+        val original = apk("older.apk", "1.0")
+        registry.inspect(latest)
+        registry.inspect(original)
+        registry.inspect(apk("unsupported.apk", "3.0"))
+        registry.inspect(apk("wrong-build.apk", "2.0", 44))
+        registry.inspect(apk("wrong-package.apk", "2.0", id = "org.example.other"))
+        val restored = ApkRegistry(index)
+        assertEquals(latest, restored.best(pkg, app, null)?.file)
+        assertEquals(original, restored.best(pkg, app, null, "1.0")?.file)
+        latest.delete()
+        assertNull(restored.best(pkg, app, null, "2.0"))
+        assertEquals(original, restored.best(pkg, app, null)?.file)
+    }
+
+    @Test fun corruptOrChangedApksDoNotReplaceValidInputs() {
+        val good = apk("good.apk", "1.0")
+        registry.inspect(good)
+        val bad = File(dir, "bad.apk").apply { writeText("broken") }
+        assertNull(registry.inspect(bad))
+        assertEquals(good, registry.best(pkg, app, null)?.file)
+        good.appendText("changed")
+        assertNull(registry.cached(good))
+        assertNull(registry.best(pkg, app, null))
+    }
+
+    @Test fun outputIsNeverAutomaticallyReusedAsInput() {
+        val file = apk("patched.apk", "2.0")
+        val info = assertNotNull(registry.inspect(file))
+        assertNull(registry.best(pkg, app, file.path))
+        registry.register(info, output = true)
+        registry.inspect(file)
+        assertNull(ApkRegistry(index).best(pkg, app, null))
+    }
+
+    @Test fun patchedOutputNeedsNoOriginalAndNewInputRestoresReadiness() {
+        val output = File(dir, "patched.apk").apply { writeText("output") }
+        val record = PatchedAppRecord(pkg, displayName = "Test", apkVersion = "1.0",
+            inputApkPath = File(dir, "deleted.apk").path, outputApkPath = output.path,
+            outputApkSize = output.length(), patchedAt = 1, patchedWithMorpheVersion = "test")
+        assertEquals(PatchedAppState.PATCHED, fileState(record, app, registry))
+        output.delete()
+        assertEquals(PatchedAppState.APK_MISSING, fileState(record, app, registry))
+        registry.inspect(apk("wrong.apk", "3.0"))
+        assertEquals(PatchedAppState.APK_MISSING, fileState(record, app, registry))
+        registry.inspect(apk("replacement.apk", "2.0"))
+        assertEquals(PatchedAppState.READY, fileState(record, app, registry))
+        assertEquals("1.0", record.apkVersion)
+    }
+
+    @Test fun batchRestoresLegacyInputButNeverSubstitutesItForAnAppUpdate() {
+        val old = apk("original.apk", "1.0")
+        val record = PatchedAppRecord(pkg, displayName = "Test", apkVersion = "1.0",
+            inputApkPath = old.path, outputApkPath = File(dir, "deleted.apk").path,
+            patchedAt = 1, patchedWithMorpheVersion = "test")
+        fun resolve(version: String?) = registeredBatchInput(registry, pkg, app, record, version)?.file
+        assertEquals(old, resolve(null))
+        assertNull(resolve("2.0"))
+        val replacement = apk("new.apk", "2.0")
+        registry.inspect(replacement)
+        assertEquals(replacement, resolve("2.0"))
+        assertEquals(replacement, resolve(null))
+        replacement.delete()
+        assertNull(resolve("2.0"))
+        assertEquals(old, resolve(null))
+    }
+
+    @Test fun updatesAreIndependentOfLocalFiles() {
+        fun state(app: Boolean, patch: Boolean) = RecallUpdateInfo(emptyList(), "1.0",
+            RecallUpdateInfo.AppChannel.STABLE, "2.0", app, patchesChanged = patch).updateState
+        assertNull(state(false, false))
+        assertEquals(PatchedAppState.APP_UPDATE, state(true, false))
+        assertEquals(PatchedAppState.PATCHED_WITH_UPDATES, state(false, true))
+        assertEquals(PatchedAppState.BOTH_UPDATES, state(true, true))
+    }
+}

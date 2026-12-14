@@ -159,7 +159,7 @@ internal fun SupportedAppsListPane(
     Column(
         modifier = modifier.fillMaxWidth(),
     ) {
-        val updateCount = patchedStates.values.count { it == PatchedAppState.PATCHED_WITH_UPDATES }
+        val updateCount = patchedStates.values.count { it.isUpdate }
         if (filter == AppListFilter.ALL && updateCount > 0) {
             PatchedUpdatesBanner(
                 count = updateCount,

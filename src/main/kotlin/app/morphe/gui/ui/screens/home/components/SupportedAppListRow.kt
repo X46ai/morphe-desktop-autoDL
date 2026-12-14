@@ -209,6 +209,9 @@ internal fun PatchedStateBadge(
     val label = when (state) {
         PatchedAppState.PATCHED -> stringResource(Res.string.patched)
         PatchedAppState.PATCHED_WITH_UPDATES -> stringResource(Res.string.home_app_row_update_available_badge)
+        PatchedAppState.APP_UPDATE -> stringResource(Res.string.home_app_update)
+        PatchedAppState.BOTH_UPDATES -> stringResource(Res.string.home_both_updates)
+        PatchedAppState.READY -> stringResource(Res.string.home_ready_to_patch)
         PatchedAppState.MODIFIED_EXTERNALLY -> stringResource(Res.string.home_app_row_modified_badge)
         PatchedAppState.APK_MISSING -> stringResource(Res.string.home_app_row_apk_missing_badge)
         PatchedAppState.NEVER_PATCHED -> return

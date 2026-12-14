@@ -11,6 +11,7 @@ import app.morphe.engine.PatchEvent
 import app.morphe.engine.UpdateChecker
 import app.morphe.engine.apk.ApkInspectionResult
 import app.morphe.engine.apk.ApkInspector
+import app.morphe.engine.apk.ApkRegistry
 import app.morphe.engine.apk.ApkOutputNaming
 import app.morphe.engine.apk.BundleFormats
 import app.morphe.engine.config.EngineConfig
@@ -141,7 +142,7 @@ class BatchPatchCoordinator(
         baseTargets.forEach { mergedById[it.id] = it }
         targets.forEach { incoming ->
             val existing = mergedById[incoming.id]
-            mergedById[incoming.id] = if (existing != null && incoming.initialApkPath == null) {
+            mergedById[incoming.id] = if (existing != null && incoming.initialApkPath == null && incoming.requiredVersion == null) {
                 existing
             } else {
                 incoming
@@ -181,7 +182,7 @@ class BatchPatchCoordinator(
                     resolver.refresh(
                         item = prior.copy(
                             target = item.target,
-                            source = if (item.target.initialApkPath != null) item.source else prior.source,
+                            source = if (item.target.initialApkPath != null || item.target.requiredVersion != null) item.source else prior.source,
                         ),
                         isSimpleMode = isSimpleMode,
                     )
@@ -253,7 +254,7 @@ class BatchPatchCoordinator(
                     val inspectedPairs = mutableListOf<Pair<String, File>>()
                     withContext(Dispatchers.IO) {
                         candidates.forEachIndexed { idx, file ->
-                            ApkInspector.inspect(file)?.let { result ->
+                            ApkRegistry.shared.inspect(file)?.let { result ->
                                 inspectedByPath[file.absolutePath] = result
                                 inspectedPairs += result.packageName to file
                             }
@@ -357,7 +358,7 @@ class BatchPatchCoordinator(
             val inspectedPairs = mutableListOf<Pair<String, File>>()
             withContext(Dispatchers.IO) {
                 candidates.forEachIndexed { idx, file ->
-                    ApkInspector.inspect(file)?.let { result ->
+                    ApkRegistry.shared.inspect(file)?.let { result ->
                         inspectedByPath[file.absolutePath] = result
                         inspectedPairs += result.packageName to file
                     }

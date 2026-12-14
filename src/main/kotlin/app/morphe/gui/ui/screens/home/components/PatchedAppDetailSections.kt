@@ -121,7 +121,12 @@ internal fun IdentityBand(
             }
             if (state != PatchedAppState.NEVER_PATCHED) {
                 Spacer(Modifier.width(10.dp))
-                PatchedStateBadge(state, onGradient = false)
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    PatchedStateBadge(updateInfo?.updateState ?: state, onGradient = false)
+                    if (updateInfo?.updateState != null && state != PatchedAppState.PATCHED) {
+                        PatchedStateBadge(state, onGradient = false)
+                    }
+                }
             }
         }
         deviceInfo?.let {

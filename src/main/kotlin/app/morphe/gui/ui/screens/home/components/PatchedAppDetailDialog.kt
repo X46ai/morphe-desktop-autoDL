@@ -69,6 +69,9 @@ import app.morphe.morphe_desktop.generated.resources.*
 import java.io.File
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.getString
+import app.morphe.engine.apk.ApkRegistry
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -129,6 +132,17 @@ fun PatchedAppDetailDialog(
         var selectedApkPath by remember(record.packageName) {
             mutableStateOf(record.inputApkPath)
         }
+        LaunchedEffect(record, supportedApp, updateInfo?.appSuggestedVersion) {
+            val candidate = withContext(Dispatchers.IO) {
+                val registry = ApkRegistry.shared
+                val preferred = updateInfo?.appSuggestedVersion?.takeIf { updateInfo.appOutdated } ?: record.apkVersion
+                registry.best(record.packageName, supportedApp, record.outputApkPath, preferred)
+                    ?: registry.best(record.packageName, supportedApp, record.outputApkPath)
+            }
+            if (candidate != null && selectedApkPath == record.inputApkPath) {
+                selectedApkPath = candidate.file.absolutePath
+            }
+        }
         var bundleChoices by remember(record.packageName) {
             mutableStateOf(emptyMap<String, BundleChoice>())
         }
@@ -140,8 +154,9 @@ fun PatchedAppDetailDialog(
         }
         LaunchedEffect(selectedApkPath) {
             selectedApkVersion =
-                if (selectedApkPath == record.inputApkPath) record.apkVersion
-                else onResolveApkVersion(selectedApkPath)
+                withContext(Dispatchers.IO) { ApkRegistry.shared.cached(File(selectedApkPath))?.versionName }
+                    ?: if (selectedApkPath == record.inputApkPath) record.apkVersion
+                    else onResolveApkVersion(selectedApkPath)
         }
 
         val primarySnapshot = record.sourcesSnapshot.firstOrNull()
