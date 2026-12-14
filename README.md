@@ -55,7 +55,7 @@ Right-click works when the patch source provides a link. If you download a file 
 
 Open **Settings → System → About** to see the installed version. **2.7.0-b1** combines the Morphe Desktop version (2.7.0) with AutoMorphe's first beta (b1). Beta numbers continue across upstream updates. A stable release drops the beta suffix.
 
-**Upgrading from autoDL?** Until the first stable release, GitHub marks the current beta as **Latest**. Both update channels offer it. Check for updates or download `AutoMorphe-2.7.0-b1.jar` manually. Close the app and put the new JAR beside your existing `morphe-data` folder. Keep your keystore and settings. The second JAR in the release is an identical copy with the filename expected by older updaters. You only need one.
+**Upgrading from autoDL?** The old autoDL updater expects the previous filename. Download `AutoMorphe-2.7.0-b1.jar` manually once, close the old app and place the new JAR beside your existing `morphe-data` folder. Launch the new JAR to keep your settings, APK index, patch history and signing key. AutoMorphe can check for future updates.
 
 > [!WARNING]
 > **Experimental software.** APKs may come from third-party providers. Compatibility checks cannot establish that an APK is safe. Use sources you trust and verify files before installing them. Some versions may be unavailable.

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Publish the tested AutoMorphe JAR. Keep an identical legacy asset for alpha updaters.
+# Publish only the tested AutoMorphe JAR.
 set -euo pipefail
 
 if [[ $# != 4 ]]; then
@@ -37,8 +37,6 @@ fi
 asset_dir=$(mktemp -d)
 trap 'rm -rf -- "$asset_dir"' EXIT
 primary="$asset_dir/AutoMorphe-$version.jar"
-legacy="$asset_dir/morphe-desktop-$upstream-autoDL-$tag.jar"
 cp -- "$jar" "$primary"
-cp -- "$jar" "$legacy"
-gh release create "$tag" "$primary" "$legacy" --target "$commit" \
+gh release create "$tag" "$primary" --target "$commit" \
     --title "AutoMorphe $version" --notes-file "$notes" "${flags[@]}"
