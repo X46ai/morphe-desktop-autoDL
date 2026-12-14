@@ -16,6 +16,38 @@ import kotlinx.serialization.json.Json
 
 class BatchPatchModelsTest {
 
+    @Test fun onlyIncludedItemsNeedingAnApkOrUpgradeAreDownloaded() {
+        val app = app.morphe.engine.model.SupportedApp("com.example.a", "Test", listOf("2.0"), recommendedVersion = "2.0")
+        val ready = item(app.packageName).copy(downloadApp = app)
+        assertFalse(ready.needsDownload)
+        assertTrue(ready.copy(state = BatchItemState.NEEDS_APK).needsDownload)
+        assertTrue(ready.copy(state = BatchItemState.VERSION_MISMATCH).needsDownload)
+        val older = ready.copy(newerVersion = "2.0")
+        assertTrue(older.needsDownload)
+        assertEquals("2.0", older.downloadVersion)
+        assertFalse(older.excluded().needsDownload)
+        assertFalse(older.copy(state = BatchItemState.NO_PATCHES).needsDownload)
+    }
+
+    @Test fun downloadsFinishInOrderAndFailurePreventsBatchStart() = kotlinx.coroutines.runBlocking {
+        fun pending(pkg: String) = item(pkg, BatchItemState.NEEDS_APK).copy(
+            downloadApp = app.morphe.engine.model.SupportedApp(pkg, pkg, listOf("1.0"), recommendedVersion = "1.0"),
+        )
+        val queue = listOf(pending("a"), pending("skip").excluded(), pending("b"))
+        val events = mutableListOf<String>()
+        prepareBatchDownloads(queue, {
+            events += "begin ${it.id}"
+            kotlinx.coroutines.yield()
+            events += "end ${it.id}"
+        }) { events += "start" }
+        assertEquals(listOf("begin a", "end a", "begin b", "end b", "start"), events)
+        events.clear()
+        kotlin.test.assertFailsWith<IllegalStateException> {
+            prepareBatchDownloads(queue, { events += it.id; error("failed") }) { events += "start" }
+        }
+        assertEquals(listOf("a"), events)
+    }
+
     private val json = Json {
         ignoreUnknownKeys = true
         encodeDefaults = true

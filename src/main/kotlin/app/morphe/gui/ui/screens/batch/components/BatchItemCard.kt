@@ -48,6 +48,9 @@ import app.morphe.gui.util.AppIconSource
 import app.morphe.gui.util.rememberAppIcon
 import app.morphe.morphe_desktop.generated.resources.*
 import java.io.File
+import androidx.compose.ui.input.pointer.*
+import androidx.compose.ui.platform.LocalUriHandler
+import app.morphe.engine.util.DownloadUrlResolver.openUrlAndFollowRedirects
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -206,10 +209,22 @@ internal fun BatchItemCard(
                             onClick = onAttachApk,
                         )
 
-                        if ((item.state == BatchItemState.NEEDS_APK || item.state == BatchItemState.VERSION_MISMATCH || item.newerVersion != null) &&
-                            !item.downloadUrl.isNullOrBlank()
-                        ) {
+                        if (item.needsDownload) {
+                            val uri = LocalUriHandler.current
                             MorpheButton(
+                                enabled = !isBusy,
+                                modifier = Modifier.pointerInput(item.downloadUrl, item.downloadHeaders) {
+                                    val url = item.downloadUrl ?: return@pointerInput
+                                    awaitPointerEventScope {
+                                        while (true) {
+                                            val event = awaitPointerEvent(PointerEventPass.Initial)
+                                            if (event.type == PointerEventType.Press && event.buttons.isSecondaryPressed) {
+                                                event.changes.forEach { it.consume() }
+                                                openUrlAndFollowRedirects(url, item.downloadHeaders, uri::openUri)
+                                            }
+                                        }
+                                    }
+                                },
                                 label = stringResource(Res.string.batch_patch_action_download_apk),
                                 icon = MorpheIcons.Download,
                                 variant = MorpheButtonVariant.OUTLINED,

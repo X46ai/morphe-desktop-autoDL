@@ -7,6 +7,8 @@
  */
 package app.morphe.engine
 
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import app.morphe.engine.apk.DownloadAbi
 import app.morphe.engine.apk.ApkRegistry
 import app.morphe.engine.apk.ApkInspector
@@ -56,6 +58,8 @@ object RecommendedApkDownloader {
     private data class Validated(val format: String, val inspection: DownloadArchiveInspector.Result)
     private data class Source(val name: String, val run: () -> File?)
 
+    private val downloadLock = Mutex()
+
     suspend fun download(
         app: SupportedApp,
         version: String? = app.recommendedVersion,
@@ -65,7 +69,7 @@ object RecommendedApkDownloader {
         onProgress: (downloaded: Long, total: Long?) -> Unit = { _, _ -> },
         onStatus: (String) -> Unit = {},
         onSource: (String, DownloadSourceState) -> Unit = { _, _ -> },
-    ): File = withContext(Dispatchers.IO) {
+    ): File = downloadLock.withLock { withContext(Dispatchers.IO) {
         require(version == null || version.isNotBlank()) { "Selected APK version must not be blank" }
         val pkg = app.packageName
         require(pkg.matches(Regex("[A-Za-z0-9_]+(\\.[A-Za-z0-9_]+)+"))) { "Invalid package name" }
@@ -83,7 +87,7 @@ object RecommendedApkDownloader {
             check(mkdirs() || isDirectory) { "Unable to create APK download directory" }
         }
         fun cachePrefix(actualVersion: String) =
-            "download-${pkg.replace(unsafe, "_")}-${actualVersion.removePrefix("v").replace(unsafe, "_")}-"
+            "${pkg.replace(unsafe, "_")}-${actualVersion.removePrefix("v").replace(unsafe, "_")}-"
         val job = coroutineContext[Job]
 
         var activeSource = "Morphe original link"
@@ -139,22 +143,19 @@ object RecommendedApkDownloader {
         }
 
         activeSource = "Cache"
-        requestedVersion?.let { pinnedVersion ->
-            ApkRegistry.shared.downloads(pkg, pinnedVersion).forEach { file ->
-                try {
-                    val abi = inspect(file).inspection.abi
-                    status("Verified cached architecture: ${abi.label}")
-                    selection.cache(Verified(file, abi))
-                    if (abi == DownloadAbi.ARM64) return@withContext selected(file)
-                    if (abi == DownloadAbi.ARM32) status("Keeping cached armeabi-v7a as fallback")
-                } catch (cancelled: CancellationException) {
-                    throw cancelled
-                } catch (error: Exception) {
-                    status("Rejected cached file ${file.name}: ${error.message}")
-                }
-            }
+        val registry = ApkRegistry.shared
+        val previous = PatchedAppStore.shared.get(pkg)
+        previous?.inputApkPath?.let(::File)?.takeIf {
+            it.isFile && it.path != previous.outputApkPath && registry.cached(it) == null
+        }?.let { registry.inspect(it) }
+        fun cachedVersion(target: String): File? {
+            val cached = verifiedCache(registry, app, target, previous?.outputApkPath, ::status) { job?.ensureActive() }
+                ?: return null
+            selection.cache(cached)
+            status("Verified cached architecture: ${cached.abi.label}")
+            return cached.file
         }
-        selection.cachedSelection()?.let { return@withContext selected(it) }
+        requestedVersion?.let { cachedVersion(it) }?.let { return@withContext selected(it) }
 
         val blockedHosts = mutableSetOf<String>()
         fun providerKey(url: String): String = host(url).let { if (it == "apkmirror.com" || it.endsWith(".apkmirror.com")) "apkmirror.com" else it }
@@ -399,6 +400,10 @@ object RecommendedApkDownloader {
         fun chooseAssets(assets: List<HelperFacade.Candidate>, expectedVersion: String? = requestedVersion): File? {
             val releases = if (requestedVersion == null) assets.groupBy { it.version }.values else listOf(assets)
             return releases.firstNotNullOfOrNull { release ->
+                val identified = release.firstOrNull()?.version
+                if (requestedVersion == null && !identified.isNullOrBlank() && ReleaseVersion.isStable(identified)) {
+                    cachedVersion(identified)?.let { return it }
+                }
                 choose(release.mapNotNull { tryCandidate(it.url) { candidate(it, expectedVersion) } })
             }
         }
@@ -759,6 +764,33 @@ object RecommendedApkDownloader {
 
         throw IOException("No verified build found for $pkg $versionLabel. " +
             failures.distinct().takeLast(16).joinToString(" | "))
+    } }
+
+    internal fun verifiedCache(
+        registry: ApkRegistry,
+        app: SupportedApp,
+        version: String,
+        outputPath: String?,
+        status: (String) -> Unit = {},
+        checkActive: () -> Unit = {},
+    ): Verified? {
+        var best: Verified? = null
+        for (file in registry.downloads(app.packageName, version)) {
+            checkActive()
+            if (file.absolutePath == outputPath || !registry.integrityMatches(file)) continue
+            try {
+                val kind = HelperFacade.detectArchive(file) ?: continue
+                val metadata = DownloadArchiveInspector.inspect(file, kind, checkActive)
+                metadata.requireTarget(app.packageName, version, app.requiredBuildCodes(version))
+                if (best == null || metadata.abi < best.abi) best = Verified(file, metadata.abi)
+                if (metadata.abi == DownloadAbi.ARM64) break
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                status("Rejected cached file ${file.name}: ${error.message}")
+            }
+        }
+        return best
     }
 
     private fun urlAbi(url: String): DownloadAbi = URI(url).let {

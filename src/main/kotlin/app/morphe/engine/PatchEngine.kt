@@ -677,7 +677,7 @@ object PatchEngine {
                     try {
                         val (sha, size) = FileChecksum.fingerprintOrNull(finalOutputApk.absolutePath)
                         val manifest = runCatching { ApkInspector.inspect(finalOutputApk) }.getOrNull()
-                        manifest?.let { ApkRegistry.shared.register(it, output = true) }
+                        manifest?.let { ApkRegistry.shared.register(it, output = true, sha256 = sha) }
                         val originalPkg = config.historyMetadata?.originalPackageName?.takeIf { it.isNotBlank() } ?: packageName
                         val resolvedFormFactor = config.historyMetadata?.formFactor
                             ?: SupportedAppCatalog.extractFormFactors(allPatchesForLookup)[originalPkg]
@@ -720,7 +720,7 @@ object PatchEngine {
                         val previous = PatchedAppStore.shared.get(originalPkg)
                         PatchedAppStore.shared.upsert(record)
                         historyRecord = record
-                        if (failedPatches.isEmpty() && PatchedAppStore.shared.get(originalPkg) == record) {
+                        if (PatchedAppStore.shared.get(originalPkg) == record) {
                             ApkRegistry.shared.retainOriginals(
                                 MorpheData.originalApksDir, originalPkg, record, previous = previous,
                             )

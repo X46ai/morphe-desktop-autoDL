@@ -287,7 +287,12 @@ class BatchPlanResolver(
             ?: SupportedApp.getDisplayName(packageName)
         val appIconColorHex = supportedApp?.appIconColor
         val formFactor = supportedApp?.formFactor ?: historyRecord?.formFactor
-        val downloadUrl = supportedApp?.apkDownloadUrl ?: supportedApp?.experimentalDownloadUrl
+        val downloadHeaders = app.morphe.gui.util.patchSourceHeaders(
+            snapshot.resolved.filter { resolved -> scopedSources.any { it.sourceId == resolved.source.id } }
+                .map { it.source to it.resolvedVersion },
+        )
+        val downloadUrl = target.requiredVersion?.let { supportedApp?.downloadUrl(it) }
+            ?: supportedApp?.apkDownloadUrl ?: supportedApp?.experimentalDownloadUrl
 
         val (source, wrongPackageName) = discoverLocalApk(
             packageName = packageName,
@@ -311,6 +316,8 @@ class BatchPlanResolver(
                 chosenSourceName = effectiveChosenSource,
                 useMount = useMount,
                 downloadUrl = downloadUrl,
+                downloadApp = supportedApp,
+                downloadHeaders = downloadHeaders,
                 forceVersionMismatch = forceVersionMismatch,
                 state = BatchItemState.NO_PATCHES,
             )
@@ -328,6 +335,8 @@ class BatchPlanResolver(
                 chosenSourceName = effectiveChosenSource,
                 useMount = useMount,
                 downloadUrl = downloadUrl,
+                downloadApp = supportedApp,
+                downloadHeaders = downloadHeaders,
                 forceVersionMismatch = forceVersionMismatch,
                 state = BatchItemState.NEEDS_APK,
                 message = wrongPackageName,
@@ -339,15 +348,8 @@ class BatchPlanResolver(
         } else {
             VersionResolution(VersionStatus.UNKNOWN, null)
         }
-        val newerVersion = if (
-            versionResolution.status == VersionStatus.SUPPORTED &&
-            versionResolution.suggestedVersion != null &&
-            versionResolution.suggestedVersion != source.version
-        ) {
-            versionResolution.suggestedVersion
-        } else {
-            null
-        }
+        val newerVersion = (supportedApp?.recommendedVersion ?: versionResolution.suggestedVersion)
+            ?.takeIf { app.morphe.engine.util.isNewerVersion(it, source.version) }
         val versionBlocked = !forceVersionMismatch && (
             versionResolution.status == VersionStatus.UNSUPPORTED ||
                 versionResolution.status == VersionStatus.BUILD_UNSUPPORTED
@@ -396,6 +398,8 @@ class BatchPlanResolver(
             versionStatus = versionResolution.status,
             newerVersion = newerVersion,
             downloadUrl = downloadUrl,
+            downloadApp = supportedApp,
+            downloadHeaders = downloadHeaders,
             forceVersionMismatch = forceVersionMismatch,
             state = state,
         )

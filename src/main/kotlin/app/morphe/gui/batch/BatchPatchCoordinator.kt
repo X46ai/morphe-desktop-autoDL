@@ -418,6 +418,26 @@ class BatchPatchCoordinator(
         return true
     }
 
+    suspend fun downloadAndAttach(
+        item: BatchPatchItem,
+        simple: Boolean,
+        onProgress: (Long, Long?) -> Unit,
+        onSource: (String, app.morphe.engine.DownloadSourceState) -> Unit,
+    ) {
+        val supported = requireNotNull(item.downloadApp)
+        check(_state.value?.phase == BatchPhase.PREFLIGHT && _state.value?.items?.contains(item) == true)
+        withItemBusy(item.id) {
+            val file = app.morphe.engine.RecommendedApkDownloader.download(
+                app = supported, version = item.downloadVersion, originalUrl = item.downloadUrl,
+                patchSourceHeaders = item.downloadHeaders, onProgress = onProgress, onSource = onSource,
+            )
+            val updated = resolver.reattach(item, file, simple)
+            check(updated.source?.file == file && updated.state != BatchItemState.VERSION_MISMATCH)
+            check(_state.value?.phase == BatchPhase.PREFLIGHT && _state.value?.items?.contains(item) == true)
+            replaceItem(updated.copy(target = updated.target.copy(initialApkPath = file.absolutePath)))
+        }
+    }
+
     /** Attaches [file] as the APK source for [packageName] and re-resolves it. */
     fun attachApk(packageName: String, file: File, isSimpleMode: Boolean) {
         scope.launch {
@@ -593,7 +613,7 @@ class BatchPatchCoordinator(
     /** Starts sequential patching for all [BatchItemState.READY] items in the queue. */
     fun start(isSimpleMode: Boolean) {
         val current = _state.value ?: return
-        if (current.phase != BatchPhase.PREFLIGHT || current.runnable.isEmpty()) return
+        if (current.phase != BatchPhase.PREFLIGHT || current.busyItemIds.isNotEmpty() || current.runnable.isEmpty()) return
         if (runJob?.isActive == true) return
 
         // A started queue is no longer a kept pending queue on disk.
@@ -1145,4 +1165,16 @@ class BatchPatchCoordinator(
         _savedQueue.value = toSave
         configRepository.setSavedBatchQueue(toSave)
     }
+}
+
+/** Finish each verification and attachment before contacting the next provider. */
+internal suspend fun prepareBatchDownloads(
+    items: List<BatchPatchItem>,
+    attach: suspend (BatchPatchItem) -> Unit,
+    onComplete: () -> Unit,
+) {
+    for (item in items) {
+        if (item.needsDownload) attach(item)
+    }
+    onComplete()
 }

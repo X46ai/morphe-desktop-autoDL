@@ -65,7 +65,7 @@ class OriginalApkStore(
 
     /**
      * Output base directory for a stored [inputApk], reusing the previous run's output folder
-     * (or `user.home`) instead of writing into this store. Returns null if [inputApk] isn't stored.
+     * (or the APK folder) as the default. Returns null if [inputApk] isn't stored.
      */
     suspend fun outputBaseFor(inputApk: File): File? {
         if (!contains(inputApk)) return null
@@ -74,7 +74,8 @@ class OriginalApkStore(
         return patchedApps.getAll()
             .firstOrNull { File(it.inputApkPath).canonicalFile == kept }
             ?.let { File(it.outputApkPath).parentFile?.parentFile }
-            ?: File(System.getProperty("user.home"))
+            ?.takeUnless { it.absoluteFile == File(System.getProperty("user.home")).absoluteFile }
+            ?: inputApk.absoluteFile.parentFile
     }
 
     /** Deletes [file] if it is a kept original, leaving any file outside the store alone. */

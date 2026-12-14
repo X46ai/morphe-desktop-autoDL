@@ -38,6 +38,8 @@ internal fun BatchBottomBar(
     state: BatchRunState,
     canInstallOnDevice: Boolean,
     onClose: () -> Unit,
+    downloadAll: Boolean,
+    onDownloadAll: (Boolean) -> Unit,
     onStart: () -> Unit,
     onInstallAll: () -> Unit,
     onDone: () -> Unit,
@@ -69,13 +71,16 @@ internal fun BatchBottomBar(
                     onClick = onClose,
                 )
                 Spacer(Modifier.weight(1f))
-                val readyCount = state.runnable.size
+                val idle = state.busyItemIds.isEmpty()
+                androidx.compose.material3.Checkbox(checked = downloadAll, onCheckedChange = onDownloadAll, enabled = idle)
+                Text(stringResource(Res.string.batch_download_all_updates), style = MorpheTheme.typography.labelMedium)
+                val readyCount = state.items.count { it.state.isRunnable || (downloadAll && it.needsDownload) }
                 MorpheButton(
                     label = stringResource(Res.string.batch_patch_action_start, readyCount),
                     icon = MorpheIcons.PlayArrow,
                     variant = MorpheButtonVariant.FILLED,
                     size = MorpheButtonSize.LARGE,
-                    enabled = readyCount > 0,
+                    enabled = idle && readyCount > 0,
                     onClick = onStart,
                 )
             }

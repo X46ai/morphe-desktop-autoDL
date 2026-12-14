@@ -150,6 +150,8 @@ data class BatchPatchItem(
     val versionStatus: VersionStatus = VersionStatus.UNKNOWN,
     val newerVersion: String? = null,
     val downloadUrl: String? = null,
+    val downloadApp: app.morphe.engine.model.SupportedApp? = null,
+    val downloadHeaders: app.morphe.engine.util.PatchSourceHeaders? = null,
     val forceVersionMismatch: Boolean = false,
     val state: BatchItemState = BatchItemState.NEEDS_APK,
     val restoreState: BatchItemState? = null,
@@ -165,6 +167,16 @@ data class BatchPatchItem(
     val id: String get() = target.id
     val packageName: String get() = target.packageName
     val version: String? get() = source?.version
+    val downloadVersion: String? get() = target.requiredVersion ?: newerVersion
+        ?: downloadApp?.recommendedVersion ?: downloadApp?.experimentalVersions?.firstOrNull()
+    val needsDownload: Boolean get() = downloadApp != null && when (state) {
+        BatchItemState.NEEDS_APK, BatchItemState.VERSION_MISMATCH -> true
+        BatchItemState.READY, BatchItemState.NO_SELECTION ->
+            newerVersion != null || source?.file?.isFile == false ||
+                (target.requiredVersion != null && target.requiredVersion != version)
+        else -> false
+    }
+
     val patchCount: Int get() = enabledPatchNames.size
     val experimentalVersion: Boolean get() = versionStatus == VersionStatus.EXPERIMENTAL
 

@@ -795,7 +795,7 @@ class HomeViewModel(
 
     /** Computes patch and app-version freshness for [record] against current sources. */
     fun recallUpdateInfo(record: PatchedAppRecord): RecallUpdateInfo =
-        recallUpdateInfo(record, _uiState.value.supportedApps)
+        recallUpdateInfo(record, latestResolvedApps ?: _uiState.value.supportedApps)
 
     /** Precomputes update info for all patched records. */
     private fun buildUpdateInfoMap(apps: List<SupportedApp>): Map<String, RecallUpdateInfo> =
@@ -851,11 +851,11 @@ class HomeViewModel(
             .map { snap ->
                 val matchingSrc = allSources.firstOrNull { it.id == snap.sourceId }
                 val cleanName = matchingSrc?.name ?: PatchSourceNaming.sanitize(snap.sourceName, allSources)
-                val latest = latestBySource[cleanName] ?: latestBySource[snap.sourceName]
+                val latest = latestBySource[snap.sourceId] ?: latestBySource[cleanName] ?: latestBySource[snap.sourceName]
                 RecallUpdateInfo.SourceUpdate(
                     name = cleanName,
                     usedVersion = snap.version,
-                    resolvedVersion = resolvedBySource[cleanName] ?: resolvedBySource[snap.sourceName],
+                    resolvedVersion = resolvedBySource[snap.sourceId] ?: resolvedBySource[cleanName] ?: resolvedBySource[snap.sourceName],
                     latestAvailableVersion = latest,
                     outdated = isNewerVersion(latest, snap.version),
                     hasRelevantChanges = cleanName in changedSources || snap.sourceName in changedSources,
@@ -925,14 +925,17 @@ class HomeViewModel(
     private fun resolvedVersionBySource(): Map<String, String?> =
         cachedSourcesResult?.resolved
             ?.filter { it.patchFile != null }
-            ?.associate { it.source.name to it.resolvedVersion }
+            ?.flatMap { listOf(it.source.id to it.resolvedVersion, it.source.name to it.resolvedVersion) }?.toMap()
             ?: emptyMap()
 
     /** Maps source names to their newest available versions. */
     private fun latestAvailableBySource(): Map<String, String?> =
         cachedSourcesResult?.resolved
             ?.filter { it.patchFile != null }
-            ?.associate { it.source.name to (it.latestAvailableVersion ?: it.resolvedVersion) }
+            ?.flatMap {
+                val latest = newestSourceVersion(it.resolvedVersion, it.latestAvailableVersion)
+                listOf(it.source.id to latest, it.source.name to latest)
+            }?.toMap()
             ?: emptyMap()
 
     private suspend fun computePatchedStates(
@@ -1206,18 +1209,24 @@ class HomeViewModel(
         app: SupportedApp,
         latestBySource: Map<String, String?>,
     ): Set<String> {
-        val resolvedByName = cachedSourcesResult?.resolved?.associateBy { it.source.name }.orEmpty()
+        val sources = cachedSourcesResult?.resolved.orEmpty()
         val names = appNameCandidates(app)
         return buildSet {
-            for ((_, sourceName, version) in record.sourcesSnapshot) {
-                val latest = latestBySource[sourceName] ?: continue
+            for ((sourceId, sourceName, version) in record.sourcesSnapshot) {
+                if (record.patchSelectionByBundle[sourceName]?.isEmpty() == true) continue
+                val latest = latestBySource[sourceId] ?: latestBySource[sourceName] ?: continue
                 if (!isNewerVersion(latest, version)) continue
 
-                val resolved = resolvedByName[sourceName]
+                val resolved = sources.firstOrNull { it.source.id == sourceId }
+                    ?: sources.firstOrNull { it.source.name == sourceName }
                 if (resolved == null) { add(sourceName); continue }
                 val prerelease = resolved.channel == PatchResolver.Channel.PRERELEASE
                 val entries = changelogRepository.entriesFor(resolved.source, prerelease)
-                if (entries == null) { add(sourceName); continue }
+                if (entries.isNullOrEmpty() || ChangelogParser.findVersion(entries, latest) == null ||
+                    ChangelogParser.entriesNewerThan(entries, version).none { it.scopedBullets.isNotEmpty() }) {
+                    add(sourceName)
+                    continue
+                }
                 if (names.isEmpty()) { add(sourceName); continue }
 
                 if (ChangelogParser.hasChangesFor(entries, version, names)) {
@@ -1637,6 +1646,7 @@ class HomeViewModel(
     // coroutines can run synchronously up to their first suspension, so this block must
     // stay below every property they touch.
     init {
+        viewModelScope.launch(Dispatchers.IO) { ApkRegistry.shared.reconcile() }
         viewModelScope.launch {
             val config = configRepository.loadConfig()
             val info = updateCheckRepository.getUpdateInfo()
@@ -1673,7 +1683,15 @@ class HomeViewModel(
                         val pkg = record.packageName
                         val app = apps[pkg] ?: return@mapNotNull null
                         pkg to fileState(record, app)
-                    }.toMap() to buildUpdateInfoMap(catalog)
+                    }.toMap() to snapshot.patchedRecords.associate { record ->
+                        val pkg = record.packageName
+                        val prior = snapshot.updateInfoByPackage[pkg]
+                        val app = catalog.firstOrNull { it.packageName == pkg }
+                        // A file event cannot change which patch releases are available.
+                        pkg to if (prior == null) recallUpdateInfo(record, catalog)
+                        else if (app == null || updateBaseline(record, app) == prior.appUsedVersion) prior
+                        else recallUpdateInfo(record, catalog).copy(sources = prior.sources, patchesChanged = prior.patchesChanged)
+                    }
                 }
                 _uiState.update { current ->
                     if (revised.isEmpty() || current.patchedStates !== snapshot.patchedStates ||
@@ -1757,6 +1775,9 @@ sealed interface BundleChoice {
 
     data class LocalFile(val path: String) : BundleChoice
 }
+
+internal fun newestSourceVersion(resolved: String?, available: String?): String? =
+    if (available == null || isNewerVersion(resolved, available)) resolved else available
 
 /** Determines the suggested app version to target, preferring newer stable releases. */
 internal fun suggestedAppVersion(

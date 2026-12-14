@@ -151,11 +151,18 @@ class OriginalApkStoreTest {
     }
 
     @Test
-    fun `output base for a kept original no record points at is the home folder`() = runBlocking {
+    fun `output base for a kept original no record points at is the APK folder`() = runBlocking {
         val kept = store.save(apk("app.apk"), "com.app", "1.0")!!
         patchedApps.upsert(record(inputApk = apk("other.apk"), outputApk = File(downloads, "App/App-1.0.apk")))
 
-        assertEquals(File(System.getProperty("user.home")), store.outputBaseFor(kept))
+        assertEquals(storeDir.absoluteFile, store.outputBaseFor(kept))
+    }
+
+    @Test
+    fun `an old home fallback does not keep sending outputs to home`() = runBlocking {
+        val kept = store.save(apk("app.apk"), "com.app", "1.0")!!
+        patchedApps.upsert(record(kept, File(System.getProperty("user.home"), "App/App-1.0.apk")))
+        assertEquals(storeDir.absoluteFile, store.outputBaseFor(kept))
     }
 
     @Test

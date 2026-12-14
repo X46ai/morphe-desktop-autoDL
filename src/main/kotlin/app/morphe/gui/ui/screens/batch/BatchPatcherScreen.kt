@@ -53,12 +53,14 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import app.morphe.engine.apk.BundleFormats
-import app.morphe.engine.util.DownloadUrlResolver.openUrlAndFollowRedirects
+import app.morphe.gui.ui.screens.home.components.ApkDownloadCard
+import app.morphe.gui.ui.screens.home.components.ApkDownloadStatus
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.CancellationException
 import app.morphe.gui.BatchPatcherScreenRoute
 import app.morphe.gui.LocalAdbPreference
 import app.morphe.gui.LocalModeState
@@ -72,6 +74,7 @@ import app.morphe.gui.batch.BatchPhase
 import app.morphe.gui.batch.BatchPlanningProgress
 import app.morphe.gui.batch.BatchPlanningStage
 import app.morphe.gui.batch.BatchRunState
+import app.morphe.gui.batch.prepareBatchDownloads
 import app.morphe.gui.navigateComplex
 import app.morphe.gui.ui.components.MorpheBanner
 import app.morphe.gui.ui.components.MorpheBannerProgressRing
@@ -123,7 +126,6 @@ fun BatchPatcherScreen() {
     val modeState = LocalModeState.current
     val adbPreference = LocalAdbPreference.current
     val patchingCompletedState = LocalPatchingCompleted.current
-    val uriHandler = LocalUriHandler.current
     val scope = rememberCoroutineScope()
 
     val state by coordinator.state.collectAsState()
@@ -149,6 +151,43 @@ fun BatchPatcherScreen() {
         lastState = state
     }
     val displayState = state ?: lastState.takeIf { isLeaving }
+
+    var downloadAll by remember { mutableStateOf(false) }
+    var downloadJob by remember { mutableStateOf<Job?>(null) }
+    var downloading by remember { mutableStateOf<ApkDownloadStatus?>(null) }
+
+    fun prepare(items: List<BatchPatchItem>, startAfter: Boolean) {
+        if (downloadJob?.isActive == true || state?.busyItemIds?.isNotEmpty() == true) return
+        downloadJob = scope.launch {
+            try {
+                prepareBatchDownloads(items, attach = { item ->
+                    val status = ApkDownloadStatus(requireNotNull(item.downloadApp), item.downloadVersion)
+                    downloading = status
+                    coordinator.downloadAndAttach(item, isSimpleMode,
+                        onProgress = { received, total -> scope.launch {
+                            status.received = received
+                            status.total = total
+                        } },
+                        onSource = { name, value -> scope.launch { status.sourceChanged(name, value) } },
+                    )
+                }) {
+                    if (startAfter) coordinator.start(isSimpleMode)
+                }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                snackbarError = "${downloading?.app?.displayName}: ${error.message}"
+            } finally {
+                downloading = null
+            }
+        }
+    }
+
+    downloading?.let { status ->
+        androidx.compose.ui.window.Dialog(onDismissRequest = { downloadJob?.cancel() }) {
+            ApkDownloadCard(status) { downloadJob?.cancel() }
+        }
+    }
 
     fun leaveScreen() {
         if (isLeaving) return
@@ -309,11 +348,7 @@ fun BatchPatcherScreen() {
                                 selectedDevice = selectedReadyDevice,
                                 onPolicyChange = coordinator::setPolicy,
                                 onAttachApk = ::attachApkForItem,
-                                onDownloadApk = { item ->
-                                    item.downloadUrl?.let { url ->
-                                        openUrlAndFollowRedirects(url = url, handleResolvedUrl = uriHandler::openUri)
-                                    }
-                                },
+                                onDownloadApk = { item -> prepare(listOf(item), false) },
                                 onEditPatches = ::openEditPatches,
                                 onChooseSource = { item -> sourcePickerItem = item },
                                 onToggleMount = { item ->
@@ -343,7 +378,12 @@ fun BatchPatcherScreen() {
                             state = displayState,
                             canInstallOnDevice = canInstallOnDevice,
                             onClose = ::handleBackOrClose,
-                            onStart = { coordinator.start(isSimpleMode) },
+                            downloadAll = downloadAll,
+                            onDownloadAll = { downloadAll = it },
+                            onStart = {
+                                if (downloadAll) prepare(displayState.items, true)
+                                else coordinator.start(isSimpleMode)
+                            },
                             onInstallAll = { coordinator.installAll() },
                             onDone = ::clearAndLeave,
                         )

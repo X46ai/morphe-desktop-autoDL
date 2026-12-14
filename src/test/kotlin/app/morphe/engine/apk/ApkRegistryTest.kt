@@ -1,6 +1,9 @@
 package app.morphe.engine.apk
 
 import app.morphe.engine.model.PatchedAppRecord
+import app.morphe.engine.util.FileChecksum
+import app.morphe.engine.RecommendedApkDownloader
+import app.morphe.gui.ui.screens.home.newestSourceVersion
 import app.morphe.gui.batch.registeredBatchInput
 import app.morphe.gui.ui.screens.home.fileState
 import app.morphe.gui.ui.screens.home.components.statusBadges
@@ -155,6 +158,59 @@ class ApkRegistryTest {
         assertEquals(PatchedAppState.APP_UPDATE, state(true, false))
         assertEquals(PatchedAppState.PATCHED_WITH_UPDATES, state(false, true))
         assertEquals(PatchedAppState.BOTH_UPDATES, state(true, true))
+    }
+
+    @Test fun downloaderReusesVerifiedManualInputButRejectsWrongBuildAndOutput() {
+        val manual = apk("manual.apk", "2.0")
+        registry.inspect(manual)
+        registry.inspect(apk("wrong-build.apk", "2.0", code = 123))
+        fun select(output: String?) = RecommendedApkDownloader.verifiedCache(registry, app, "2.0", output)?.file
+        assertEquals(manual, select(null))
+        assertNull(select(manual.path))
+        registry.register(registry.cached(manual)!!, output = true)
+        assertNull(select(null))
+    }
+
+    @Test fun startupPrunesDeletedFilesAndBackfillsLegacyChecksums() {
+        val missing = download("1.0")
+        val kept = apk("manual.apk", "2.0")
+        registry.inspect(kept)
+        val hash = FileChecksum.sha256(kept)
+        assertTrue(index.readText().contains(hash))
+        index.writeText(index.readText().replace(""$hash"", "null"))
+        missing.delete()
+        ApkRegistry(index).reconcile()
+        val restored = ApkRegistry(index)
+        assertFalse(restored.known(missing))
+        assertTrue(index.readText().contains(hash))
+        assertEquals(listOf(kept), restored.downloads(pkg, "v2.0"))
+        assertTrue(restored.integrityMatches(kept))
+    }
+
+    @Test fun changedContentsWithUnchangedTimestampAreNotTrustedOrDeleted() {
+        val old = download("1.0")
+        val stamp = old.lastModified()
+        old.writeBytes(old.readBytes().also { it[0] = 0 })
+        assertTrue(old.setLastModified(stamp))
+        assertFalse(registry.integrityMatches(old))
+        registry.retainOriginals(dir, pkg, history(download("2.0")))
+        assertTrue(old.exists())
+    }
+
+    @Test fun cleanupHandlesBothDownloadNamingSchemes() {
+        val old = download("1.0")
+        val next = apk("$pkg-2.0-42-arm64.apk", "2.0")
+        registry.register(ApkInspector.inspect(next)!!, downloadSource = "Test")
+        registry.retainOriginals(dir, pkg, history(next), previous = history(old))
+        assertFalse(old.exists())
+        registry.retainOriginals(dir, pkg, history(download("3.0")), previous = history(next))
+        assertFalse(next.exists())
+    }
+
+    @Test fun staleRemoteMetadataCannotHideAnAlreadyLoadedPatchRelease() {
+        assertEquals("2.0", newestSourceVersion("2.0", "1.0"))
+        assertEquals("2.0", newestSourceVersion("1.0", "2.0"))
+        assertEquals("2.0", newestSourceVersion("2.0", null))
     }
 
     private fun download(version: String): File {

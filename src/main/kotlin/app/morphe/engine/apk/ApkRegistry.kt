@@ -6,6 +6,7 @@ import app.morphe.engine.model.SupportedApp
 import app.morphe.engine.model.VersionStatus
 import app.morphe.engine.patches.resolveVersionStatus
 import app.morphe.engine.util.Logger
+import app.morphe.engine.util.FileChecksum
 import app.morphe.patcher.patch.compareVersions
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -25,6 +26,7 @@ class ApkRegistry(private val index: File) {
         val label: String?, val abis: Set<String>, val bundle: Boolean,
         val downloadSource: String? = null,
         val storedCopy: Boolean = false,
+        val sha256: String? = null,
     ) {
         fun matches(file: File) = file.isFile && size == file.length() && modified == file.lastModified()
         fun result() = ApkInspectionResult(File(path), pkg, version, code, sdk, label, abis, bundle)
@@ -43,22 +45,56 @@ class ApkRegistry(private val index: File) {
     private val revision = MutableStateFlow(0L)
     val changes = revision.asStateFlow()
 
-    @Synchronized
+    /** Check known paths only. Legacy entries get a checksum once. */
+    fun reconcile() {
+        val legacy = synchronized(this) {
+            if (entries.values.removeAll { Files.notExists(File(it.path).toPath()) }) persist()
+            entries.values.filter { it.sha256 == null && it.matches(File(it.path)) }
+        }
+        // Streaming large APKs must not block UI lookups or concurrent registrations.
+        val hashes = legacy.mapNotNull { entry ->
+            FileChecksum.fingerprintOrNull(entry.path).first?.let { entry to it }
+        }
+        synchronized(this) {
+            var changed = false
+            for ((entry, hash) in hashes) {
+                if (entries[entry.path] != entry || !entry.matches(File(entry.path))) continue
+                entries[entry.path] = entry.copy(sha256 = hash)
+                changed = true
+            }
+            if (changed) persist()
+        }
+    }
+
     fun register(
         info: ApkInspectionResult,
         output: Boolean = false,
         downloadSource: String? = null,
         storedCopy: Boolean = false,
+        sha256: String? = null,
     ) {
         val file = info.file.absoluteFile.normalize()
         if (!file.isFile || info.packageName.isBlank()) return
+        val length = file.length()
+        val modified = file.lastModified()
+        val hash = sha256 ?: FileChecksum.fingerprintOrNull(file.path).first
+        if (!file.isFile || file.length() != length || file.lastModified() != modified) return
+        synchronized(this) {
+            saveEntry(info, file, output, downloadSource, storedCopy, hash)
+        }
+    }
+
+    private fun saveEntry(
+        info: ApkInspectionResult, file: File, output: Boolean, downloadSource: String?,
+        storedCopy: Boolean, hash: String?,
+    ) {
         val old = entries[file.path]
         val entry = Entry(file.path, file.length(), file.lastModified(),
             output || (old?.output == true && old.matches(file)),
             info.packageName, info.versionName, info.versionCode, info.minSdkVersion,
             info.applicationLabel, info.architectures, info.isBundle,
             if (output) null else downloadSource ?: old?.takeIf { it.matches(file) }?.downloadSource,
-            storedCopy || (old?.storedCopy == true && old.matches(file)))
+            storedCopy || (old?.storedCopy == true && old.matches(file)), hash)
         if (entry == old) return
         entries.remove(file.path)
         entries[file.path] = entry
@@ -96,14 +132,17 @@ class ApkRegistry(private val index: File) {
             entry.pkg == pkg && !entry.output && file.parentFile == root &&
                 entry.path != history?.outputApkPath && entry.path != previous?.outputApkPath &&
                 !Files.isSymbolicLink(file.toPath()) && entry.matches(file) &&
-                ((entry.downloadSource != null && file.name.startsWith("download-$pkg-")) ||
+                ((entry.downloadSource != null && (file.name.startsWith("download-$pkg-") || file.name.startsWith("$pkg-"))) ||
                     (file.name.startsWith("$pkg-") && (entry.storedCopy || file == previousInput)))
         }
         // Never discard a working download if the replacement was not indexed successfully.
         if (selected != null && managed.none { it.path == selected.path && it.downloadSource != null }) return
+        val patchedVersion = patchedInput?.let { entries[it.path] }?.takeIf {
+            it.pkg == pkg && it.matches(File(it.path))
+        }?.version ?: history?.apkVersion
         val pending = selected?.takeUnless { it == patchedInput }?.path ?: managed.asSequence()
             .filter { it.downloadSource != null && it.path != patchedInput?.path }
-            .filter { !it.version.isNullOrBlank() && history != null && compareVersions(it.version, history.apkVersion) > 0 }
+            .filter { !it.version.isNullOrBlank() && patchedVersion != null && compareVersions(it.version, patchedVersion) > 0 }
             .maxWithOrNull { a, b -> compareVersions(a.version!!, b.version!!).takeIf { it != 0 }
                 ?: a.modified.compareTo(b.modified) }?.path
 
@@ -112,6 +151,7 @@ class ApkRegistry(private val index: File) {
             if (entry.path == pending || entry.path == patchedInput?.path) continue
             val file = File(entry.path)
             if (!entry.matches(file)) continue
+            if (entry.sha256 == null || FileChecksum.fingerprintOrNull(entry.path).first != entry.sha256) continue
             if (file.delete()) {
                 entries.remove(entry.path)
                 changed = true
@@ -126,10 +166,15 @@ class ApkRegistry(private val index: File) {
 
     @Synchronized
     fun downloads(pkg: String, version: String): List<File> = entries.values.asSequence()
-        .filter { !it.output && it.pkg == pkg && it.downloadSource != null &&
-            it.version?.removePrefix("v") == version.removePrefix("v") }
+        .filter { !it.output && it.pkg == pkg &&
+            DownloadArchiveInspector.normalizeVersion(it.version) == DownloadArchiveInspector.normalizeVersion(version) }
         .mapNotNull { entry -> File(entry.path).takeIf(entry::matches) }
         .sortedByDescending(File::lastModified).toList()
+
+    fun integrityMatches(file: File): Boolean {
+        val entry = synchronized(this) { entries[file.absoluteFile.normalize().path] } ?: return false
+        return entry.matches(file) && (entry.sha256 == null || FileChecksum.fingerprintOrNull(file.path).first == entry.sha256)
+    }
 
     @Synchronized
     fun known(file: File) = entries.containsKey(file.absoluteFile.normalize().path)
