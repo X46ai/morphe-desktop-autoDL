@@ -40,8 +40,7 @@ class OriginalApkStore(
 
     /**
      * Copies [apk] into the store for [packageName] and [version], returning the stored file or null
-     * if [apk] is already in the store. Replaces any previous entry for that package only after the
-     * copy succeeds.
+     * if [apk] is already in the store. Retention runs after the patch history is committed.
      */
     fun save(apk: File, packageName: String, version: String): File? {
         if (contains(apk)) return null
@@ -61,8 +60,6 @@ class OriginalApkStore(
             throw e
         }
 
-        // Also drops what an interrupted earlier save of the app left behind
-        dir.listFiles { file -> file.name.startsWith(prefix) && file != target }?.forEach { it.delete() }
         return target
     }
 

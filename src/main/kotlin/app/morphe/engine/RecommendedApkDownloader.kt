@@ -129,7 +129,10 @@ object RecommendedApkDownloader {
             return Validated(kind, metadata)
         }
 
-        fun selected(file: File): File {
+        suspend fun selected(file: File): File {
+            // Architecture fallbacks must survive until the final candidate is known.
+            val history = PatchedAppStore.shared.get(pkg)
+            ApkRegistry.shared.retainOriginals(destination, pkg, history, selectedDownload = file)
             DownloadProvenance.read(file)?.let { sourceState(it, DownloadSourceState.SELECTED) }
             status("Selected architecture: ${selection.architectureOf(file).label} (${file.name})")
             return file

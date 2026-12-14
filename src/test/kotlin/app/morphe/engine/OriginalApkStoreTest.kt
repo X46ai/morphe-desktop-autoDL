@@ -62,12 +62,12 @@ class OriginalApkStoreTest {
     }
 
     @Test
-    fun `save replaces the kept copy of another version of the same app`() {
+    fun `save preserves rollback until patch history is committed`() {
         store.save(apk("old.apk", "old"), "com.app", "1.0")
 
         store.save(apk("new.apk", "new"), "com.app", "2.0")
 
-        assertEquals(listOf("com.app-2.0.apk"), keptNames())
+        assertEquals(listOf("com.app-1.0.apk", "com.app-2.0.apk"), keptNames())
     }
 
     @Test
@@ -78,7 +78,7 @@ class OriginalApkStoreTest {
         store.save(apk("c.apk"), "com.app", "1.0")
         store.save(apk("d.apk"), "com.app", "2.0")
 
-        assertEquals(listOf("com.app-2.0.apk", "com.app.extra-1.0.apk", "com.app_extra-1.0.apk"), keptNames())
+        assertEquals(listOf("com.app-1.0.apk", "com.app-2.0.apk", "com.app.extra-1.0.apk", "com.app_extra-1.0.apk"), keptNames())
     }
 
     @Test

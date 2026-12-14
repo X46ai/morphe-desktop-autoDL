@@ -696,7 +696,7 @@ object PatchEngine {
                             }
                         }
                         keptOriginalApk?.let { kept ->
-                            ApkRegistry.shared.cached(config.inputApk)?.let { ApkRegistry.shared.register(it.copy(file = kept)) }
+                            ApkRegistry.shared.cached(config.inputApk)?.let { ApkRegistry.shared.register(it.copy(file = kept), storedCopy = true) }
                         }
                         val record = PatchedAppRecord(
                             packageName = originalPkg,
@@ -717,8 +717,14 @@ object PatchEngine {
                             patchedAt = System.currentTimeMillis(),
                             patchedWithMorpheVersion = UpdateChecker.currentVersion() ?: "unknown",
                         )
+                        val previous = PatchedAppStore.shared.get(originalPkg)
                         PatchedAppStore.shared.upsert(record)
                         historyRecord = record
+                        if (failedPatches.isEmpty() && PatchedAppStore.shared.get(originalPkg) == record) {
+                            ApkRegistry.shared.retainOriginals(
+                                MorpheData.originalApksDir, originalPkg, record, previous = previous,
+                            )
+                        }
                     } catch (e: CancellationException) {
                         throw e
                     } catch (e: Exception) {

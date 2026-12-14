@@ -156,4 +156,64 @@ class ApkRegistryTest {
         assertEquals(PatchedAppState.PATCHED_WITH_UPDATES, state(false, true))
         assertEquals(PatchedAppState.BOTH_UPDATES, state(true, true))
     }
+
+    private fun download(version: String): File {
+        val file = apk("download-$pkg-$version-42-arm64.apk", version)
+        registry.register(assertNotNull(ApkInspector.inspect(file)), downloadSource = "Test")
+        return file
+    }
+
+    private fun history(file: File) = PatchedAppRecord(
+        pkg, displayName = "Test", apkVersion = registry.cached(file)!!.versionName!!,
+        inputApkPath = file.path, outputApkPath = File(dir, "patched.apk").path,
+        patchedAt = 1, patchedWithMorpheVersion = "test",
+    )
+
+    @Test fun keepsRollbackAndSelectedDownloadUntilSuccessfulPatch() {
+        val first = download("1.0")
+        val patched = history(first)
+        val second = download("2.0")
+        registry.retainOriginals(dir, pkg, patched, second)
+        val third = download("3.0")
+        registry.retainOriginals(dir, pkg, patched, third)
+        assertTrue(first.exists())
+        assertFalse(second.exists())
+        assertFalse(ApkRegistry(index).known(second))
+        assertTrue(third.exists())
+        registry.retainOriginals(dir, pkg, patched, first)
+        assertTrue(third.exists())
+        registry.retainOriginals(dir, pkg, history(third), previous = patched)
+        assertFalse(first.exists())
+        assertTrue(third.exists())
+        assertEquals("Test", ApkRegistry(index).downloadSource(third))
+    }
+
+    @Test fun invalidReplacementAndManualFilesAreProtected() {
+        val first = download("1.0")
+        val next = download("2.0")
+        registry.retainOriginals(dir, pkg, history(first), File(dir, "invalid.apk"))
+        assertTrue(first.exists() && next.exists())
+        val manual = apk("manual.apk", "1.1")
+        registry.inspect(manual)
+        val modified = download("1.2")
+        modified.appendText("externally changed")
+        val outside = File(dir, "outside").apply { mkdir() }
+        val external = download("1.3").copyTo(File(outside, "download-$pkg-1.3.apk"))
+        registry.register(ApkInspector.inspect(external)!!, downloadSource = "Test")
+        val other = apk("download-other.app-1.apk", "1", id = "other.app")
+        registry.register(ApkInspector.inspect(other)!!, downloadSource = "Test")
+        registry.retainOriginals(dir, pkg, history(next))
+        assertTrue(listOf(manual, modified, external, other, next).all { it.exists() })
+    }
+
+    @Test fun patchingAnOlderVersionKeepsANewerDownload() {
+        val old = apk("$pkg-1.0.apk", "1.0")
+        registry.register(ApkInspector.inspect(old)!!, storedCopy = true)
+        val newer = download("3.0")
+        registry.retainOriginals(dir, pkg, history(old))
+        assertTrue(newer.exists() && old.exists())
+        registry.retainOriginals(dir, pkg, history(newer), previous = history(old))
+        assertFalse(old.exists())
+        assertTrue(newer.exists())
+    }
 }

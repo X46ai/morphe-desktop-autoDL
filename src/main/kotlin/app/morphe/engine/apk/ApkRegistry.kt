@@ -1,6 +1,7 @@
 package app.morphe.engine.apk
 
 import app.morphe.engine.MorpheData
+import app.morphe.engine.model.PatchedAppRecord
 import app.morphe.engine.model.SupportedApp
 import app.morphe.engine.model.VersionStatus
 import app.morphe.engine.patches.resolveVersionStatus
@@ -23,6 +24,7 @@ class ApkRegistry(private val index: File) {
         val pkg: String, val version: String?, val code: Int?, val sdk: Int?,
         val label: String?, val abis: Set<String>, val bundle: Boolean,
         val downloadSource: String? = null,
+        val storedCopy: Boolean = false,
     ) {
         fun matches(file: File) = file.isFile && size == file.length() && modified == file.lastModified()
         fun result() = ApkInspectionResult(File(path), pkg, version, code, sdk, label, abis, bundle)
@@ -42,7 +44,12 @@ class ApkRegistry(private val index: File) {
     val changes = revision.asStateFlow()
 
     @Synchronized
-    fun register(info: ApkInspectionResult, output: Boolean = false, downloadSource: String? = null) {
+    fun register(
+        info: ApkInspectionResult,
+        output: Boolean = false,
+        downloadSource: String? = null,
+        storedCopy: Boolean = false,
+    ) {
         val file = info.file.absoluteFile.normalize()
         if (!file.isFile || info.packageName.isBlank()) return
         val old = entries[file.path]
@@ -50,10 +57,15 @@ class ApkRegistry(private val index: File) {
             output || (old?.output == true && old.matches(file)),
             info.packageName, info.versionName, info.versionCode, info.minSdkVersion,
             info.applicationLabel, info.architectures, info.isBundle,
-            if (output) null else downloadSource ?: old?.takeIf { it.matches(file) }?.downloadSource)
+            if (output) null else downloadSource ?: old?.takeIf { it.matches(file) }?.downloadSource,
+            storedCopy || (old?.storedCopy == true && old.matches(file)))
         if (entry == old) return
         entries.remove(file.path)
         entries[file.path] = entry
+        persist()
+    }
+
+    private fun persist() {
         runCatching {
             index.parentFile.mkdirs()
             val temp = File(index.parentFile, index.name + ".tmp")
@@ -61,6 +73,51 @@ class ApkRegistry(private val index: File) {
             Files.move(temp.toPath(), index.toPath(), StandardCopyOption.REPLACE_EXISTING)
         }.onFailure { Logger.warn("Cannot persist APK index: ${it.message}") }
         revision.update { it + 1 }
+    }
+
+    /** Run only after final download selection or a durably recorded successful patch. */
+    @Synchronized
+    internal fun retainOriginals(
+        directory: File,
+        pkg: String,
+        history: PatchedAppRecord?,
+        selectedDownload: File? = null,
+        previous: PatchedAppRecord? = null,
+    ) {
+        require(history == null || history.packageName == pkg)
+        val root = directory.absoluteFile.normalize()
+        val patchedInput = history?.let { File(it.inputApkPath).absoluteFile.normalize() }
+        val selected = selectedDownload?.absoluteFile?.normalize()
+        val previousInput = previous?.takeIf { it.packageName == pkg }?.let { File(it.inputApkPath).absoluteFile.normalize() }
+        if (selected == null && (patchedInput == null || !patchedInput.isFile)) return
+
+        val managed = entries.values.filter { entry ->
+            val file = File(entry.path)
+            entry.pkg == pkg && !entry.output && file.parentFile == root &&
+                entry.path != history?.outputApkPath && entry.path != previous?.outputApkPath &&
+                !Files.isSymbolicLink(file.toPath()) && entry.matches(file) &&
+                ((entry.downloadSource != null && file.name.startsWith("download-$pkg-")) ||
+                    (file.name.startsWith("$pkg-") && (entry.storedCopy || file == previousInput)))
+        }
+        // Never discard a working download if the replacement was not indexed successfully.
+        if (selected != null && managed.none { it.path == selected.path && it.downloadSource != null }) return
+        val pending = selected?.takeUnless { it == patchedInput }?.path ?: managed.asSequence()
+            .filter { it.downloadSource != null && it.path != patchedInput?.path }
+            .filter { !it.version.isNullOrBlank() && history != null && compareVersions(it.version, history.apkVersion) > 0 }
+            .maxWithOrNull { a, b -> compareVersions(a.version!!, b.version!!).takeIf { it != 0 }
+                ?: a.modified.compareTo(b.modified) }?.path
+
+        var changed = false
+        for (entry in managed) {
+            if (entry.path == pending || entry.path == patchedInput?.path) continue
+            val file = File(entry.path)
+            if (!entry.matches(file)) continue
+            if (file.delete()) {
+                entries.remove(entry.path)
+                changed = true
+            } else Logger.warn("Could not remove obsolete original: ${file.name}")
+        }
+        if (changed) persist()
     }
 
     @Synchronized
