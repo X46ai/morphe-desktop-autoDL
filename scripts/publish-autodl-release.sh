@@ -29,7 +29,10 @@ if [[ -n $beta ]]; then
     last=$(sed -nE 's/^v[0-9]+\.[0-9]+\.[0-9]+-b([1-9][0-9]*)$/\1/p' <<< "$tags" | sort -n | tail -1)
     expected=$((${last:-0} + 1))
     [[ $beta == "$expected" ]] || { echo "Expected beta b$expected, got b$beta" >&2; exit 1; }
-    flags=(--prerelease)
+    # GitHub excludes prereleases from Latest. Keep beta builds discoverable until the first stable release.
+    if grep -Eq '^v[0-9]+[.][0-9]+[.][0-9]+$' <<< "$tags"; then
+        flags=(--prerelease)
+    fi
 fi
 asset_dir=$(mktemp -d)
 trap 'rm -rf -- "$asset_dir"' EXIT
