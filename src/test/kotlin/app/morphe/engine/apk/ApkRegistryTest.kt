@@ -177,7 +177,7 @@ class ApkRegistryTest {
         registry.inspect(kept)
         val hash = FileChecksum.sha256(kept)
         assertTrue(index.readText().contains(hash))
-        index.writeText(index.readText().replace(""$hash"", "null"))
+        index.writeText(index.readText().replace("\"$hash\"", "null"))
         missing.delete()
         ApkRegistry(index).reconcile()
         val restored = ApkRegistry(index)
