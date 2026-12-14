@@ -1,25 +1,64 @@
 <h1 align="center">Morphe Desktop Auto Downloader</h1>
 
-## About
+**Find a compatible Android APK, patch it on your computer, and keep it up to date.** autoDL is an unofficial fork of [Morphe Desktop](https://github.com/MorpheApp/morphe-desktop). It adds APK discovery, verified downloads and batch updates to the desktop patcher.
 
-This is an unofficial fork of [Morphe Desktop](https://github.com/MorpheApp/morphe-desktop), focused on automating APK discovery, downloading, version selection, and improving the overall patching experience.
+[Download the latest autoDL JAR](https://github.com/X46ai/morphe-desktop-autoDL/releases/latest) · [What's new in v0.4.0-alpha](https://github.com/X46ai/morphe-desktop-autoDL/releases/tag/v0.4.0-alpha) · [Report a problem](https://github.com/X46ai/morphe-desktop-autoDL/issues)
 
-The automated APK discovery and downloading functionality incorporates the approach used by [Morphe Download Helper](https://github.com/GeneralZyonix/morphe-download-helper), with additional modifications and integrations.
+## Updates now work from the Apps screen
+
+Open **All apps**. When updates are available, choose **View** to open the **Your apps** tab, or **Patch all** to review them in a batch. You can pin **Your apps** to open it at startup.
+
+| Status | What it means |
+| --- | --- |
+| App update available | Your patch sources support a newer app version. |
+| Patch update available | There are updated patches for your app. You can reuse a compatible APK. |
+| App & patch update available | Both the app and a patch bundle you used have newer versions. |
+| APK missing | A local file is missing. Any available update is shown alongside this status. |
+
+Open an app in **Your apps** and choose **Download update & patch** to use the newest supported stable APK and continue to patch selection. To keep an older supported version, select it under **Source APK** and choose **Patch source APK**.
+
+## First launch
+
+1. Install [Java 21 or newer](https://adoptium.net/temurin/releases/?version=21). Download the executable JAR from **Assets** in the [latest autoDL release](https://github.com/X46ai/morphe-desktop-autoDL/releases/latest).
+2. Put the JAR in a writable folder and double-click it. The first launch needs an internet connection to set up the desktop interface.
+3. In **All apps**, search for an app and click its name to expand the card. Choose a version as described below, or drag an APK you already have into the window.
+4. Review the selected patches and start patching. Save the result on your computer or install it on a connected Android device using ADB.
+
+## Left-click or right-click?
+
+| Where to click | Left-click | Right-click |
+| --- | --- | --- |
+| **All apps** → version button | Download and load that version into the APK card. | Open the original download link in your browser. |
+| **Your apps** → **Source APK** → version | Download, verify and select that version as the source APK. | Open the original download link in your browser. |
+| **Batch patching** → **Download APK** | Download, verify and select the APK for that row. | Open the original download link in your browser. |
+
+Right-click works when the patch source provides a link. If you download a file in your browser, drag it into autoDL or select it manually. A browser download is not selected automatically.
+
+## Update several apps at once
+
+1. Choose **Patch all** in the update banner. Review the queue and exclude any apps you want to leave alone.
+2. Select **Download all updates** next to **Start batch**. Leave it unchecked to patch only the apps that are ready with their selected files.
+3. Choose **Start batch**. autoDL reuses verified files and downloads missing updates one at a time before patching.
+4. Check the final summary. If a download or patch fails, the remaining apps continue. The summary identifies unsuccessful apps and explains why.
+
+## Downloads, storage and sources
+
+- **Version selection.** Choose a specific supported version or use **Latest Stable** when the source accepts any version. The download card shows the source, architecture and progress.
+- **APK checks.** autoDL checks the package, requested version, required build codes and CPU architecture. It checks split archives for missing dependencies and prefers ARM64 builds.
+- **Local files.** Downloads go to `original-apks` in the data folder, normally `morphe-data` beside the JAR. The readable `apk-index.json` tracks analyzed files, download sources and SHA-256 checksums. Startup removes missing entries without scanning your folders.
+- **Version retention.** autoDL keeps the last patched source and a verified replacement while you prepare an update. After a successful patch, it can remove older managed originals.
+- **Patch sources.** Use Simple mode for the recommended setup or Expert mode to choose sources and versions. Sources include GitHub, GitLab, Codeberg and local patch bundles. autoDL reuses source information during the session. Refresh a source manually to check again.
+
+### Updating autoDL itself
+
+Open **Settings → System → About** to see the Desktop and autoDL versions. From v0.3.0-alpha onward, the updater checks this fork's releases and verifies the downloaded JAR against the GitHub SHA-256 digest and embedded autoDL version. If you use an earlier alpha, download the latest autoDL JAR manually.
 
 > [!WARNING]
-> **Work in Progress — Experimental**
->
-> This project is currently under active development. Some features are incomplete, unstable, or may not work as intended. Use this software at your own risk.
-
-- Automatic APK discovery and downloading may not work for all applications, versions, or sources.
-- APKs may be downloaded from third-party sources.
-- Features and functionality may change without notice.
-- Bugs, unexpected behavior, and failed downloads are to be expected.
-- Always verify downloaded APKs before using or installing them.
+> **Experimental software.** APKs may come from third-party providers. Compatibility checks cannot establish that an APK is safe. Use sources you trust and verify files before installing them. Some versions may be unavailable.
 
 This fork is independently maintained and is not officially affiliated with or endorsed by the original Morphe project or Morphe Download Helper.
 
-Please report issues specific to this fork in this repository rather than in the upstream repositories. Include relevant console logs when reporting download issues.
+Please report fork-specific issues here. For download problems, include the app, requested version, source and relevant log lines. Remove tokens and personal information first.
 
 ### Credits
 
@@ -35,7 +74,7 @@ All modifications made by Morphe can be found in the Git history.
 
 
 ## Documentation
-Learn how to use Morphe Desktop by following the [documentation](/docs/documentation.md).
+See the [Morphe Desktop guide](docs/documentation.md) for patching, ADB and CLI usage. For autoDL builds, use the release link above.
 
 
 ## License
