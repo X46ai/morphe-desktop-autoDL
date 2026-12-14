@@ -150,7 +150,8 @@ object UpdateChecker {
                 ?.let { builder.header("Authorization", "Bearer $it") }
             val response = httpClient.send(builder.build(), HttpResponse.BodyHandlers.ofString())
             if (response.statusCode() != 200) return AppUpdateCheck.Failed
-            resolveRelease(response.body(), current, channel ?: ReleaseChannel.STABLE)
+            val defaultChannel = if (appTag.matchEntire(current)?.groups?.get(2) != null) ReleaseChannel.DEV else ReleaseChannel.STABLE
+            resolveRelease(response.body(), current, channel ?: defaultChannel)
         } catch (ex: Exception) {
             Logger.debug("Could not check for AutoMorphe update: $ex")
             AppUpdateCheck.Failed
