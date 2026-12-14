@@ -3,7 +3,12 @@ plugins {
 }
 
 repositories {
-    mavenCentral()
+    // Hosted runners share IPs and can hit Maven Central rate limits.
+    if (System.getenv("GITHUB_ACTIONS") == "true") {
+        maven("https://maven-central.storage-download.googleapis.com/maven2/")
+    } else {
+        mavenCentral()
+    }
     gradlePluginPortal()
 }
 

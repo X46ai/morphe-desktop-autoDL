@@ -32,7 +32,12 @@ application {
 
 repositories {
     mavenLocal()
-    mavenCentral()
+    // Hosted runners share IPs and can hit Maven Central rate limits.
+    if (System.getenv("GITHUB_ACTIONS") == "true") {
+        maven("https://maven-central.storage-download.googleapis.com/maven2/")
+    } else {
+        mavenCentral()
+    }
     google()
     maven {
         // A repository must be specified for some reason. "registry" is a dummy.
