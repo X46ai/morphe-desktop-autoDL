@@ -121,7 +121,7 @@ object PatchResolver {
             latestDevTag = prRelease.tagName
         } else {
             val primary = if (usePreRelease) repo.getLatestDevRelease(forceRefresh = forceRefresh) else repo.getLatestStableRelease(forceRefresh = forceRefresh)
-            val fallback = if (primary.getOrNull() == null && repo.remoteSource.supportsPrerelease) {
+            val fallback = if (primary.getOrNull() == null && !primary.exceptionOrNull().isRateLimit() && repo.remoteSource.supportsPrerelease) {
                 if (usePreRelease) repo.getLatestStableRelease(forceRefresh = forceRefresh) else repo.getLatestDevRelease(forceRefresh = forceRefresh)
             } else null
 

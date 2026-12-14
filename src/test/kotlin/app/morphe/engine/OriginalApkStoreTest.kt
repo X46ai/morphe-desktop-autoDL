@@ -35,6 +35,15 @@ class OriginalApkStoreTest {
     private fun keptNames() = storeDir.listFiles().orEmpty().map { it.name }.sorted()
 
     @Test
+    fun `saving a manual original keeps downloaded versions in the same folder`() {
+        storeDir.mkdirs()
+        val download = File(storeDir, "download-com.app-1-42-arm64.apk").apply { writeText("original") }
+        store.save(apk("other.apk"), "com.app", "2.0")
+        assertEquals("original", download.readText())
+        assertNull(store.save(download, "com.app", "1.0"))
+    }
+
+    @Test
     fun `save copies the apk in under its package and version`() {
         val source = apk("youtube.apk", "v1")
 
@@ -53,12 +62,12 @@ class OriginalApkStoreTest {
     }
 
     @Test
-    fun `save replaces the kept copy of another version of the same app`() {
+    fun `save preserves rollback until patch history is committed`() {
         store.save(apk("old.apk", "old"), "com.app", "1.0")
 
         store.save(apk("new.apk", "new"), "com.app", "2.0")
 
-        assertEquals(listOf("com.app-2.0.apk"), keptNames())
+        assertEquals(listOf("com.app-1.0.apk", "com.app-2.0.apk"), keptNames())
     }
 
     @Test
@@ -69,7 +78,7 @@ class OriginalApkStoreTest {
         store.save(apk("c.apk"), "com.app", "1.0")
         store.save(apk("d.apk"), "com.app", "2.0")
 
-        assertEquals(listOf("com.app-2.0.apk", "com.app.extra-1.0.apk", "com.app_extra-1.0.apk"), keptNames())
+        assertEquals(listOf("com.app-1.0.apk", "com.app-2.0.apk", "com.app.extra-1.0.apk", "com.app_extra-1.0.apk"), keptNames())
     }
 
     @Test
@@ -142,11 +151,18 @@ class OriginalApkStoreTest {
     }
 
     @Test
-    fun `output base for a kept original no record points at is the home folder`() = runBlocking {
+    fun `output base for a kept original no record points at is the APK folder`() = runBlocking {
         val kept = store.save(apk("app.apk"), "com.app", "1.0")!!
         patchedApps.upsert(record(inputApk = apk("other.apk"), outputApk = File(downloads, "App/App-1.0.apk")))
 
-        assertEquals(File(System.getProperty("user.home")), store.outputBaseFor(kept))
+        assertEquals(storeDir.absoluteFile, store.outputBaseFor(kept))
+    }
+
+    @Test
+    fun `an old home fallback does not keep sending outputs to home`() = runBlocking {
+        val kept = store.save(apk("app.apk"), "com.app", "1.0")!!
+        patchedApps.upsert(record(kept, File(System.getProperty("user.home"), "App/App-1.0.apk")))
+        assertEquals(storeDir.absoluteFile, store.outputBaseFor(kept))
     }
 
     @Test

@@ -40,8 +40,7 @@ class OriginalApkStore(
 
     /**
      * Copies [apk] into the store for [packageName] and [version], returning the stored file or null
-     * if [apk] is already in the store. Replaces any previous entry for that package only after the
-     * copy succeeds.
+     * if [apk] is already in the store. Retention runs after the patch history is committed.
      */
     fun save(apk: File, packageName: String, version: String): File? {
         if (contains(apk)) return null
@@ -61,14 +60,12 @@ class OriginalApkStore(
             throw e
         }
 
-        // Also drops what an interrupted earlier save of the app left behind
-        dir.listFiles { file -> file.name.startsWith(prefix) && file != target }?.forEach { it.delete() }
         return target
     }
 
     /**
      * Output base directory for a stored [inputApk], reusing the previous run's output folder
-     * (or `user.home`) instead of writing into this store. Returns null if [inputApk] isn't stored.
+     * (or the APK folder) as the default. Returns null if [inputApk] isn't stored.
      */
     suspend fun outputBaseFor(inputApk: File): File? {
         if (!contains(inputApk)) return null
@@ -77,7 +74,8 @@ class OriginalApkStore(
         return patchedApps.getAll()
             .firstOrNull { File(it.inputApkPath).canonicalFile == kept }
             ?.let { File(it.outputApkPath).parentFile?.parentFile }
-            ?: File(System.getProperty("user.home"))
+            ?.takeUnless { it.absoluteFile == File(System.getProperty("user.home")).absoluteFile }
+            ?: inputApk.absoluteFile.parentFile
     }
 
     /** Deletes [file] if it is a kept original, leaving any file outside the store alone. */

@@ -53,12 +53,14 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import app.morphe.engine.apk.BundleFormats
-import app.morphe.engine.util.DownloadUrlResolver.openUrlAndFollowRedirects
+import app.morphe.gui.ui.screens.home.components.ApkDownloadCard
+import app.morphe.gui.ui.screens.home.components.ApkDownloadStatus
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.CancellationException
 import app.morphe.gui.BatchPatcherScreenRoute
 import app.morphe.gui.LocalAdbPreference
 import app.morphe.gui.LocalModeState
@@ -72,6 +74,9 @@ import app.morphe.gui.batch.BatchPhase
 import app.morphe.gui.batch.BatchPlanningProgress
 import app.morphe.gui.batch.BatchPlanningStage
 import app.morphe.gui.batch.BatchRunState
+import app.morphe.gui.batch.BatchInstallOutcome
+import app.morphe.gui.batch.BatchItemState
+import app.morphe.gui.batch.prepareBatchDownloads
 import app.morphe.gui.navigateComplex
 import app.morphe.gui.ui.components.MorpheBanner
 import app.morphe.gui.ui.components.MorpheBannerProgressRing
@@ -123,7 +128,6 @@ fun BatchPatcherScreen() {
     val modeState = LocalModeState.current
     val adbPreference = LocalAdbPreference.current
     val patchingCompletedState = LocalPatchingCompleted.current
-    val uriHandler = LocalUriHandler.current
     val scope = rememberCoroutineScope()
 
     val state by coordinator.state.collectAsState()
@@ -149,6 +153,44 @@ fun BatchPatcherScreen() {
         lastState = state
     }
     val displayState = state ?: lastState.takeIf { isLeaving }
+
+    var downloadAll by remember { mutableStateOf(false) }
+    var downloadJob by remember { mutableStateOf<Job?>(null) }
+    var downloading by remember { mutableStateOf<ApkDownloadStatus?>(null) }
+
+    fun prepare(items: List<BatchPatchItem>, startAfter: Boolean) {
+        if (downloadJob?.isActive == true || state?.busyItemIds?.isNotEmpty() == true) return
+        downloadJob = scope.launch {
+            try {
+                prepareBatchDownloads(items, attach = { item ->
+                    val status = ApkDownloadStatus(requireNotNull(item.downloadApp), item.downloadVersion)
+                    downloading = status
+                    coordinator.downloadAndAttach(item, isSimpleMode,
+                        onProgress = { received, total -> scope.launch {
+                            status.received = received
+                            status.total = total
+                        } },
+                        onSource = { name, value -> scope.launch { status.sourceChanged(name, value) } },
+                    )
+                }) { failures ->
+                    if (startAfter) coordinator.start(isSimpleMode, failures)
+                    else failures.values.firstOrNull()?.let { snackbarError = "${items.first().appName}: $it" }
+                }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                snackbarError = "${downloading?.app?.displayName}: ${error.message}"
+            } finally {
+                downloading = null
+            }
+        }
+    }
+
+    downloading?.let { status ->
+        androidx.compose.ui.window.Dialog(onDismissRequest = { downloadJob?.cancel() }) {
+            ApkDownloadCard(status) { downloadJob?.cancel() }
+        }
+    }
 
     fun leaveScreen() {
         if (isLeaving) return
@@ -309,11 +351,7 @@ fun BatchPatcherScreen() {
                                 selectedDevice = selectedReadyDevice,
                                 onPolicyChange = coordinator::setPolicy,
                                 onAttachApk = ::attachApkForItem,
-                                onDownloadApk = { item ->
-                                    item.downloadUrl?.let { url ->
-                                        openUrlAndFollowRedirects(url = url, handleResolvedUrl = uriHandler::openUri)
-                                    }
-                                },
+                                onDownloadApk = { item -> prepare(listOf(item), false) },
                                 onEditPatches = ::openEditPatches,
                                 onChooseSource = { item -> sourcePickerItem = item },
                                 onToggleMount = { item ->
@@ -343,7 +381,12 @@ fun BatchPatcherScreen() {
                             state = displayState,
                             canInstallOnDevice = canInstallOnDevice,
                             onClose = ::handleBackOrClose,
-                            onStart = { coordinator.start(isSimpleMode) },
+                            downloadAll = downloadAll,
+                            onDownloadAll = { downloadAll = it },
+                            onStart = {
+                                if (downloadAll) prepare(displayState.items, true)
+                                else coordinator.start(isSimpleMode)
+                            },
                             onInstallAll = { coordinator.installAll() },
                             onDone = ::clearAndLeave,
                         )
@@ -461,6 +504,43 @@ fun BatchPatcherScreen() {
             },
         ) {
             MorpheDialogText(stringResource(Res.string.batch_patch_dialog_clear_message))
+        }
+    }
+
+    if (state?.phase == BatchPhase.FINISHED && state?.isInstallingBatch == false) {
+        val issues = state?.items.orEmpty().filter {
+            it.state == BatchItemState.FAILED || it.state.needsAttention ||
+                it.installOutcome == BatchInstallOutcome.FAILED
+        }
+        var dismissed by remember(issues) { mutableStateOf(false) }
+        if (issues.isNotEmpty() && !dismissed) {
+            MorpheDialog(
+                onDismiss = { dismissed = true },
+                title = stringResource(Res.string.batch_failure_summary, issues.size),
+                icon = MorpheIcons.Error,
+                accent = MorpheTheme.colors.danger,
+                maxWidth = 600.dp,
+                actions = {
+                    MorpheButton(label = stringResource(Res.string.close), onClick = { dismissed = true })
+                },
+            ) {
+                SelectionContainer {
+                    Column(Modifier.fillMaxWidth().heightIn(max = 360.dp).verticalScroll(rememberScrollState())) {
+                        for (item in issues) {
+                            val reason = when (item.state) {
+                                BatchItemState.NEEDS_APK -> stringResource(Res.string.batch_patch_detail_needs_apk)
+                                BatchItemState.NO_SELECTION -> stringResource(Res.string.batch_patch_detail_no_selection)
+                                BatchItemState.NO_PATCHES -> stringResource(Res.string.batch_patch_detail_no_patches)
+                                BatchItemState.VERSION_MISMATCH ->
+                                    stringResource(Res.string.batch_patch_detail_version_mismatch, item.version.orEmpty())
+                                else -> item.installMessage ?: item.message ?: stringResource(Res.string.error_patching_unknown)
+                            }
+                            Text(item.appName, fontWeight = FontWeight.Bold)
+                            Text(reason, modifier = Modifier.padding(bottom = 12.dp))
+                        }
+                    }
+                }
+            }
         }
     }
 

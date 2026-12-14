@@ -74,7 +74,7 @@ internal suspend fun HttpService.fetchManifestRelease(
         throw e
     } catch (e: Exception) {
         val reason = (e as? HttpService.HttpException)?.status?.toString() ?: (e.message ?: "unknown error")
-        Logger.info("$hostLabel: no usable $DEFAULT_BUNDLE_FILE ($branch) for $repoPath ($reason); falling back to releases API")
+        Logger.info("$hostLabel: no usable $DEFAULT_BUNDLE_FILE ($branch) for $repoPath ($reason)")
         Result.failure(e)
     }
 }

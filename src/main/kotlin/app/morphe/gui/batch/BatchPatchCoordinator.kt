@@ -11,6 +11,7 @@ import app.morphe.engine.PatchEvent
 import app.morphe.engine.UpdateChecker
 import app.morphe.engine.apk.ApkInspectionResult
 import app.morphe.engine.apk.ApkInspector
+import app.morphe.engine.apk.ApkRegistry
 import app.morphe.engine.apk.ApkOutputNaming
 import app.morphe.engine.apk.BundleFormats
 import app.morphe.engine.config.EngineConfig
@@ -54,6 +55,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -141,7 +144,7 @@ class BatchPatchCoordinator(
         baseTargets.forEach { mergedById[it.id] = it }
         targets.forEach { incoming ->
             val existing = mergedById[incoming.id]
-            mergedById[incoming.id] = if (existing != null && incoming.initialApkPath == null) {
+            mergedById[incoming.id] = if (existing != null && incoming.initialApkPath == null && incoming.requiredVersion == null) {
                 existing
             } else {
                 incoming
@@ -181,7 +184,7 @@ class BatchPatchCoordinator(
                     resolver.refresh(
                         item = prior.copy(
                             target = item.target,
-                            source = if (item.target.initialApkPath != null) item.source else prior.source,
+                            source = if (item.target.initialApkPath != null || item.target.requiredVersion != null) item.source else prior.source,
                         ),
                         isSimpleMode = isSimpleMode,
                     )
@@ -253,7 +256,7 @@ class BatchPatchCoordinator(
                     val inspectedPairs = mutableListOf<Pair<String, File>>()
                     withContext(Dispatchers.IO) {
                         candidates.forEachIndexed { idx, file ->
-                            ApkInspector.inspect(file)?.let { result ->
+                            ApkRegistry.shared.inspect(file)?.let { result ->
                                 inspectedByPath[file.absolutePath] = result
                                 inspectedPairs += result.packageName to file
                             }
@@ -357,7 +360,7 @@ class BatchPatchCoordinator(
             val inspectedPairs = mutableListOf<Pair<String, File>>()
             withContext(Dispatchers.IO) {
                 candidates.forEachIndexed { idx, file ->
-                    ApkInspector.inspect(file)?.let { result ->
+                    ApkRegistry.shared.inspect(file)?.let { result ->
                         inspectedByPath[file.absolutePath] = result
                         inspectedPairs += result.packageName to file
                     }
@@ -415,6 +418,29 @@ class BatchPatchCoordinator(
             syncSavedQueue()
         }
         return true
+    }
+
+    suspend fun downloadAndAttach(
+        item: BatchPatchItem,
+        simple: Boolean,
+        onProgress: (Long, Long?) -> Unit,
+        onSource: (String, app.morphe.engine.DownloadSourceState) -> Unit,
+    ) {
+        val supported = requireNotNull(item.downloadApp)
+        check(_state.value?.phase == BatchPhase.PREFLIGHT && _state.value?.items?.contains(item) == true)
+        withItemBusy(item.id) {
+            val file = app.morphe.engine.RecommendedApkDownloader.download(
+                app = supported, version = item.downloadVersion, originalUrl = item.downloadUrl,
+                patchSourceHeaders = item.downloadHeaders, onProgress = onProgress, onSource = onSource,
+            )
+            val updated = resolver.reattach(item, file, simple)
+            if (updated.source?.file != file) error(getString(Res.string.batch_patch_detail_needs_apk))
+            if (updated.state == BatchItemState.VERSION_MISMATCH) {
+                error(getString(Res.string.batch_patch_detail_version_mismatch, updated.version.orEmpty()))
+            }
+            check(_state.value?.phase == BatchPhase.PREFLIGHT && _state.value?.items?.contains(item) == true)
+            replaceItem(updated.copy(target = updated.target.copy(initialApkPath = file.absolutePath)))
+        }
     }
 
     /** Attaches [file] as the APK source for [packageName] and re-resolves it. */
@@ -590,9 +616,10 @@ class BatchPatchCoordinator(
     }
 
     /** Starts sequential patching for all [BatchItemState.READY] items in the queue. */
-    fun start(isSimpleMode: Boolean) {
+    fun start(isSimpleMode: Boolean, downloadFailures: Map<String, String> = emptyMap()) {
         val current = _state.value ?: return
-        if (current.phase != BatchPhase.PREFLIGHT || current.runnable.isEmpty()) return
+        if (current.phase != BatchPhase.PREFLIGHT || current.busyItemIds.isNotEmpty() ||
+            (current.runnable.isEmpty() && downloadFailures.isEmpty() && current.items.none { it.state.needsAttention })) return
         if (runJob?.isActive == true) return
 
         // A started queue is no longer a kept pending queue on disk.
@@ -600,6 +627,7 @@ class BatchPatchCoordinator(
         scope.launch { configRepository.setSavedBatchQueue(null) }
 
         _state.value = current.copy(
+            items = current.items.withDownloadFailures(downloadFailures),
             phase = BatchPhase.RUNNING,
             activeIndex = null,
             activePatchingState = null,
@@ -621,13 +649,17 @@ class BatchPatchCoordinator(
                     val item = _state.value?.items?.getOrNull(index) ?: continue
                     if (item.state != BatchItemState.READY) continue
 
-                    runSingleItem(
-                        index = index,
-                        item = item,
-                        engineCfg = engineCfg,
-                        locale = locale,
-                        isSimpleMode = isSimpleMode,
-                    )
+                    try {
+                        runSingleItem(index, item, engineCfg, locale, isSimpleMode)
+                    } catch (cancelled: CancellationException) {
+                        throw cancelled
+                    } catch (error: Exception) {
+                        Logger.error("Batch item failed for ${item.id}", error)
+                        updateItemAt(index) {
+                            it.copy(state = BatchItemState.FAILED, message = error.message ?: error.javaClass.simpleName,
+                                failureDetail = error.stackTraceToString())
+                        }
+                    }
                 }
 
                 if (engineCfg.autoCleanupTempFiles && WorkspaceManager.hasScratchFiles()) {
@@ -684,7 +716,7 @@ class BatchPatchCoordinator(
         locale: Locale,
         isSimpleMode: Boolean,
     ) {
-        val apkSource = item.source ?: return
+        val apkSource = item.source ?: error(getString(Res.string.batch_patch_detail_needs_apk))
         val activeBundles = item.activeBundles.ifEmpty { item.bundles }
         val primaryPatchFile = activeBundles.firstOrNull()?.patchFile
         val outputFile = withContext(Dispatchers.IO) {
@@ -1033,51 +1065,60 @@ class BatchPatchCoordinator(
                         )
                     }
 
-                    val installResult = if (item.useMount) {
-                        val mountPkg = item.outputPackageName
-                            ?: withContext(Dispatchers.IO) { ApkInspector.inspect(apkFile)?.packageName }
-                            ?: item.packageName
-                        adbManager.mountApk(
-                            apkFile = apkFile,
-                            packageName = mountPkg,
-                            deviceId = device.id,
-                        )
-                    } else {
-                        adbManager.installApk(
-                            apkPath = apkPath,
-                            deviceId = device.id,
-                        )
-                    }
+                    try {
+                        val installResult = if (item.useMount) {
+                            val mountPkg = item.outputPackageName
+                                ?: withContext(Dispatchers.IO) { ApkInspector.inspect(apkFile)?.packageName }
+                                ?: item.packageName
+                            adbManager.mountApk(
+                                apkFile = apkFile,
+                                packageName = mountPkg,
+                                deviceId = device.id,
+                            )
+                        } else {
+                            adbManager.installApk(
+                                apkPath = apkPath,
+                                deviceId = device.id,
+                            )
+                        }
 
-                    installResult.fold(
-                        onSuccess = {
-                            if (engineCfg.autoRouteLinksAfterInstall) {
-                                val record = item.historyRecord
-                                if (record != null) {
-                                    adbManager.routeLinksAfterInstall(device.id, record, engineCfg)
-                                } else {
-                                    val installedPkg = item.outputPackageName ?: item.packageName
-                                    adbManager.setLinkHandling(
-                                        deviceId = device.id,
-                                        patchedPackage = installedPkg,
-                                        stockPackage = if (engineCfg.disableStockLinksAfterInstall && installedPkg != item.packageName) item.packageName else null,
-                                        enable = true,
-                                    )
+                        installResult.fold(
+                            onSuccess = {
+                                if (engineCfg.autoRouteLinksAfterInstall) {
+                                    val record = item.historyRecord
+                                    if (record != null) {
+                                        adbManager.routeLinksAfterInstall(device.id, record, engineCfg)
+                                    } else {
+                                        val installedPkg = item.outputPackageName ?: item.packageName
+                                        adbManager.setLinkHandling(
+                                            deviceId = device.id,
+                                            patchedPackage = installedPkg,
+                                            stockPackage = if (engineCfg.disableStockLinksAfterInstall && installedPkg != item.packageName) item.packageName else null,
+                                            enable = true,
+                                        )
+                                    }
                                 }
-                            }
-                            updateItemById(pkgId) {
-                                it.copy(installOutcome = BatchInstallOutcome.INSTALLED, installMessage = null)
-                            }
-                        },
-                        onFailure = { error ->
-                            val userMsg = (error as? AdbException)?.getUserMessage()
-                                ?: error.message
-                                ?: getString(Res.string.error_patching_unknown)
-                            updateItemById(pkgId) {
-                                it.copy(installOutcome = BatchInstallOutcome.FAILED, installMessage = userMsg)
-                            }
-                        },
-                    )
+                                updateItemById(pkgId) {
+                                    it.copy(installOutcome = BatchInstallOutcome.INSTALLED, installMessage = null)
+                                }
+                            },
+                            onFailure = { error ->
+                                val userMsg = (error as? AdbException)?.getUserMessage()
+                                    ?: error.message
+                                    ?: getString(Res.string.error_patching_unknown)
+                                updateItemById(pkgId) {
+                                    it.copy(installOutcome = BatchInstallOutcome.FAILED, installMessage = userMsg)
+                                }
+                            },
+                        )
+                    } catch (cancelled: CancellationException) {
+                        throw cancelled
+                    } catch (error: Exception) {
+                        updateItemById(pkgId) {
+                            it.copy(installOutcome = BatchInstallOutcome.FAILED,
+                                installMessage = error.message ?: error.javaClass.simpleName)
+                        }
+                    }
                 }
             } finally {
                 _state.update { current ->
@@ -1144,4 +1185,33 @@ class BatchPatchCoordinator(
         _savedQueue.value = toSave
         configRepository.setSavedBatchQueue(toSave)
     }
+}
+
+/** Finish each verification and attachment before contacting the next provider. */
+internal suspend fun prepareBatchDownloads(
+    items: List<BatchPatchItem>,
+    attach: suspend (BatchPatchItem) -> Unit,
+    onComplete: (Map<String, String>) -> Unit,
+) {
+    val failures = mutableMapOf<String, String>()
+    for (item in items) {
+        currentCoroutineContext().ensureActive()
+        if (!item.needsDownload) continue
+        try {
+            attach(item)
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (error: Exception) {
+            failures[item.id] = error.message?.takeIf { it.isNotBlank() } ?: error.javaClass.simpleName
+        }
+    }
+    currentCoroutineContext().ensureActive()
+    onComplete(failures)
+}
+
+/** Apply failures only when starting, so cancelling preparation leaves the queue editable. */
+internal fun List<BatchPatchItem>.withDownloadFailures(failures: Map<String, String>) = map { item ->
+    val reason = failures[item.id]
+    if (reason == null || item.state == BatchItemState.EXCLUDED) item
+    else item.copy(state = BatchItemState.FAILED, message = reason, failureDetail = reason)
 }

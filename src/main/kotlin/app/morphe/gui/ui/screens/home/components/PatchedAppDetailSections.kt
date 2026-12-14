@@ -121,7 +121,7 @@ internal fun IdentityBand(
             }
             if (state != PatchedAppState.NEVER_PATCHED) {
                 Spacer(Modifier.width(10.dp))
-                PatchedStateBadge(state, onGradient = false)
+                AppStatusBadges(state, updateInfo?.updateState, onGradient = false)
             }
         }
         deviceInfo?.let {
@@ -152,6 +152,7 @@ internal fun ApkSourceSection(
     onDownloadMissing: () -> Unit,
     downloadError: String?,
     onApkSelected: (String) -> Unit,
+    onDownloadVersion: (String, String?) -> Unit,
 ) {
     val accents = MorpheTheme.colors
     val uriHandler = LocalUriHandler.current
@@ -247,6 +248,7 @@ internal fun ApkSourceSection(
             onOpenUrl = uriHandler::openUri,
             requiredBuildCodesFor = app::requiredBuildCodes,
             downloadUrlFor = app::downloadUrl,
+            onDownloadVersion = onDownloadVersion,
         )
         VersionChipGroup(
             label = stringResource(Res.string.version_label_experimental),
@@ -256,6 +258,7 @@ internal fun ApkSourceSection(
             onOpenUrl = uriHandler::openUri,
             requiredBuildCodesFor = app::requiredBuildCodes,
             downloadUrlFor = app::downloadUrl,
+            onDownloadVersion = onDownloadVersion,
         )
     }
 
@@ -319,7 +322,7 @@ internal fun PatchSourceSection(
     sourceUrl: String?,
     enabled: Boolean,
     resolvedVersion: String?,
-    availableVersions: List<BundleRelease>?,
+    loadVersions: suspend (String) -> List<BundleRelease>,
     choice: BundleChoice?,
     onChoose: (BundleChoice?) -> Unit,
     onSetEnabled: (Boolean) -> Unit,
@@ -332,6 +335,11 @@ internal fun PatchSourceSection(
 
     val cardHover = remember { MutableInteractionSource() }
     val open = enabled && expanded
+    val availableVersions = androidx.compose.runtime.produceState<List<BundleRelease>?>(
+        null, open, sourceName, sourceUrl, resolvedVersion,
+    ) {
+        value = if (open) loadVersions(sourceName) else null
+    }.value
     val shape = MorpheTheme.shapes.small
     Column(
         verticalArrangement = Arrangement.spacedBy(if (open) 8.dp else 0.dp),
@@ -520,6 +528,7 @@ private fun VersionChipGroup(
     packageName: String,
     onOpenUrl: (String) -> Unit,
     requiredBuildCodesFor: (String) -> Set<Int> = { emptySet() },
+    onDownloadVersion: (String, String?) -> Unit,
     downloadUrlFor: (String) -> String? = { SupportedApp.getDownloadUrl(packageName, it) },
 ) {
     if (versions.isEmpty()) return
@@ -530,17 +539,20 @@ private fun VersionChipGroup(
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         versions.forEach { v ->
-            val url = remember(v) { downloadUrlFor(v) }
-            val buildCodes = remember(v) { requiredBuildCodesFor(v) }
+            val url = downloadUrlFor(v)
+            val buildCodes = requiredBuildCodesFor(v)
             val chipText = remember(v, buildCodes) { FormatUtils.formatVersionWithBuild(v, buildCodes) }
             val tooltip = if (buildCodes.size > 1) "$v (${buildCodes.joinToString(", ")})" else null
             MorpheCardChip(
                 text = chipText,
-                icon = if (url != null) MorpheIcons.OpenInNew else null,
+                icon = MorpheIcons.Download,
                 tooltip = tooltip,
                 onCard = false,
                 // Followed here rather than by the browser, which cannot send the patch source header
-                onClick = { url?.let { openUrlAndFollowRedirects(it, patchSourceHeader(packageName), onOpenUrl) } },
+                onClick = { onDownloadVersion(v, url) },
+                onRightClick = url?.let { link ->
+                    { openUrlAndFollowRedirects(link, patchSourceHeader(packageName), onOpenUrl) }
+                },
             )
         }
     }

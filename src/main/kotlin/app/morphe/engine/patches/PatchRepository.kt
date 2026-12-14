@@ -15,7 +15,32 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
-/** Caching repository wrapping a [RemotePatchSource] with in-memory TTL, manifest lookup, and on-disk caching. */
+/** A refresh replaces a completed lookup. Concurrent callers share the same attempt. */
+private class SessionLookup<T> {
+    private val lock = Mutex()
+    private class Entry<T>(val result: Result<T>)
+    private val cached = java.util.concurrent.atomic.AtomicReference<Entry<T>?>()
+
+    fun value(): T? = cached.get()?.result?.getOrNull()
+
+    suspend fun get(refresh: Boolean, load: suspend () -> Result<T>): Result<T> {
+        val before = cached.get()
+        return lock.withLock {
+            val current = cached.get()
+            if (current != null && (!refresh || current !== before)) return@withLock current.result
+            val result = load()
+            (result.exceptionOrNull() as? kotlinx.coroutines.CancellationException)?.let { throw it }
+            val usable = if (result.isFailure && current?.result?.isSuccess == true) current.result else result
+            cached.set(Entry(usable))
+            usable
+        }
+    }
+}
+
+internal fun Throwable?.isRateLimit() =
+    (this as? app.morphe.engine.network.HttpService.HttpException)?.status?.value == 429
+
+/** Session metadata is independent of the verified patch files stored on disk. */
 class PatchRepository(
     val remoteSource: RemotePatchSource,
 ) {
@@ -38,69 +63,18 @@ class PatchRepository(
     val signingKeyFingerprint: String? get() = signingKey?.let(PatchBundleSignature::fingerprint)
 
     companion object {
-        private const val CACHE_TTL_MS = 5 * 60 * 1000L // 5 minutes
-        private const val FAILURE_TTL_MS = 10 * 1000L // 10 seconds to coalesce concurrent callers on failure
-        private const val MANIFEST_FAILURE_TTL_MS = 5 * 60 * 1000L
         private const val SIGNING_KEY_FILE = "signing.key"
         private const val REFUSED_RELEASE_FILE = "refused-release"
     }
 
-    private val fetchMutex = Mutex()
+    private val downloadMutex = Mutex()
+    private val manifests = ConcurrentHashMap<Boolean, SessionLookup<Release>>()
+    @Volatile private var releases = SessionLookup<List<Release>>()
 
-    private var cachedReleases: List<Release>? = null
-    private var lastFailureResult: Result<List<Release>>? = null
-    private var cacheTimestamp: Long = 0L
-    private var lastCacheHitLogTimestamp: Long = 0L
-
-    // patches-bundle.json result per channel (true = dev), kept for CACHE_TTL_MS like releases.
-    private val cachedManifests = ConcurrentHashMap<Boolean, Pair<Long, Release>>()
-    private val failedManifests = ConcurrentHashMap<Boolean, Long>()
-
-    /** Fetches releases, returning cached results unless expired or [forceRefresh] is true. */
     suspend fun fetchReleases(forceRefresh: Boolean = false): Result<List<Release>> =
         withContext(Dispatchers.IO) {
-            fetchMutex.withLock {
-                val cached = cachedReleases
-                val now = System.currentTimeMillis()
-                if (!forceRefresh && cached != null &&
-                    (now - cacheTimestamp) < CACHE_TTL_MS
-                ) {
-                    val age = (now - cacheTimestamp) / 1000
-                    if (now - lastCacheHitLogTimestamp >= 2000L) {
-                        lastCacheHitLogTimestamp = now
-                        Logger.info("Using cached releases from $repoPath (${cached.size} releases, age=${age}s)")
-                    }
-                    return@withContext Result.success(cached)
-                }
-
-                // Reuse recent failure to coalesce concurrent requests.
-                if (!forceRefresh && lastFailureResult != null &&
-                    (now - cacheTimestamp) < FAILURE_TTL_MS
-                ) {
-                    val stale = cachedReleases
-                    if (stale != null) {
-                        return@withContext Result.success(stale)
-                    }
-                    return@withContext lastFailureResult!!
-                }
-
-                val result = remoteSource.listReleases()
-                cacheTimestamp = System.currentTimeMillis()
-                lastCacheHitLogTimestamp = cacheTimestamp
-                result.onSuccess { fresh ->
-                    cachedReleases = fresh
-                    lastFailureResult = null
-                }
-                // Fall back to stale cache on network failure.
-                if (result.isFailure) {
-                    lastFailureResult = result
-                    val stale = cachedReleases
-                    if (stale != null) {
-                        Logger.info("Returning stale cached releases from $repoPath after fetch failure")
-                        return@withContext Result.success(stale)
-                    }
-                }
-                result
+            releases.get(forceRefresh) {
+                remoteSource.listReleases().onSuccess { if (forceRefresh) manifests.clear() }
             }
         }
 
@@ -127,31 +101,19 @@ class PatchRepository(
         forceRefresh: Boolean = false,
     ): Result<Release?> =
         withContext(Dispatchers.IO) {
-            val cached = cachedManifests[prerelease]
-                ?.takeIf { (fetchedAt, _) -> !forceRefresh && System.currentTimeMillis() - fetchedAt < CACHE_TTL_MS }
-                ?.second
-            val failedAt = failedManifests[prerelease]
-                ?.takeIf { !forceRefresh && remoteSource !is JsonPatchSource && System.currentTimeMillis() - it < MANIFEST_FAILURE_TTL_MS }
-            val manifestResult = when {
-                cached != null -> Result.success(cached)
-                failedAt != null -> {
-                    val ago = (System.currentTimeMillis() - failedAt) / 1000
-                    Logger.info("Skipping $DEFAULT_BUNDLE_FILE for $repoPath, it failed ${ago}s ago; using releases API")
-                    null
+            // A pinned source may already have supplied the entire release list.
+            if (!forceRefresh && !manifests.containsKey(prerelease)) {
+                releases.value()?.firstOrNull { it.isDevRelease() == prerelease }?.let {
+                    return@withContext Result.success(it.withDefaultSigningKey())
                 }
-                else -> remoteSource.fetchLatestFromManifest(prerelease)
-                    .onSuccess { manifest ->
-                        cachedManifests[prerelease] = System.currentTimeMillis() to manifest
-                        failedManifests.remove(prerelease)
-                    }
-                    .onFailure { failedManifests[prerelease] = System.currentTimeMillis() }
             }
-            manifestResult?.getOrNull()?.let { manifest ->
-                Logger.info("Latest ${if (prerelease) "dev" else "stable"} via $DEFAULT_BUNDLE_FILE: ${manifest.tagName}")
+            val lookup = manifests.computeIfAbsent(prerelease) { SessionLookup() }
+            val manifestResult = lookup.get(forceRefresh) { remoteSource.fetchLatestFromManifest(prerelease) }
+            manifestResult.getOrNull()?.let { manifest ->
+                if (forceRefresh) releases = SessionLookup()
                 return@withContext Result.success(manifest.withDefaultSigningKey())
             }
-
-            if (remoteSource is JsonPatchSource && manifestResult != null) {
+            if (remoteSource is JsonPatchSource || manifestResult.exceptionOrNull().isRateLimit()) {
                 return@withContext manifestResult.map { it }
             }
 
@@ -179,6 +141,11 @@ class PatchRepository(
     suspend fun downloadPatches(
         release: Release,
         onProgress: (Float) -> Unit = {},
+    ): Result<File> = downloadMutex.withLock { downloadVerified(release, onProgress) }
+
+    private suspend fun downloadVerified(
+        release: Release,
+        onProgress: (Float) -> Unit,
     ): Result<File> = withContext(Dispatchers.IO) {
         val asset = release.findPatchAsset()
             ?: return@withContext Result.failure(
@@ -257,13 +224,14 @@ class PatchRepository(
         }
     }
 
+    fun resetSession() {
+        manifests.clear()
+        releases = SessionLookup()
+    }
+
     /** Deletes cached releases and on-disk patch files. */
     fun clearCache(): Boolean {
-        cachedReleases = null
-        cacheTimestamp = 0L
-        lastCacheHitLogTimestamp = 0L
-        cachedManifests.clear()
-        failedManifests.clear()
+        resetSession()
         return PatchCache.clearSource(repoPath)
     }
 }

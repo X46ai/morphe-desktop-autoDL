@@ -16,6 +16,56 @@ import kotlinx.serialization.json.Json
 
 class BatchPatchModelsTest {
 
+    @Test fun onlyIncludedItemsNeedingAnApkOrUpgradeAreDownloaded() {
+        val app = app.morphe.engine.model.SupportedApp("com.example.a", "Test", listOf("2.0"), recommendedVersion = "2.0")
+        val ready = item(app.packageName).copy(downloadApp = app)
+        assertFalse(ready.needsDownload)
+        assertTrue(ready.copy(state = BatchItemState.NEEDS_APK).needsDownload)
+        assertTrue(ready.copy(state = BatchItemState.VERSION_MISMATCH).needsDownload)
+        val older = ready.copy(newerVersion = "2.0")
+        assertTrue(older.needsDownload)
+        assertEquals("2.0", older.downloadVersion)
+        assertFalse(older.excluded().needsDownload)
+        assertFalse(older.copy(state = BatchItemState.NO_PATCHES).needsDownload)
+    }
+
+    @Test fun downloadsFinishInOrderAndOnlyFailedAppsAreSkipped() = kotlinx.coroutines.runBlocking {
+        fun pending(pkg: String) = item(pkg, BatchItemState.NEEDS_APK).copy(
+            downloadApp = app.morphe.engine.model.SupportedApp(pkg, pkg, listOf("1.0"), recommendedVersion = "1.0"),
+        )
+        val queue = listOf(pending("a"), pending("skip").excluded(), pending("b"))
+        val events = mutableListOf<String>()
+        prepareBatchDownloads(queue, {
+            events += "begin ${it.id}"
+            kotlinx.coroutines.yield()
+            events += "end ${it.id}"
+        }) { events += "start" }
+        assertEquals(listOf("begin a", "end a", "begin b", "end b", "start"), events)
+        events.clear()
+        prepareBatchDownloads(queue, {
+            events += it.id
+            if (it.id == "a") error("failed")
+        }) { failures ->
+            events += "start"
+            assertEquals(mapOf("a" to "failed"), failures)
+            val selected = listOf(item("a"), queue[1], item("b")).withDownloadFailures(failures)
+            assertEquals(listOf("b"), selected.filter { it.state.isRunnable }.map { it.id })
+            assertEquals("failed", selected.first().message)
+            assertEquals(BatchItemState.EXCLUDED, selected[1].state)
+        }
+        assertEquals(listOf("a", "b", "start"), events)
+        var finished = false
+        prepareBatchDownloads(queue, { error("offline") }) { failures ->
+            assertEquals(2, queue.withDownloadFailures(failures).count { it.state == BatchItemState.FAILED })
+            finished = true
+        }
+        assertTrue(finished)
+        kotlin.test.assertFailsWith<kotlinx.coroutines.CancellationException> {
+            prepareBatchDownloads(queue, { throw kotlinx.coroutines.CancellationException() }) { error("started") }
+        }
+        Unit
+    }
+
     private val json = Json {
         ignoreUnknownKeys = true
         encodeDefaults = true

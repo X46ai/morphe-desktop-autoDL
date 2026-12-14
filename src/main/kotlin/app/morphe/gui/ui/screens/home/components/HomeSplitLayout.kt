@@ -15,6 +15,8 @@ import app.morphe.engine.model.SupportedApp
 import app.morphe.gui.util.LocalPatchSourceHeader
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.CoroutineScope
+import app.morphe.engine.util.PatchSourceHeaders
 import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -50,42 +52,9 @@ internal fun HomeSplitLayout(
     onBatchPatchSelected: (List<String>) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
-    val scope = rememberCoroutineScope()
-    val patchSourceHeaders = LocalPatchSourceHeader.current
-    var downloadJob by remember { mutableStateOf<Job?>(null) }
-    var downloadStatus by remember { mutableStateOf<ApkDownloadStatus?>(null) }
-
-    val downloadVersion: (SupportedApp, String?, String?) -> Unit = { app, version, originalUrl ->
-        if (downloadJob == null) {
-            val status = ApkDownloadStatus(app, version)
-            downloadStatus = status
-            downloadJob = scope.launch {
-                try {
-                    val apk = RecommendedApkDownloader.download(
-                        app = app,
-                        version = version,
-                        originalUrl = originalUrl,
-                        patchSourceHeaders = patchSourceHeaders(app.packageName),
-                        onSource = { source, state -> scope.launch { status.sourceChanged(source, state) } },
-                        onProgress = { received, total -> scope.launch {
-                            status.received = received
-                            status.total = total
-                        } },
-                    )
-                    Logger.info("autoDL loading verified APK for patching: ${apk.absolutePath}")
-                    onDownloadedApk(apk)
-                    downloadStatus = null
-                } catch (cancelled: CancellationException) {
-                    downloadStatus = null
-                    throw cancelled
-                } catch (error: Exception) {
-                    Logger.error("autoDL download failed", error)
-                    status.failed = true
-                } finally {
-                    downloadJob = null
-                }
-            }
-        }
+    val downloader = rememberApkDownloader()
+    val downloadVersion: (SupportedApp, String?, String?) -> Unit = { app, version, url ->
+        downloader.start(app, version, url, onVerified = onDownloadedApk)
     }
 
     BoxWithConstraints(
@@ -142,11 +111,11 @@ internal fun HomeSplitLayout(
                     .verticalScroll(rememberScrollState()),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                val currentDownload = downloadStatus
+                val currentDownload = downloader.status
                 if (currentDownload != null) {
                     Box(Modifier.widthIn(max = 500.dp).fillMaxWidth()) {
                         ApkDownloadCard(currentDownload) {
-                            if (currentDownload.failed) downloadStatus = null else downloadJob?.cancel()
+                            downloader.cancel()
                         }
                     }
                 } else {
@@ -162,6 +131,66 @@ internal fun HomeSplitLayout(
                         isSimple = isSimple,
                     )
                 }
+            }
+        }
+    }
+}
+
+@Composable
+internal fun rememberApkDownloader(): ApkDownloader {
+    val scope = rememberCoroutineScope()
+    val headers = rememberUpdatedState(LocalPatchSourceHeader.current)
+    return remember(scope) { ApkDownloader(scope) { headers.value(it) } }
+}
+
+internal class ApkDownloader(
+    private val scope: CoroutineScope,
+    private val headers: (String) -> PatchSourceHeaders?,
+) {
+    var status by mutableStateOf<ApkDownloadStatus?>(null)
+        private set
+    private var job: Job? = null
+    val busy get() = status?.failed == false
+
+    fun cancel() {
+        job?.cancel()
+        status = null
+    }
+
+    fun start(
+        app: SupportedApp,
+        version: String?,
+        url: String?,
+        stableOnly: Boolean = false,
+        onVerified: (File) -> Unit,
+    ) {
+        if (job?.isActive == true) return
+        val current = ApkDownloadStatus(app, version)
+        status = current
+        job = scope.launch {
+            try {
+                val apk = RecommendedApkDownloader.download(
+                    app = app,
+                    version = version,
+                    originalUrl = url,
+                    allowPrereleaseFallback = !stableOnly,
+                    patchSourceHeaders = headers(app.packageName),
+                    onSource = { source, state -> scope.launch { current.sourceChanged(source, state) } },
+                    onProgress = { received, total -> scope.launch {
+                        current.received = received
+                        current.total = total
+                    } },
+                )
+                if (status === current) {
+                    status = null
+                    onVerified(apk)
+                }
+            } catch (cancelled: CancellationException) {
+                if (status === current) status = null
+                throw cancelled
+            } catch (error: Exception) {
+                Logger.error("autoDL download failed", error)
+                current.failed = true
             }
         }
     }

@@ -10,7 +10,7 @@ import androidx.lifecycle.viewModelScope
 import app.morphe.engine.PatchEngine
 import app.morphe.engine.PatchEvent
 import app.morphe.engine.UpdateChecker
-import app.morphe.engine.apk.ApkInspector
+import app.morphe.engine.apk.ApkRegistry
 import app.morphe.engine.apk.ApkOutputNaming
 import app.morphe.engine.apk.BundleFormats
 import app.morphe.engine.config.EngineConfigRepository
@@ -201,7 +201,7 @@ class PatchingViewModel(
                 val apkSizeMb = if (inputApkFile.exists()) formatFileSize(inputApkFile.length(), loc) else "?"
                 
                 val appVersion = config.historyMetadata?.appVersion
-                    ?: ApkInspector.inspect(inputApkFile)?.versionName
+                    ?: ApkRegistry.shared.inspect(inputApkFile)?.versionName
                     ?: initialAppVersion
                 val sourcesSnapshot = config.historyMetadata?.sourcesSnapshot
                 val patchesSourceName = when {

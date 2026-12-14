@@ -219,20 +219,12 @@ fun HomeScreenContent(
 
     var detailRecord by remember { mutableStateOf<PatchedAppRecord?>(null) }
     val onShowDetail: (PatchedAppRecord) -> Unit = { detailRecord = it }
-    var bundleVersionsBySource by remember { mutableStateOf(emptyMap<String, List<BundleRelease>>()) }
     var showAddSourceDialog by remember { mutableStateOf(false) }
     var preparingPatch by remember { mutableStateOf(false) }
     var patchPrepProgress by remember { mutableStateOf<Pair<String, Float>?>(null) }
     val activeSources = viewModel.activePatchSources()
     val detailRecordSources = detailRecord?.let { viewModel.activePatchSourcesFor(it) } ?: activeSources
     val detailCompatibleSources = detailRecord?.let { viewModel.compatiblePatchSourcesFor(it.packageName) } ?: emptyList()
-    val allDetailSources = (detailRecordSources + detailCompatibleSources).distinctBy { it.name }
-    LaunchedEffect(detailRecord?.packageName, allDetailSources.map { it.name }) {
-        if (detailRecord == null) return@LaunchedEffect
-        bundleVersionsBySource = allDetailSources.associate { src ->
-            src.name to viewModel.availableBundleVersions(src.name)
-        }
-    }
     if (showAddSourceDialog) {
         PatchSourceDialog(
             sources = allSources,
@@ -256,19 +248,20 @@ fun HomeScreenContent(
     var isChangelogOpen by remember { mutableStateOf(false) }
 
     detailRecord?.let { record ->
-        val recordSources = remember(record, allSources) { viewModel.activePatchSourcesFor(record) }
-        val compSources = remember(record, allSources) { viewModel.compatiblePatchSourcesFor(record.packageName) }
-        val updateInfo = remember(record) { viewModel.recallUpdateInfo(record) }
+        val recordSources = remember(record, allSources, uiState.supportedApps, uiState.updateInfoByPackage) { viewModel.activePatchSourcesFor(record) }
+        val compSources = remember(record, allSources, uiState.supportedApps, uiState.updateInfoByPackage) { viewModel.compatiblePatchSourcesFor(record.packageName) }
+        val updateInfo = uiState.updateInfoByPackage[record.packageName] ?: viewModel.recallUpdateInfo(record)
         PatchedAppDetailDialog(
             record = record,
             state = uiState.patchedStates[record.packageName] ?: PatchedAppState.PATCHED,
             deviceInfo = uiState.deviceAppInfo[record.packageName],
             updateInfo = updateInfo,
             supportedApp = uiState.supportedApps.find { it.packageName == record.packageName },
+            latestApp = viewModel.latestAppFor(record.packageName),
             activeSources = recordSources,
             compatibleSources = compSources,
             allSources = allSources,
-            bundleVersionsBySource = bundleVersionsBySource,
+            loadBundleVersions = viewModel::availableBundleVersions,
             isSimple = isSimple,
             onSetSourceEnabled = { id, enabled ->
                 coroutineScope.launch {
@@ -290,6 +283,7 @@ fun HomeScreenContent(
                     viewModel.retryLoadPatches()
                 }
             },
+            onDownloadedApk = viewModel::onFileSelected,
             onResolveApkVersion = { path -> viewModel.apkVersionOf(path) },
             onIsBundleCached = { name, tag -> viewModel.isBundleCached(name, tag) },
             onSupportedAppFor = { pkg, overrides -> viewModel.supportedAppFor(pkg, overrides) },
@@ -315,7 +309,8 @@ fun HomeScreenContent(
                                     val config = viewModel.createSimpleRepatchConfig(record, apkPath, files.map { File(it) }, chosenSource)
                                     navController.navigateComplex(PatchingScreenRoute, config)
                                 } else {
-                                    launchPatch(record, apkPath, files, names)
+                                    val version = viewModel.apkVersionOf(apkPath) ?: record.apkVersion
+                                    launchPatch(record.copy(apkVersion = version), apkPath, files, names)
                                 }
                             }
                             .onFailure {

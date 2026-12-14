@@ -69,11 +69,11 @@ object ApkOutputNaming {
      * Returns null if missing or unresolvable.
      */
     fun resolveAppDisplayName(apkFile: File): String? =
-        ApkInspector.inspect(apkFile)?.applicationLabel?.takeIf { it.isNotBlank() }
+        ApkRegistry.shared.inspect(apkFile)?.applicationLabel?.takeIf { it.isNotBlank() }
 
     /** Reads `versionName` from the APK or bundle manifest. */
     fun resolveAppVersion(apkFile: File): String? =
-        ApkInspector.inspect(apkFile)?.versionName?.takeIf { it.isNotBlank() }
+        ApkRegistry.shared.inspect(apkFile)?.versionName?.takeIf { it.isNotBlank() }
 
     /**
      * Computes output APK path:
