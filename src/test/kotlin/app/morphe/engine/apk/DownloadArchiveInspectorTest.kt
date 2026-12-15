@@ -21,7 +21,9 @@ class DownloadArchiveInspectorTest {
             setOf("arm64-v8a") to DownloadAbi.ARM64,
             setOf("arm64-v8a", "armeabi-v7a") to DownloadAbi.UNIVERSAL,
             setOf("armeabi-v7a") to DownloadAbi.ARM32,
-            setOf("x86", "x86_64") to DownloadAbi.UNSUPPORTED,
+            setOf("x86", "x86_64") to DownloadAbi.X86_64,
+            setOf("x86") to DownloadAbi.X86,
+            setOf("mips") to DownloadAbi.UNSUPPORTED,
             emptySet<String>() to DownloadAbi.INDEPENDENT,
         )
         for ((abis, expected) in cases) {

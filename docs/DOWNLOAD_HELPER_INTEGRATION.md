@@ -4,29 +4,30 @@ The downloader uses resolvers from the MIT-licensed [Morphe Download Helper](htt
 
 ## Resolution sources
 
+Settings → AutoMorphe controls which providers run and in what order. The default order is listed below.
+
 1. Original Morphe link, using the provider's resolver where supported, followed by download actions found on the page.
-2. APKPure version history API.
+2. APKPure version history API and direct APK and XAPK endpoints.
 3. APKMirror release and variant tables.
 4. Uptodown version history and per-file metadata.
 5. F-Droid package API.
 6. Aptoide version and upload metadata, restricted to TRUSTED uploads.
-7. APKPure direct APK and XAPK endpoints.
-8. The upstream official-apps registry, fetched at runtime with its host allowlist.
-9. GitHub Releases.
+7. The upstream official-apps registry, fetched at runtime with its host allowlist.
+8. GitHub Releases.
 
 APKCube is skipped. The version button's context menu continues to open the original Morphe link.
 
-When the patch accepts any version, the latest-stable button resolves Morphe's original link before consulting other sources. Provider release metadata and the APK manifest supply the version. A Google search link triggers direct package lookups with the download providers. If no stable release can be verified, the downloader can use the version explicitly recommended by F-Droid and reports when it is a prerelease. Cached builds are keyed by their verified version, and a latest request checks provider metadata again.
+When the patch accepts any version, the latest-stable button uses the enabled sources in order. Provider release metadata and the APK manifest supply the version. A Google search link triggers direct package lookups with the download providers. If no stable release can be verified, the downloader can use the version explicitly recommended by F-Droid and reports when it is a prerelease. Cached builds are keyed by their verified version, and a latest request checks provider metadata again.
 
 ## Architecture selection and validation
 
-The desktop selector ranks the known Morphe ARM64 build code first within a provider. Provider metadata distinguishes variants that share a build code. APKPure exposes `native_code`, APKMirror exposes ABI columns, and Aptoide exposes supported CPUs. Uptodown and F-Droid use available ABI and build metadata. Asset names, direct links, and response headers provide hints for sources with less information.
+The desktop selector ranks the preferred enabled architecture’s known build code first within a provider. Provider metadata distinguishes variants that share a build code. APKPure exposes `native_code`, APKMirror exposes ABI columns, and Aptoide exposes supported CPUs. Uptodown and F-Droid use available ABI and build metadata. Asset names, direct links, and response headers provide hints for sources with less information.
 
-Within each provider, a known ARM64-only candidate is preferred to a universal candidate. Once an archive is verified to support ARM64, it is selected and provider discovery ends. A verified architecture-independent APK can also be used. Known v7a candidates are deferred as links to the last pass. If an opaque link yields a verified v7a file, it can be reused in that pass. URL tracking avoids duplicate transfers within the request. Files with missing architecture hints can require a full transfer for validation.
+The default priority is arm64-v8a, universal with ARM64 support, architecture-independent, then armeabi-v7a. Users can reorder or disable these variants and opt into x86_64 and x86. The selector defers links for lower-ranked variants while it searches the enabled providers for the preferred architecture. If an opaque link yields an allowed fallback file, the selector keeps it for that pass. URL tracking avoids duplicate transfers within the request. Files with missing architecture hints can require a full transfer for validation.
 
-Archive detection uses the upstream `ArchiveTypeDetector`. Final validation checks the base manifest for the exact package, version, and any allowed build codes. It reads native-library entries in the APK or in every APK member of an XAPK, APKS, or APKM install set. Required split dependencies and inconsistent or malformed members are rejected. Embedded APKs are inspected one at a time with archive, entry count, and size limits. ZIP directories with x86-only libraries are rejected. A split archive containing multiple independent base APKs is ambiguous and rejected. Uptodown retains its SHA-256 verification.
+Archive detection uses the upstream `ArchiveTypeDetector`. Final validation checks the base manifest for the exact package, version, and any allowed build codes. It reads native-library entries in the APK or in every APK member of an XAPK, APKS, or APKM install set. Required split dependencies and inconsistent or malformed members are rejected. Embedded APKs are inspected one at a time with archive, entry count, and size limits. Intel-only builds require the corresponding x86 or x86_64 option. A split archive containing multiple independent base APKs is ambiguous and rejected. Uptodown retains its SHA-256 verification.
 
-The cache revalidates existing files and uses architecture-specific filenames for new downloads. Verified ARM64, universal and architecture-independent files can be reused immediately. Cached v7a files are retained as last-resort fallbacks.
+The cache revalidates existing files and uses architecture-specific filenames for new downloads. When reuse is enabled, the highest-ranked eligible local file takes priority over an online search.
 
 A web challenge can require opening the original link manually. Publisher-certificate verification is outside the current validation.
 

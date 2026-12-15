@@ -167,6 +167,7 @@ fun BatchPatcherScreen() {
                     val status = ApkDownloadStatus(requireNotNull(item.downloadApp), item.downloadVersion)
                     downloading = status
                     coordinator.downloadAndAttach(item, isSimpleMode,
+                        onVersion = status::beginVersion,
                         onProgress = { received, total -> scope.launch {
                             status.received = received
                             status.total = total

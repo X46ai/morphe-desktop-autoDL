@@ -63,8 +63,8 @@ class SettingsRegressionTest {
         }
         try {
             repeat(3) { scene.render(System.nanoTime()).close() }
-            assertEquals(listOf(2, 6, 3), counts)
-            assertEquals(1, filtered)
+            assertEquals(listOf(2, 8, 4), counts)
+            assertEquals(2, filtered)
         } finally {
             scene.close()
         }
@@ -88,6 +88,9 @@ class SettingsRegressionTest {
             holder.setOutlines(false)
             holder.setSharpCorners(true)
             holder.changeAutoMorphe { it.copy(batchDelaySeconds = 5) }
+            holder.changeAutoMorphe { it.copy(patchChannel = ApkChannel.PRERELEASE, batchChannel = ApkChannel.STABLE) }
+            holder.changeAutoMorphe { it.copy(providerOrder = listOf("FDROID"), disabledProviders = setOf("APKPURE")) }
+            holder.changeAutoMorphe { it.copy(abiOrder = listOf("ARM32"), disabledAbis = setOf("UNIVERSAL")) }
             holder.changeAutoMorphe { it.copy(downloadAll = true) }
             holder.setVerifyWithSdk(false)
             assertFalse(holder.engineConfig.verifyWithSdk)
@@ -100,6 +103,12 @@ class SettingsRegressionTest {
             assertTrue(saved.disableStockLinksAfterInstall && saved.autoMorphe.downloadAll)
             assertFalse(saved.verifyWithSdk || saved.autoCleanupTempFiles)
             assertEquals(5, saved.autoMorphe.batchDelaySeconds)
+            assertEquals(ApkChannel.PRERELEASE, saved.autoMorphe.patchChannel)
+            assertEquals(ApkChannel.STABLE, saved.autoMorphe.batchChannel)
+            assertEquals(ApkProvider.FDROID, saved.autoMorphe.providers().first())
+            assertFalse(ApkProvider.APKPURE in saved.autoMorphe.providers())
+            assertEquals("ARM32", saved.autoMorphe.architectures().first().name)
+            assertFalse(saved.autoMorphe.architectures().any { it.name == "UNIVERSAL" })
             assertEquals(SaveOriginalApk.COPY, saved.saveOriginalApkMode())
             val prefs = ConfigRepository(file).loadConfig()
             assertFalse(prefs.showAppIcons || prefs.showMoreAppsCard || prefs.useOutlines)

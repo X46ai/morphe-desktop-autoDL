@@ -1,6 +1,7 @@
 package app.morphe.engine
 
 import app.morphe.engine.apk.DownloadAbi
+import app.morphe.engine.config.architectures
 import java.io.File
 import java.io.IOException
 
@@ -8,6 +9,7 @@ import java.io.IOException
 internal class ApkCandidateSelection(
     private val checkActive: () -> Unit,
     private val status: (String) -> Unit,
+    private val order: List<DownloadAbi> = app.morphe.engine.config.AutoMorpheOptions().architectures(),
     private val onDeferred: (Candidate) -> Unit = {},
 ) {
     data class Verified(val file: File, val abi: DownloadAbi)
@@ -19,16 +21,21 @@ internal class ApkCandidateSelection(
         val download: (DownloadAbi) -> Verified,
     )
 
-    class DeferredArm32 : IOException(DownloadAbi.ARM32.label)
+    class Deferred(val hint: DownloadAbi) : IOException(hint.label)
 
     private val architectures = mutableMapOf<File, DownloadAbi>()
     private val attempted = mutableSetOf<String>()
     private val actedOn = mutableSetOf<String>()
     private val verified = mutableMapOf<DownloadAbi, File>()
-    private val pendingArm32 = linkedMapOf<String, Candidate>()
+    private val pending = linkedMapOf<String, Candidate>()
+
+    private fun rank(abi: DownloadAbi) = when (abi) {
+        DownloadAbi.UNKNOWN -> 0
+        else -> order.indexOf(abi).takeIf { it >= 0 } ?: Int.MAX_VALUE
+    }
 
     fun ranked(candidates: List<Candidate>): List<Candidate> =
-        candidates.sortedWith(compareBy<Candidate> { it.abi }.thenBy { !it.preferredBuild })
+        candidates.sortedWith(compareBy<Candidate> { if (it.abi == DownloadAbi.UNKNOWN) 1 else rank(it.abi) }.thenBy { !it.preferredBuild })
 
     fun cache(file: Verified) {
         checkActive()
@@ -39,33 +46,26 @@ internal class ApkCandidateSelection(
     fun architectureOf(file: File): DownloadAbi = architectures.getValue(file)
 
     fun cachedSelection(): File? =
-        verified[DownloadAbi.ARM64] ?: verified[DownloadAbi.UNIVERSAL] ?: verified[DownloadAbi.INDEPENDENT]
+        verified[order.firstOrNull()]
 
     fun consider(candidate: Candidate): File? {
         checkActive()
         // Preserve the resolver and metadata associated with a deferred URL.
-        if (candidate.key in attempted || candidate.key in pendingArm32) return null
+        if (candidate.key in attempted || candidate.key in pending) return null
         status("Candidate architecture: ${candidate.abi.label} (${candidate.key.substringBefore('?')})")
-        when (candidate.abi) {
-            DownloadAbi.ARM32 -> {
-                defer(candidate)
-                return null
-            }
-            DownloadAbi.UNSUPPORTED -> {
-                status("Rejected candidate: unsupported architecture")
-                return null
-            }
-            else -> Unit
+        if (candidate.abi != DownloadAbi.UNKNOWN && candidate.abi !in order) return null
+        if (rank(candidate.abi) > 0) {
+            defer(candidate)
+            return null
         }
-        val limit = if (candidate.abi == DownloadAbi.UNIVERSAL) DownloadAbi.UNIVERSAL else DownloadAbi.UNKNOWN
-        val selection = transfer(candidate, limit) ?: return null
-        return selection.file.takeIf { selection.abi <= DownloadAbi.INDEPENDENT }
+        val selection = transfer(candidate, DownloadAbi.UNKNOWN) ?: return null
+        return selection.file.takeIf { selection.abi == order.first() }
     }
 
     private fun defer(candidate: Candidate) {
-        if (pendingArm32.putIfAbsent(candidate.key, candidate) == null) {
+        if (candidate.abi in order && pending.putIfAbsent(candidate.key, candidate) == null) {
             onDeferred(candidate)
-            status("Keeping armeabi-v7a link as fallback; continuing search for ARM64")
+            status("Deferred variant: ${candidate.abi.label}")
         }
     }
 
@@ -74,20 +74,20 @@ internal class ApkCandidateSelection(
         if (!attempted.add(candidate.key)) return null
         val result = try {
             candidate.download(limit)
-        } catch (_: DeferredArm32) {
+        } catch (deferred: Deferred) {
             attempted.remove(candidate.key)
-            defer(candidate)
+            defer(candidate.copy(abi = deferred.hint))
             return null
         }
         checkActive()
-        if (result.abi == DownloadAbi.UNKNOWN || result.abi == DownloadAbi.UNSUPPORTED) {
+        if (result.abi !in order) {
             throw IOException("Rejected archive: ${result.abi.label}")
         }
         cache(result)
         status("Architecture verified: ${result.abi.label}")
-        if (result.abi == DownloadAbi.ARM32 && limit == DownloadAbi.UNKNOWN) {
+        if (result.abi != order.first() && limit == DownloadAbi.UNKNOWN) {
             onDeferred(candidate)
-            status("Keeping verified ARM32 file as fallback; continuing search for ARM64")
+            status("Verified fallback: ${result.abi.label}")
         }
         return result
     }
@@ -97,14 +97,15 @@ internal class ApkCandidateSelection(
 
     fun fallback(attempt: (Candidate, () -> Verified?) -> Verified?): File? {
         checkActive()
-        status("No verified ARM64-compatible variant found")
-        verified[DownloadAbi.ARM32]?.let {
-            status("Using previously verified armeabi-v7a fallback")
-            return it
-        }
-        for (candidate in pendingArm32.values.toList()) {
-            status("Trying armeabi-v7a fallback")
-            attempt(candidate) { transfer(candidate, DownloadAbi.ARM32) }?.let { return it.file }
+        for (abi in order) {
+            verified[abi]?.let { return it }
+            for (candidate in pending.values.filter { it.abi == abi }) {
+                checkActive()
+                status("Trying fallback: ${abi.label}")
+                pending.remove(candidate.key)
+                val result = attempt(candidate) { transfer(candidate, abi) } ?: continue
+                if (rank(result.abi) <= rank(abi)) return result.file
+            }
         }
         return null
     }

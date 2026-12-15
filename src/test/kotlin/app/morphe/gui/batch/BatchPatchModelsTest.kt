@@ -20,6 +20,7 @@ class BatchPatchModelsTest {
         val app = app.morphe.engine.model.SupportedApp("com.example.a", "Test", listOf("2.0"), recommendedVersion = "2.0")
         val ready = item(app.packageName).copy(downloadApp = app)
         assertFalse(ready.needsDownload)
+        assertTrue(ready.copy(savedVariantDisabled = true).needsDownload)
         assertTrue(ready.copy(state = BatchItemState.NEEDS_APK).needsDownload)
         assertTrue(ready.copy(state = BatchItemState.VERSION_MISMATCH).needsDownload)
         val older = ready.copy(newerVersion = "2.0")

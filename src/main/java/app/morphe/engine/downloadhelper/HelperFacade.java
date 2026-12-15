@@ -240,7 +240,7 @@ public final class HelperFacade {
     public static java.util.List<Candidate> github(String pkg, String name, String version,
                                                    String repo, Runnable checkActive)
             throws IOException {
-        String[] abis = {"arm64-v8a", "armeabi-v7a", "universal"};
+        String[] abis = {"arm64-v8a", "armeabi-v7a", "universal", "x86_64", "x86"};
         java.util.List<GitHubReleaseResolver.Candidate> found = repo == null
             ? GitHubReleaseResolver.search(name, pkg, version, "apk", abis, true, checkActive)
             : GitHubReleaseResolver.findInRepo(repo, version, "apk", abis);

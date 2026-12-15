@@ -13,6 +13,8 @@ import app.morphe.gui.ui.screens.home.yourUpdates
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.*
 import app.morphe.engine.RecommendedApkDownloader
+import app.morphe.engine.config.ApkChannel
+import app.morphe.engine.DownloadSourceState
 import app.morphe.engine.util.Logger
 import app.morphe.engine.model.SupportedApp
 import app.morphe.gui.util.LocalPatchSourceHeader
@@ -167,7 +169,7 @@ internal class ApkDownloader(
         app: SupportedApp,
         version: String?,
         url: String?,
-        stableOnly: Boolean = false,
+        channel: ApkChannel? = null,
         onVerified: (File) -> Unit,
     ) {
         if (job?.isActive == true) return
@@ -175,18 +177,21 @@ internal class ApkDownloader(
         status = current
         job = scope.launch {
             try {
-                val apk = RecommendedApkDownloader.download(
-                    app = app,
-                    version = version,
-                    originalUrl = url,
-                    allowPrereleaseFallback = !stableOnly,
-                    patchSourceHeaders = headers(app.packageName),
-                    onSource = { source, state -> scope.launch { current.sourceChanged(source, state) } },
-                    onProgress = { received, total -> scope.launch {
+                val source: (String, DownloadSourceState) -> Unit = { name, state ->
+                    scope.launch { current.sourceChanged(name, state) }
+                }
+                val progress: (Long, Long?) -> Unit = { received, total ->
+                    scope.launch {
                         current.received = received
                         current.total = total
-                    } },
-                )
+                    }
+                }
+                val apk = if (channel == null) {
+                    RecommendedApkDownloader.download(app, version, url, patchSourceHeaders = headers(app.packageName),
+                        onSource = source, onProgress = progress)
+                } else {
+                    RecommendedApkDownloader.update(app, channel, headers(app.packageName), progress, source, current::beginVersion)
+                }
                 if (status === current) {
                     status = null
                     onVerified(apk)

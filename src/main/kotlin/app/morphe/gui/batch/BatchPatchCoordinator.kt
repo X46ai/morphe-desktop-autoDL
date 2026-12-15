@@ -425,13 +425,13 @@ class BatchPatchCoordinator(
         simple: Boolean,
         onProgress: (Long, Long?) -> Unit,
         onSource: (String, app.morphe.engine.DownloadSourceState) -> Unit,
+        onVersion: (String?, Boolean) -> Unit,
     ) {
         val supported = requireNotNull(item.downloadApp)
         check(_state.value?.phase == BatchPhase.PREFLIGHT && _state.value?.items?.contains(item) == true)
         withItemBusy(item.id) {
-            val file = app.morphe.engine.RecommendedApkDownloader.download(
-                app = supported, version = item.downloadVersion, originalUrl = item.downloadUrl,
-                patchSourceHeaders = item.downloadHeaders, onProgress = onProgress, onSource = onSource,
+            val file = app.morphe.engine.RecommendedApkDownloader.update(
+                supported, item.downloadChannel, item.downloadHeaders, onProgress, onSource, onVersion,
             )
             val updated = resolver.reattach(item, file, simple)
             if (updated.source?.file != file) error(getString(Res.string.batch_patch_detail_needs_apk))
@@ -439,7 +439,10 @@ class BatchPatchCoordinator(
                 error(getString(Res.string.batch_patch_detail_version_mismatch, updated.version.orEmpty()))
             }
             check(_state.value?.phase == BatchPhase.PREFLIGHT && _state.value?.items?.contains(item) == true)
-            replaceItem(updated.copy(target = updated.target.copy(initialApkPath = file.absolutePath)))
+            replaceItem(updated.copy(
+                target = updated.target.copy(initialApkPath = file.absolutePath, requiredVersion = null),
+                newerVersion = null,
+            ))
         }
     }
 
@@ -450,7 +453,10 @@ class BatchPatchCoordinator(
                 val current = _state.value?.takeIf { it.phase == BatchPhase.PREFLIGHT } ?: return@withItemBusy
                 val item = current.items.firstOrNull { it.id == packageName } ?: return@withItemBusy
                 val updated = resolver.reattach(item, file, isSimpleMode)
-                replaceItem(updated.copy(target = updated.target.copy(initialApkPath = file.absolutePath)))
+                replaceItem(updated.copy(
+                    target = updated.target.copy(initialApkPath = file.absolutePath, requiredVersion = null),
+                    newerVersion = null,
+                ))
             }
         }
     }

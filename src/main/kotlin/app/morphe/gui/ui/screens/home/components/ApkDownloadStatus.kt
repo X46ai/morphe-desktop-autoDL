@@ -16,7 +16,17 @@ import org.jetbrains.compose.resources.stringResource
 import app.morphe.morphe_desktop.generated.resources.*
 import java.text.NumberFormat
 
-internal class ApkDownloadStatus(val app: SupportedApp, val version: String?) {
+internal class ApkDownloadStatus(val app: SupportedApp, version: String?) {
+    var version by mutableStateOf(version)
+    var prerelease by mutableStateOf(false)
+
+    fun beginVersion(value: String?, preview: Boolean) {
+        version = value
+        prerelease = preview
+        sources = emptyMap()
+        received = null
+        total = null
+    }
     var sources by mutableStateOf<Map<String, DownloadSourceState>>(emptyMap())
     var received by mutableStateOf<Long?>(null)
     var total by mutableStateOf<Long?>(null)

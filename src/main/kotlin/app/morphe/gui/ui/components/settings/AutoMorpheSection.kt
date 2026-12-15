@@ -1,6 +1,10 @@
 package app.morphe.gui.ui.components.settings
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.unit.dp
+import app.morphe.engine.config.ApkChannel
+import app.morphe.engine.config.ApkProvider
+import app.morphe.engine.config.providers
 import app.morphe.engine.config.AutoMorpheOptions
 import app.morphe.gui.ui.components.MorpheDropdownItem
 import app.morphe.gui.ui.components.SettingsStateHolder
@@ -14,9 +18,10 @@ internal class AutoRow(
     val title: StringResource,
     val description: StringResource,
     val values: List<Int> = emptyList(),
+    val channel: Boolean = false,
     val enabled: (AutoMorpheOptions) -> Boolean = { true },
-    val read: (AutoMorpheOptions) -> Int,
-    val write: (AutoMorpheOptions, Int) -> AutoMorpheOptions,
+    val read: (AutoMorpheOptions) -> Int = { 0 },
+    val write: (AutoMorpheOptions, Int) -> AutoMorpheOptions = { o, _ -> o },
 )
 
 private val groups = listOf(
@@ -31,10 +36,12 @@ private val groups = listOf(
             read = { if (it.browserFirst) 1 else 0 }, write = { o, v -> o.copy(browserFirst = v != 0) }),
         AutoRow(Res.string.am_reusedownloads, Res.string.am_reusedownloads_desc,
             read = { if (it.reuseDownloads) 1 else 0 }, write = { o, v -> o.copy(reuseDownloads = v != 0) }),
-        AutoRow(Res.string.am_searchothersources, Res.string.am_searchothersources_desc,
-            read = { if (it.searchOtherSources) 1 else 0 }, write = { o, v -> o.copy(searchOtherSources = v != 0) }),
-        AutoRow(Res.string.am_prereleasefallback, Res.string.am_prereleasefallback_desc,
-            enabled = { it.searchOtherSources },
+        AutoRow(Res.string.am_patch_channel, Res.string.am_patch_channel_desc, ApkChannel.entries.indices.toList(),
+            channel = true, read = { it.patchChannel.ordinal }, write = { o, v -> o.copy(patchChannel = ApkChannel.entries[v]) }),
+        AutoRow(Res.string.am_sources, Res.string.am_sources_desc),
+        AutoRow(Res.string.am_arch, Res.string.am_arch_desc),
+        AutoRow(Res.string.am_prereleasefallback, Res.string.am_manual_fallback,
+            enabled = { ApkProvider.FDROID in it.providers() },
             read = { if (it.prereleaseFallback) 1 else 0 }, write = { o, v -> o.copy(prereleaseFallback = v != 0) }),
         AutoRow(Res.string.am_targetsdk, Res.string.am_targetsdk_desc,
             values = listOf(0, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37),
@@ -44,6 +51,8 @@ private val groups = listOf(
             read = { it.readTimeoutSeconds }, write = { o, v -> o.copy(readTimeoutSeconds = v) }),
     ),
     Res.string.am_batch to listOf(
+        AutoRow(Res.string.am_batch_channel, Res.string.am_batch_channel_desc, ApkChannel.entries.indices.toList(),
+            channel = true, read = { it.batchChannel.ordinal }, write = { o, v -> o.copy(batchChannel = ApkChannel.entries[v]) }),
         AutoRow(Res.string.am_downloadall, Res.string.am_downloadall_desc,
             read = { if (it.downloadAll) 1 else 0 }, write = { o, v -> o.copy(downloadAll = v != 0) }),
         AutoRow(Res.string.am_batchdelayseconds, Res.string.am_batchdelayseconds_desc,
@@ -59,7 +68,11 @@ internal fun autoMorpheGroups(query: String): List<AutoGroup> = groups.mapNotNul
     val title = stringResource(heading)
     val matches = rows.filter { row ->
         query.isBlank() || matchesSettingQuery(query, "AutoMorphe", title,
-            stringResource(row.title), stringResource(row.description))
+            stringResource(row.title), stringResource(row.description), when (row.title) {
+                Res.string.am_sources -> ApkProvider.entries.joinToString { it.title }
+                Res.string.am_arch -> "ABI ARM64 arm64-v8a armeabi-v7a x86 x86_64 universal"
+                else -> if (row.channel) "stable stabiel prerelease" else ""
+            })
     }
     if (matches.isEmpty()) null else AutoGroup(title, matches)
 }
@@ -72,6 +85,8 @@ internal fun AutoMorpheSection(
 ) {
     val options = settings.engineConfig.autoMorphe
     val auto = stringResource(Res.string.am_auto)
+    val channels = listOf(Res.string.am_stable, Res.string.am_preview, Res.string.am_then_preview).map { stringResource(it) }
+    val explanations = listOf(Res.string.am_stable_desc, Res.string.am_preview_desc, Res.string.am_then_desc).map { stringResource(it) }
     for (section in sections) {
         SettingsSection(title = section.title) {
             SettingsGroup {
@@ -81,17 +96,24 @@ internal fun AutoMorpheSection(
                     val description = stringResource(row.description)
                     val enabled = !isPatching && row.enabled(options)
                     val set = { value: Int -> settings.changeAutoMorphe { row.write(it, value) } }
-                    if (row.values.isEmpty()) {
+                    if (row.title == Res.string.am_sources || row.title == Res.string.am_arch) {
+                        blockItem(key = row.title) {
+                            RankedDownloads(settings, row.title == Res.string.am_sources, title, description, enabled)
+                        }
+                    } else if (row.values.isEmpty()) {
                         toggleItem(key = row.title, title = title, description = description,
                             disabledDescription = if (isPatching) null else description,
                             enabled = enabled, checked = current == 1, onCheckedChange = { set(if (it) 1 else 0) })
                     } else {
                         fun label(value: Int) = when {
+                            row.channel -> channels[value]
                             row.title != Res.string.am_targetsdk -> "$value s"
                             value == 0 -> auto
                             else -> "API $value"
                         }
-                        dropdownItem(key = row.title, title = title, description = description,
+                        dropdownItem(key = row.title, title = title,
+                            description = if (row.channel) "$description ${explanations[current]}" else description,
+                            dropdownWidth = if (row.channel) 222.dp else 150.dp,
                             enabled = enabled, selectedLabel = label(current),
                             items = row.values.map { value ->
                                 MorpheDropdownItem(label = label(value), selected = current == value,

@@ -70,6 +70,8 @@ import java.io.File
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.getString
 import app.morphe.engine.apk.ApkRegistry
+import app.morphe.engine.config.updateTargets
+import app.morphe.gui.ui.components.LocalSettingsState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.pluralStringResource
@@ -268,11 +270,12 @@ fun PatchedAppDetailDialog(
         val stagedVersion = selectedApkVersion
         val effectiveApp = support?.takeIf { !it.isCurrent && it.missing.isEmpty() }?.app ?: supportedApp
         val updateApp = latestApp ?: supportedApp ?: effectiveApp
+        val channel = LocalSettingsState.current.engineConfig.autoMorphe.patchChannel
         val downloader = rememberApkDownloader()
         fun download(version: String?, url: String?, patch: Boolean) {
             val app = (if (patch) updateApp else effectiveApp) ?: return
             if (preparingPatch) return
-            downloader.start(app, version, url, stableOnly = patch) { file ->
+            downloader.start(app, version, url, channel = channel.takeIf { patch }) { file ->
                 explicitlySelected = true
                 selectedApkPath = file.absolutePath
                 selectedApkVersion = ApkRegistry.shared.cached(file)?.versionName
@@ -529,7 +532,7 @@ fun PatchedAppDetailDialog(
                     }
                     downloader.status?.let { ApkDownloadCard(it, downloader::cancel) }
                     val available = canRepatch && !preparingPatch && !downloader.busy
-                    val stable = updateApp?.recommendedVersion
+                    val target = updateApp?.updateTargets(channel)?.firstOrNull()
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Box(Modifier.weight(1.25f)) {
                             ActionBar(
@@ -537,9 +540,8 @@ fun PatchedAppDetailDialog(
                                 icon = null,
                                 color = accents.primary,
                                 filled = !installPending,
-                                enabled = available && updateApp != null && !supportLoading &&
-                                    (stable != null || updateApp.experimentalVersions.isEmpty()),
-                                onClick = { download(stable, updateApp?.apkDownloadUrl, true) },
+                                enabled = available && target != null && !supportLoading,
+                                onClick = { download(target?.version, target?.url, true) },
                             )
                         }
                         Box(Modifier.weight(1f)) {

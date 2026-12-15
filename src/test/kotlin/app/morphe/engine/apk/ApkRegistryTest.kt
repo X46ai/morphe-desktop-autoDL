@@ -193,6 +193,7 @@ class ApkRegistryTest {
         registry.inspect(apk("wrong-build.apk", "2.0", code = 123))
         fun select(output: String?) = RecommendedApkDownloader.verifiedCache(registry, app, "2.0", output)?.file
         assertEquals(manual, select(null))
+        assertNull(RecommendedApkDownloader.verifiedCache(registry, app, "2.0", null, order = listOf(DownloadAbi.ARM64)))
         assertNull(select(manual.path))
         registry.register(registry.cached(manual)!!, output = true)
         assertNull(select(null))

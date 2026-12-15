@@ -9,6 +9,10 @@ import app.morphe.engine.OriginalApkStore
 import app.morphe.engine.PatchedAppStore
 import app.morphe.engine.apk.ApkInspectionResult
 import app.morphe.engine.apk.ApkRegistry
+import app.morphe.engine.config.updateTargets
+import app.morphe.engine.config.architectures
+import app.morphe.engine.apk.DownloadAbi
+import app.morphe.engine.apk.AndroidArchitectures
 import app.morphe.engine.config.EngineConfigRepository
 import app.morphe.engine.model.PatchLockState
 import app.morphe.engine.model.PatchMetadata
@@ -299,15 +303,17 @@ class BatchPlanResolver(
             snapshot.resolved.filter { resolved -> scopedSources.any { it.sourceId == resolved.source.id } }
                 .map { it.source to it.resolvedVersion },
         )
-        val downloadUrl = target.requiredVersion?.let { supportedApp?.downloadUrl(it) }
-            ?: supportedApp?.apkDownloadUrl ?: supportedApp?.experimentalDownloadUrl
+        val options = engineConfigRepository.loadConfig().autoMorphe
+        val channel = options.batchChannel
+        val desired = supportedApp?.updateTargets(channel)?.firstOrNull()
+        val downloadUrl = desired?.url
 
         val (source, wrongPackageName) = discoverLocalApk(
             packageName = packageName,
             attachedFile = attachedFile,
             initialApkPath = target.initialApkPath,
             app = supportedApp,
-            requiredVersion = target.requiredVersion,
+            requiredVersion = target.requiredVersion?.let { desired?.version ?: it },
             historyRecord = historyRecord,
             preInspected = preInspected,
         )
@@ -324,7 +330,7 @@ class BatchPlanResolver(
                 chosenSourceName = effectiveChosenSource,
                 useMount = useMount,
                 downloadUrl = downloadUrl,
-                downloadApp = supportedApp,
+                downloadChannel = channel, downloadApp = supportedApp,
                 downloadHeaders = downloadHeaders,
                 forceVersionMismatch = forceVersionMismatch,
                 state = BatchItemState.NO_PATCHES,
@@ -343,7 +349,7 @@ class BatchPlanResolver(
                 chosenSourceName = effectiveChosenSource,
                 useMount = useMount,
                 downloadUrl = downloadUrl,
-                downloadApp = supportedApp,
+                downloadChannel = channel, downloadApp = supportedApp,
                 downloadHeaders = downloadHeaders,
                 forceVersionMismatch = forceVersionMismatch,
                 state = BatchItemState.NEEDS_APK,
@@ -356,8 +362,10 @@ class BatchPlanResolver(
         } else {
             VersionResolution(VersionStatus.UNKNOWN, null)
         }
-        val newerVersion = (supportedApp?.recommendedVersion ?: versionResolution.suggestedVersion)
-            ?.takeIf { app.morphe.engine.util.isNewerVersion(it, source.version) }
+        val newerVersion = desired?.version?.takeIf {
+            app.morphe.engine.util.isNewerVersion(it, source.version) ||
+                (it != source.version && desired.prerelease != (source.version in supportedApp.experimentalVersions))
+        }
         val versionBlocked = !forceVersionMismatch && (
             versionResolution.status == VersionStatus.UNSUPPORTED ||
                 versionResolution.status == VersionStatus.BUILD_UNSUPPORTED
@@ -405,8 +413,10 @@ class BatchPlanResolver(
             useMount = useMount,
             versionStatus = versionResolution.status,
             newerVersion = newerVersion,
+            savedVariantDisabled = source is BatchApkSource.SavedOriginal &&
+                DownloadAbi.fromLibraries(source.architectures.toSet() - AndroidArchitectures.UNIVERSAL) !in options.architectures(),
             downloadUrl = downloadUrl,
-            downloadApp = supportedApp,
+            downloadChannel = channel, downloadApp = supportedApp,
             downloadHeaders = downloadHeaders,
             forceVersionMismatch = forceVersionMismatch,
             state = state,

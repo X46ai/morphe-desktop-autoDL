@@ -5,6 +5,8 @@
 
 package app.morphe.gui.batch
 
+import app.morphe.engine.config.ApkChannel
+import app.morphe.engine.config.updateTargets
 import app.morphe.engine.model.PatchedAppRecord
 import app.morphe.engine.model.VersionStatus
 import app.morphe.gui.ui.screens.patching.PatchingUiState
@@ -150,6 +152,8 @@ data class BatchPatchItem(
     val versionStatus: VersionStatus = VersionStatus.UNKNOWN,
     val newerVersion: String? = null,
     val downloadUrl: String? = null,
+    val downloadChannel: ApkChannel = ApkChannel.STABLE_THEN_PRERELEASE,
+    val savedVariantDisabled: Boolean = false,
     val downloadApp: app.morphe.engine.model.SupportedApp? = null,
     val downloadHeaders: app.morphe.engine.util.PatchSourceHeaders? = null,
     val forceVersionMismatch: Boolean = false,
@@ -167,13 +171,12 @@ data class BatchPatchItem(
     val id: String get() = target.id
     val packageName: String get() = target.packageName
     val version: String? get() = source?.version
-    val downloadVersion: String? get() = target.requiredVersion ?: newerVersion
-        ?: downloadApp?.recommendedVersion ?: downloadApp?.experimentalVersions?.firstOrNull()
+    val downloadVersion: String? get() = downloadApp?.updateTargets(downloadChannel)?.firstOrNull()?.version
     val needsDownload: Boolean get() = downloadApp != null && when (state) {
         BatchItemState.NEEDS_APK, BatchItemState.VERSION_MISMATCH -> true
         BatchItemState.READY, BatchItemState.NO_SELECTION ->
-            newerVersion != null || source?.file?.isFile == false ||
-                (target.requiredVersion != null && target.requiredVersion != version)
+            savedVariantDisabled || source?.file?.isFile == false || newerVersion != null ||
+                (target.requiredVersion != null && downloadVersion != version)
         else -> false
     }
 

@@ -20,6 +20,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.morphe.engine.DownloadProvenance
+import app.morphe.engine.apk.DownloadAbi
+import app.morphe.engine.config.architectures
+import app.morphe.gui.ui.components.LocalSettingsState
 import app.morphe.engine.model.VersionStatus
 import app.morphe.engine.util.formatFileSize
 import app.morphe.gui.ui.components.FormFactorBadge
@@ -68,6 +71,12 @@ fun ApkInfoCard(
 @Composable
 internal fun ApkDownloadCard(status: ApkDownloadStatus, onCancel: () -> Unit) {
     val app = status.app
+    val preferred = LocalSettingsState.current.engineConfig.autoMorphe.architectures().firstOrNull()
+    val label = when (preferred) {
+        DownloadAbi.INDEPENDENT -> stringResource(Res.string.am_independent)
+        DownloadAbi.UNIVERSAL -> stringResource(Res.string.am_universal)
+        else -> preferred?.label
+    }
     ApkInfoCardContent(
         apkInfo = ApkInfo(
             fileName = "",
@@ -75,9 +84,9 @@ internal fun ApkDownloadCard(status: ApkDownloadStatus, onCancel: () -> Unit) {
             fileSize = 0,
             appName = app.displayName,
             packageName = app.packageName,
-            versionName = status.version ?: stringResource(Res.string.version_label_latest_stable),
+            versionName = status.version ?: stringResource(if (status.prerelease) Res.string.am_preview else Res.string.version_label_latest_stable),
             versionCode = status.version?.let { app.requiredBuildCodes(it).singleOrNull() },
-            architectures = listOf("arm64-v8a"),
+            architectures = listOfNotNull(label),
             formFactor = app.formFactor,
         ),
         onClearClick = onCancel,

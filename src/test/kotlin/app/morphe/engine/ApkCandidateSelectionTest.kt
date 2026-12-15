@@ -110,13 +110,13 @@ class ApkCandidateSelectionTest {
     }
 
     @Test
-    fun `a universal archive completes the search without contacting a later provider`() {
+    fun `a universal archive is deferred until higher ranked sources are exhausted`() {
         val sources = listOf(
             { provider(candidate("v7.apk", DownloadAbi.ARM32), candidate("bundle.apkm", DownloadAbi.UNIVERSAL)) },
-            { error("A verified ARM64-compatible bundle must complete the search") },
+            { provider(candidate("late.apk", DownloadAbi.ARM64)) },
         )
-        assertEquals(File("bundle.apkm"), sources.firstNotNullOfOrNull { it() })
-        assertEquals(listOf("bundle.apkm"), transfers)
+        assertEquals(File("late.apk"), sources.firstNotNullOfOrNull { it() })
+        assertEquals(listOf("late.apk"), transfers)
     }
 
     @Test
@@ -126,13 +126,13 @@ class ApkCandidateSelectionTest {
             { provider(candidate("v8.apk", DownloadAbi.ARM64)) },
         )
         assertEquals(File("v8.apk"), sources.firstNotNullOfOrNull { it() })
-        assertEquals(listOf("bundle.apkm", "v8.apk"), transfers)
+        assertEquals(listOf("v8.apk"), transfers)
     }
 
     @Test
     fun `header hint defers opaque URL before reading its payload`() {
         val opaque = Candidate("opaque", DownloadAbi.UNKNOWN) { limit ->
-            if (limit != DownloadAbi.ARM32) throw ApkCandidateSelection.DeferredArm32()
+            if (limit != DownloadAbi.ARM32) throw ApkCandidateSelection.Deferred(DownloadAbi.ARM32)
             transfers += "opaque"
             Verified(File("selected.apk"), DownloadAbi.ARM32)
         }
@@ -165,9 +165,9 @@ class ApkCandidateSelectionTest {
         assertEquals(emptyList(), transfers)
     }
     @Test
-    fun `a verified opaque universal archive completes the search immediately`() {
-        assertEquals(File("first"), provider(candidate("first", DownloadAbi.UNKNOWN, DownloadAbi.UNIVERSAL)))
-        assertEquals(File("first"), selection.cachedSelection())
+    fun `a verified opaque universal archive can be reused as fallback`() {
+        assertNull(provider(candidate("first", DownloadAbi.UNKNOWN, DownloadAbi.UNIVERSAL)))
+        assertEquals(File("first"), fallback())
         assertEquals(listOf("first"), transfers)
     }
 }

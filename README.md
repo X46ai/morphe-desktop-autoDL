@@ -19,7 +19,7 @@ Open **All apps**. When updates are available, choose **View** to open the **You
 
 A verified, supported APK appears in **Your apps** even before you patch it. Click its row to load the local file again. AutoMorphe shows one row per package and remembers it after a restart.
 
-For a previously patched app, open its details in **Your apps** and choose **Download update & patch** to use the newest supported stable APK and continue to patch selection. To keep an older supported version, select it under **Source APK** and choose **Patch source APK**.
+For a previously patched app, open its details in **Your apps** and choose **Download update & patch** to use the newest APK on your chosen channel (stable by default) and continue to patch selection. To keep an older supported version, select it under **Source APK** and choose **Patch source APK**.
 
 ## First launch
 
@@ -43,7 +43,10 @@ Right-click works when the patch source provides a link. If you download a file 
 Use **Settings → AutoMorphe** to adjust the defaults above.
 
 - **Your apps and storage** controls whether unpatched APKs appear in the list and whether AutoMorphe removes superseded originals.
-- **APK downloads** lets you swap the mouse buttons on download links, reuse verified local files, search additional providers, allow F-Droid prerelease fallback, select an Android API level for APKMirror and set the read timeout.
+- **APK downloads** lets you swap the mouse buttons on download links, reuse verified local files, select an Android API level for APKMirror and set the read timeout.
+- **Download sources** lets you enable and reorder providers. Both APKPure routes share one switch. When local reuse is enabled, an eligible verified file takes priority over an online search.
+- **APK variants** lets you select and rank ARM64, universal with ARM64, architecture-independent, ARM32, x86_64 and x86. AutoMorphe searches enabled providers for your first choice before trying lower-ranked variants. Disabled variants are excluded from downloads and cache reuse.
+- **Update channels** are independent for **Download update & patch** and batch downloads. Choose stable only, prerelease only, or stable first with prerelease fallback. The last option tries the supported experimental version if there is no usable stable download. For apps without version restrictions, prerelease discovery requires F-Droid. Clicking a specific version always requests that version.
 - **Batch patching** lets you preselect **Download all updates**, pause between downloads and choose whether patching continues after an error.
 
 New installations start with parallax off and no background animation. **Settings → System → Keep original APKs** defaults to **Move**. After a successful patch, the original moves to the managed folder. Choose **Copy** to also keep it at its previous location. Clearing the cache leaves these originals intact. They have a separate delete action.
@@ -58,7 +61,7 @@ New installations start with parallax off and no background animation. **Setting
 ## Downloads, storage and sources
 
 - **Version selection.** Choose a specific supported version or use **Latest Stable** when the source accepts any version. The download card shows the source, architecture and progress.
-- **APK checks.** AutoMorphe checks the package, requested version, required build codes and CPU architecture. It checks split archives for missing dependencies and prefers ARM64 builds.
+- **APK checks.** AutoMorphe checks the package, requested version, required build codes and CPU architecture. It checks split archives for missing dependencies and prefers ARM64 builds by default.
 - **Local files.** Downloads go to `original-apks` in the data folder, normally `morphe-data` beside the JAR. The readable `apk-index.json` tracks analyzed files, download sources and SHA-256 checksums. Startup removes missing entries without scanning your folders.
 - **Version retention.** AutoMorphe keeps the last patched source and a verified replacement while you prepare an update. After a successful patch, it can remove older managed originals.
 - **Patch sources.** Use Simple mode for the recommended setup or Expert mode to choose sources and versions. Sources include GitHub, GitLab, Codeberg and local patch bundles. AutoMorphe reuses source information during the session. Refresh a source manually to check again.
