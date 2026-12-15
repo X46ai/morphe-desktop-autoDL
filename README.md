@@ -40,6 +40,8 @@ Right-click works when the patch source provides a link. If you download a file 
 
 ## AutoMorphe settings
 
+Open the info icon beside a setting to see a selectable terminal command. Close the app before changing saved settings from a terminal. See the [settings command list](docs/CLI_SETTINGS.md) or run `java -jar AutoMorphe.jar settings list` using your JAR filename.
+
 Use **Settings → AutoMorphe** to adjust the defaults above.
 
 - **Your apps and storage** controls whether unpatched APKs appear in the list and whether AutoMorphe removes superseded originals.

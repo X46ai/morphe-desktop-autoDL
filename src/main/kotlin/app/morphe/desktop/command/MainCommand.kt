@@ -26,6 +26,7 @@ private object CLIVersionProvider : IVersionProvider {
         ListPatchesCommand::class,
         ListCompatibleVersions::class,
         OptionsCommand::class,
+        SettingsCommand::class,
         UtilityCommand::class,
     ]
 )

@@ -339,7 +339,7 @@ internal fun SettingsGroupContent(
                         if (needsTopGap) {
                             Spacer(modifier = Modifier.height(2.dp))
                         }
-                        entry.content(shape)
+                        SettingCommandInfo(entry.key) { entry.content(shape) }
                     }
                 }
             }

@@ -22,6 +22,7 @@ import java.util.logging.Logger as JulLogger
 
 /** Logs events to file and console. */
 object Logger {
+    internal var diagnosticsToStderr = false
 
     private val dateFormat = SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS", Locale.US)
     private val fileTimestampFormat = SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US)
@@ -143,7 +144,7 @@ object Logger {
 
         when (level) {
             Level.ERROR -> System.err.println(logLine)
-            else -> println(logLine)
+            else -> (if (diagnosticsToStderr) System.err else System.out).println(logLine)
         }
 
         try {

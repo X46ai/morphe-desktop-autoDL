@@ -15,6 +15,7 @@ import org.jetbrains.compose.resources.stringResource
 internal data class AutoGroup(val title: String, val rows: List<AutoRow>)
 
 internal class AutoRow(
+    val key: String,
     val title: StringResource,
     val description: StringResource,
     val values: List<Int> = emptyList(),
@@ -26,39 +27,39 @@ internal class AutoRow(
 
 private val groups = listOf(
     Res.string.am_library to listOf(
-        AutoRow(Res.string.am_showunpatched, Res.string.am_showunpatched_desc,
+        AutoRow("am_showunpatched", Res.string.am_showunpatched, Res.string.am_showunpatched_desc,
             read = { if (it.showUnpatched) 1 else 0 }, write = { o, v -> o.copy(showUnpatched = v != 0) }),
-        AutoRow(Res.string.am_pruneoriginals, Res.string.am_pruneoriginals_desc,
+        AutoRow("am_pruneoriginals", Res.string.am_pruneoriginals, Res.string.am_pruneoriginals_desc,
             read = { if (it.pruneOriginals) 1 else 0 }, write = { o, v -> o.copy(pruneOriginals = v != 0) }),
     ),
     Res.string.am_downloads to listOf(
-        AutoRow(Res.string.am_browserfirst, Res.string.am_browserfirst_desc,
+        AutoRow("am_browserfirst", Res.string.am_browserfirst, Res.string.am_browserfirst_desc,
             read = { if (it.browserFirst) 1 else 0 }, write = { o, v -> o.copy(browserFirst = v != 0) }),
-        AutoRow(Res.string.am_reusedownloads, Res.string.am_reusedownloads_desc,
+        AutoRow("am_reusedownloads", Res.string.am_reusedownloads, Res.string.am_reusedownloads_desc,
             read = { if (it.reuseDownloads) 1 else 0 }, write = { o, v -> o.copy(reuseDownloads = v != 0) }),
-        AutoRow(Res.string.am_patch_channel, Res.string.am_patch_channel_desc, ApkChannel.entries.indices.toList(),
+        AutoRow("am_patch_channel", Res.string.am_patch_channel, Res.string.am_patch_channel_desc, ApkChannel.entries.indices.toList(),
             channel = true, read = { it.patchChannel.ordinal }, write = { o, v -> o.copy(patchChannel = ApkChannel.entries[v]) }),
-        AutoRow(Res.string.am_sources, Res.string.am_sources_desc),
-        AutoRow(Res.string.am_arch, Res.string.am_arch_desc),
-        AutoRow(Res.string.am_prereleasefallback, Res.string.am_manual_fallback,
+        AutoRow("am_sources", Res.string.am_sources, Res.string.am_sources_desc),
+        AutoRow("am_arch", Res.string.am_arch, Res.string.am_arch_desc),
+        AutoRow("am_prereleasefallback", Res.string.am_prereleasefallback, Res.string.am_manual_fallback,
             enabled = { ApkProvider.FDROID in it.providers() },
             read = { if (it.prereleaseFallback) 1 else 0 }, write = { o, v -> o.copy(prereleaseFallback = v != 0) }),
-        AutoRow(Res.string.am_targetsdk, Res.string.am_targetsdk_desc,
+        AutoRow("am_targetsdk", Res.string.am_targetsdk, Res.string.am_targetsdk_desc,
             values = listOf(0, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37),
             read = { it.targetSdk }, write = { o, v -> o.copy(targetSdk = v) }),
-        AutoRow(Res.string.am_readtimeoutseconds, Res.string.am_readtimeoutseconds_desc,
+        AutoRow("am_readtimeoutseconds", Res.string.am_readtimeoutseconds, Res.string.am_readtimeoutseconds_desc,
             values = listOf(15, 30, 45, 60, 90, 120, 180),
             read = { it.readTimeoutSeconds }, write = { o, v -> o.copy(readTimeoutSeconds = v) }),
     ),
     Res.string.am_batch to listOf(
-        AutoRow(Res.string.am_batch_channel, Res.string.am_batch_channel_desc, ApkChannel.entries.indices.toList(),
+        AutoRow("am_batch_channel", Res.string.am_batch_channel, Res.string.am_batch_channel_desc, ApkChannel.entries.indices.toList(),
             channel = true, read = { it.batchChannel.ordinal }, write = { o, v -> o.copy(batchChannel = ApkChannel.entries[v]) }),
-        AutoRow(Res.string.am_downloadall, Res.string.am_downloadall_desc,
+        AutoRow("am_downloadall", Res.string.am_downloadall, Res.string.am_downloadall_desc,
             read = { if (it.downloadAll) 1 else 0 }, write = { o, v -> o.copy(downloadAll = v != 0) }),
-        AutoRow(Res.string.am_batchdelayseconds, Res.string.am_batchdelayseconds_desc,
+        AutoRow("am_batchdelayseconds", Res.string.am_batchdelayseconds, Res.string.am_batchdelayseconds_desc,
             values = listOf(0, 1, 2, 5, 10, 15, 30, 60),
             read = { it.batchDelaySeconds }, write = { o, v -> o.copy(batchDelaySeconds = v) }),
-        AutoRow(Res.string.am_continueafterfailure, Res.string.am_continueafterfailure_desc,
+        AutoRow("am_continueafterfailure", Res.string.am_continueafterfailure, Res.string.am_continueafterfailure_desc,
             read = { if (it.continueAfterFailure) 1 else 0 }, write = { o, v -> o.copy(continueAfterFailure = v != 0) }),
     ),
 )
@@ -97,11 +98,11 @@ internal fun AutoMorpheSection(
                     val enabled = !isPatching && row.enabled(options)
                     val set = { value: Int -> settings.changeAutoMorphe { row.write(it, value) } }
                     if (row.title == Res.string.am_sources || row.title == Res.string.am_arch) {
-                        blockItem(key = row.title) {
+                        blockItem(key = row.key) {
                             RankedDownloads(settings, row.title == Res.string.am_sources, title, description, enabled)
                         }
                     } else if (row.values.isEmpty()) {
-                        toggleItem(key = row.title, title = title, description = description,
+                        toggleItem(key = row.key, title = title, description = description,
                             disabledDescription = if (isPatching) null else description,
                             enabled = enabled, checked = current == 1, onCheckedChange = { set(if (it) 1 else 0) })
                     } else {
@@ -111,7 +112,7 @@ internal fun AutoMorpheSection(
                             value == 0 -> auto
                             else -> "API $value"
                         }
-                        dropdownItem(key = row.title, title = title,
+                        dropdownItem(key = row.key, title = title,
                             description = if (row.channel) "$description ${explanations[current]}" else description,
                             dropdownWidth = if (row.channel) 222.dp else 150.dp,
                             enabled = enabled, selectedLabel = label(current),

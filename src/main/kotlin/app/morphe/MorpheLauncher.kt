@@ -84,8 +84,13 @@ fun main(args: Array<String>) {
             Logger.info("Running in Headless environment, falling back to CLI mode.")
         }
 
-        runCatching { SelfUpdater.cleanupUpdatesDir() }
-        runCatching { WorkspaceManager.reapStaleWorkspaces() }
+        if (args.firstOrNull() == "settings") {
+            // Reserve stdout for the requested value or the generated Markdown reference.
+            Logger.diagnosticsToStderr = true
+        } else {
+            runCatching { SelfUpdater.cleanupUpdatesDir() }
+            runCatching { WorkspaceManager.reapStaleWorkspaces() }
+        }
 
         CommandLine(MainCommand)
             .execute(*args)

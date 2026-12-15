@@ -1134,4 +1134,8 @@
     <string name="home_apk_info_local_source">Lokaal</string>
     <string name="home_apk_info_search_sources">Zoeken</string>
     <string name="home_apk_info_download_failed">Download mislukt</string>
+    <string name="cli_info">CLI-commando voor</string>
+    <string name="cli_usage">Voorbeeldcommando. Sluit de app voordat je via de terminal instellingen opslaat. Pas zo nodig de bestandsnaam aan.</string>
+    <string name="cli_csv">Scheid keuzes met komma’s in volgorde van voorkeur. Weggelaten keuzes gaan uit. Kies er minstens één.</string>
+    <string name="cli_secret">Gebruik stdin voor verborgen invoer of geef één regel door via een pipe. Met clear verwijder je de opgeslagen waarde.</string>
 </resources>

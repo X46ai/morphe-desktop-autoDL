@@ -1177,4 +1177,8 @@
     <string name="home_apk_info_local_source">Local</string>
     <string name="home_apk_info_search_sources">Searching</string>
     <string name="home_apk_info_download_failed">Download failed</string>
+    <string name="cli_info">CLI command for</string>
+    <string name="cli_usage">Example command. Close the app before saving settings from the terminal. Replace the filename if needed.</string>
+    <string name="cli_csv">Separate choices with commas in priority order. Omitted choices are disabled. Keep at least one.</string>
+    <string name="cli_secret">Use stdin for hidden input or pipe one line. Use clear to remove the saved value.</string>
 </resources>

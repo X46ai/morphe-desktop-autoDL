@@ -57,4 +57,43 @@ class SettingsGroupTest {
             scene.close()
         }
     }
+
+    @Test fun cliHelpOpensWithoutChangingTheSetting() {
+        val scene = ImageComposeScene(width = 820, height = 400) {
+            MorpheTheme(themePreference = ThemePreference.LIGHT) {
+                SettingsGroup {
+                    toggleItem(key = "am_downloadall", title = "Downloads", checked = false,
+                        onCheckedChange = { error("Help must not change the setting") })
+                }
+            }
+        }
+        try {
+            fun nodes(): List<SemanticsNode> {
+                repeat(3) { scene.render(System.nanoTime()).close() }
+                val all = mutableListOf<SemanticsNode>()
+                fun visit(node: SemanticsNode) {
+                    all.add(node)
+                    node.children.forEach(::visit)
+                }
+                scene.semanticsOwners.forEach { visit(it.rootSemanticsNode) }
+                return all
+            }
+            fun visible() = nodes().any { node ->
+                node.config.getOrNull(SemanticsProperties.Text).orEmpty().any { "settings set download-all on" in it.text }
+            }
+            fun clickHelp() {
+                val button = nodes().first { node ->
+                    node.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty().any { "download-all" in it }
+                }
+                check(requireNotNull(button.config[SemanticsActions.OnClick].action)())
+            }
+            check(!visible())
+            clickHelp()
+            check(visible())
+            clickHelp()
+            check(!visible())
+        } finally {
+            scene.close()
+        }
+    }
 }
