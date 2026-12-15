@@ -862,8 +862,8 @@
     <string name="am_pruneoriginals">Oudere originelen opruimen</string>
     <string name="am_pruneoriginals_desc">Bewaar de laatst gebruikte APK en de vervanger. Zet uit om ook oudere beheerde versies te bewaren.</string>
     <string name="am_downloads">APK-downloads</string>
-    <string name="am_browserfirst">Versielinks eerst in de browser openen</string>
-    <string name="am_browserfirst_desc">Linkerklik opent de link en rechterklik downloadt. Zonder link blijft linkerklik downloaden.</string>
+    <string name="am_browserfirst">APK downloaden met één linkerklik</string>
+    <string name="am_browserfirst_desc">Klik links op een versie om de APK te downloaden en te laden. Klik rechts om de link in je browser te openen. Zet dit uit om de muisknoppen om te wisselen. Zonder link blijft links klikken de APK downloaden.</string>
     <string name="am_reusedownloads">Geverifieerde APK’s hergebruiken</string>
     <string name="am_reusedownloads_desc">Controleer lokale bestanden voordat dezelfde versie opnieuw wordt gedownload.</string>
     <string name="am_searchothersources">Andere aanbieders proberen</string>

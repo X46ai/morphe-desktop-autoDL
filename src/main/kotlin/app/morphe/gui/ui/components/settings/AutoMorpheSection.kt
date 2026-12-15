@@ -34,7 +34,7 @@ private val groups = listOf(
     ),
     Res.string.am_downloads to listOf(
         AutoRow("am_browserfirst", Res.string.am_browserfirst, Res.string.am_browserfirst_desc,
-            read = { if (it.browserFirst) 1 else 0 }, write = { o, v -> o.copy(browserFirst = v != 0) }),
+            read = { if (!it.browserFirst) 1 else 0 }, write = { o, v -> o.copy(browserFirst = v == 0) }),
         AutoRow("am_reusedownloads", Res.string.am_reusedownloads, Res.string.am_reusedownloads_desc,
             read = { if (it.reuseDownloads) 1 else 0 }, write = { o, v -> o.copy(reuseDownloads = v != 0) }),
         AutoRow("am_patch_channel", Res.string.am_patch_channel, Res.string.am_patch_channel_desc, ApkChannel.entries.indices.toList(),

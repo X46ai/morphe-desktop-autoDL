@@ -15,6 +15,17 @@ class SettingsCommandTest {
     private fun run(name: String, value: String? = null, secret: String? = null) =
         changeSetting(file, settingCatalog.single { it.name == name }, value) { secret }
 
+    @Test fun directDownloadPreservesExistingMousePreferences() {
+        val key = "download-on-left-click"
+        assertEquals("on", run(key))
+        file.writeText("""{"autoMorphe":{"browserFirst":true}}""")
+        assertEquals("off", run(key))
+        run(key, "on")
+        assertFalse(runBlocking { EngineConfigRepository(file).loadConfig().autoMorphe.browserFirst })
+        run(key, "off")
+        assertTrue(runBlocking { EngineConfigRepository(file).loadConfig().autoMorphe.browserFirst })
+    }
+
     @Test fun commandReferenceMatchesCatalog() {
         assertEquals(settingsReference().trimEnd(), File("docs/CLI_SETTINGS.md").readLines().joinToString("\n"),
             "Refresh docs/CLI_SETTINGS.md with settings list")

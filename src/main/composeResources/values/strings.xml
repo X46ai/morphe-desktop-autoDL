@@ -890,8 +890,8 @@
     <string name="am_pruneoriginals">Clean up older originals</string>
     <string name="am_pruneoriginals_desc">Keep the last patched input and its replacement. Turn off to keep older managed versions too.</string>
     <string name="am_downloads">APK downloads</string>
-    <string name="am_browserfirst">Open version links in the browser first</string>
-    <string name="am_browserfirst_desc">Left-click to open the link and right-click to download. Without a link, left-click still downloads.</string>
+    <string name="am_browserfirst">Download APKs with a left-click</string>
+    <string name="am_browserfirst_desc">Left-click a version to download and load the APK. Right-click to open the link in your browser. Turn this off to swap the buttons. Without a link, left-click always downloads.</string>
     <string name="am_reusedownloads">Reuse verified APKs</string>
     <string name="am_reusedownloads_desc">Check local files before downloading the same version again.</string>
     <string name="am_searchothersources">Try additional providers</string>

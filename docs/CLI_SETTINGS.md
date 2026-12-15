@@ -8,7 +8,7 @@ Quote paths with spaces. Use default to restore the default path. For target-sdk
 
 | Example | Accepted values |
 | --- | --- |
-| `java -jar AutoMorphe.jar settings set browser-first on` | on off |
+| `java -jar AutoMorphe.jar settings set download-on-left-click on` | on off |
 | `java -jar AutoMorphe.jar settings set show-unpatched on` | on off |
 | `java -jar AutoMorphe.jar settings set reuse-downloads on` | on off |
 | `java -jar AutoMorphe.jar settings set prerelease-fallback on` | on off |

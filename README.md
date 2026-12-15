@@ -1,12 +1,12 @@
 <p align="center"><img src="docs/images/AutoMorphe-github.png" alt="AutoMorphe" width="100%"></p>
 
-# AutoMorphe 2.7.0-b1
+# AutoMorphe 2.7.0-b2
 
 **Find a compatible Android APK, patch it on your computer, and keep it up to date.** AutoMorphe is an unofficial fork of [Morphe Desktop](https://github.com/MorpheApp/morphe-desktop). It adds APK discovery, verified downloads and batch updates to the desktop patcher.
 
-[Download AutoMorphe 2.7.0-b1](https://github.com/X46ai/morphe-desktop-autoDL/releases/download/v2.7.0-b1/AutoMorphe-2.7.0-b1.jar) · [What's new in v2.7.0-b1](https://github.com/X46ai/morphe-desktop-autoDL/releases/tag/v2.7.0-b1) · [Report a problem](https://github.com/X46ai/morphe-desktop-autoDL/issues)
+[Download AutoMorphe 2.7.0-b2](https://github.com/X46ai/morphe-desktop-autoDL/releases/download/v2.7.0-b2/AutoMorphe-2.7.0-b2.jar) · [What's new in v2.7.0-b2](https://github.com/X46ai/morphe-desktop-autoDL/releases/tag/v2.7.0-b2) · [Report a problem](https://github.com/X46ai/morphe-desktop-autoDL/issues)
 
-## Updates now work from the Apps screen
+## Track app and patch updates in Your apps
 
 Open **All apps**. When updates are available, choose **View** to open the **Your apps** tab, or **Patch all** to review them in a batch. You can pin **Your apps** to open it at startup.
 
@@ -23,12 +23,14 @@ For a previously patched app, open its details in **Your apps** and choose **Dow
 
 ## First launch
 
-1. Install [Java 21 or newer](https://adoptium.net/temurin/releases/?version=21). Download the executable JAR from **Assets** in the [latest AutoMorphe release](https://github.com/X46ai/morphe-desktop-autoDL/releases/tag/v2.7.0-b1).
+1. Install [Java 21 or newer](https://adoptium.net/temurin/releases/?version=21). Download the executable JAR from **Assets** in the [latest AutoMorphe release](https://github.com/X46ai/morphe-desktop-autoDL/releases/tag/v2.7.0-b2).
 2. Put the JAR in a writable folder and double-click it. The first launch needs an internet connection to set up the desktop interface.
 3. In **All apps**, search for an app and click its name to expand the card. Choose a version as described below, or drag an APK you already have into the window.
 4. Review the selected patches and start patching. Save the result on your computer or install it on a connected Android device using ADB.
 
 ## Left-click or right-click?
+
+**Download APKs with a left-click** is on by default under **Settings → AutoMorphe**. Turn it off to reverse the buttons where a browser link is available. Existing mouse preferences carry over when you upgrade.
 
 | Where to click | Left-click | Right-click |
 | --- | --- | --- |
@@ -40,7 +42,7 @@ Right-click works when the patch source provides a link. If you download a file 
 
 ## AutoMorphe settings
 
-Open the info icon beside a setting to see a selectable terminal command. Close the app before changing saved settings from a terminal. See the [settings command list](docs/CLI_SETTINGS.md) or run `java -jar AutoMorphe.jar settings list` using your JAR filename.
+Use the ⓘ button beside a setting to see a selectable terminal command. Close the app before changing saved settings from a terminal. Browse all 48 options in the [settings command list](docs/CLI_SETTINGS.md) or run `java -jar AutoMorphe.jar settings list` using your JAR filename.
 
 Use **Settings → AutoMorphe** to adjust the defaults above.
 
@@ -70,9 +72,9 @@ New installations start with parallax off and no background animation. **Setting
 
 ### Updating AutoMorphe itself
 
-Open **Settings → System → About** to see the installed version. **2.7.0-b1** combines the Morphe Desktop version (2.7.0) with AutoMorphe's first beta (b1). Beta numbers continue across upstream updates. A stable release drops the beta suffix.
+Open **Settings → System → About** to see the installed version. **2.7.0-b2** combines the Morphe Desktop version (2.7.0) with AutoMorphe's second beta (b2). Beta numbers continue across upstream updates. A stable release drops the beta suffix.
 
-**Upgrading from autoDL?** The old autoDL updater expects the previous filename. Download `AutoMorphe-2.7.0-b1.jar` manually once, close the old app and place the new JAR beside your existing `morphe-data` folder. Launch the new JAR to keep your settings, APK index, patch history and signing key. AutoMorphe can check for future updates.
+**Upgrading from autoDL?** The old autoDL updater expects the previous filename. Download `AutoMorphe-2.7.0-b2.jar` manually once, close the old app and place the new JAR beside your existing `morphe-data` folder. Launch the new JAR to keep your settings, APK index, patch history and signing key. AutoMorphe can check for future updates.
 
 > [!WARNING]
 > **Experimental software.** APKs may come from third-party providers. Compatibility checks cannot establish that an APK is safe. Use sources you trust and verify files before installing them. Some versions may be unavailable.

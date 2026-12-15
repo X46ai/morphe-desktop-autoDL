@@ -71,7 +71,7 @@ internal val settingCatalog = buildList<Setting> {
         option(row, name, values, values.substringBefore(' '), read) { write(it.choice(values)) }
 
     // AutoMorphe
-    toggle("am_browserfirst", "browser-first", { am.browserFirst }) { auto(am.copy(browserFirst = it)) }
+    toggle("am_browserfirst", "download-on-left-click", { !am.browserFirst }) { auto(am.copy(browserFirst = !it)) }
     toggle("am_showunpatched", "show-unpatched", { am.showUnpatched }) { auto(am.copy(showUnpatched = it)) }
     toggle("am_reusedownloads", "reuse-downloads", { am.reuseDownloads }) { auto(am.copy(reuseDownloads = it)) }
     toggle("am_prereleasefallback", "prerelease-fallback", { am.prereleaseFallback }) { auto(am.copy(prereleaseFallback = it)) }

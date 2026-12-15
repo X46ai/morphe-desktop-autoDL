@@ -1,3 +1,14 @@
+## AutoMorphe 2.7.0-b2
+
+- **Download APKs with a left-click** is on by default. Left-click a version to download, verify and load it. Right-click opens the browser. Turn the option off to swap the buttons. Existing preferences are preserved.
+- **Your apps** now lists verified, supported APKs before you patch them. Reopen a downloaded APK later without repeating the download.
+- **Settings → AutoMorphe** lets you rank eight download sources and six APK variants, control local reuse and choose separate stable or prerelease policies for individual and batch updates.
+- **Batch patching** can download updates one at a time with a configurable pause, continue after errors and report failures at the end.
+- **CLI** support covers 48 settings. Click ⓘ beside a setting for an example or see the [command list](https://github.com/X46ai/morphe-desktop-autoDL/blob/v2.7.0-b2/docs/CLI_SETTINGS.md).
+- **Fixes** include cache clearing and switches that failed to refresh or save consecutive changes. New installations default to moving original APKs, with parallax and background animation off.
+
+Close AutoMorphe and place **AutoMorphe-2.7.0-b2.jar** next to your existing `morphe-data` folder. Java 21 or newer is required.
+
 # [2.7.0-b1](https://github.com/X46ai/morphe-desktop-autoDL/releases/tag/v2.7.0-b1) (2026-12-14)
 
 ### Features
