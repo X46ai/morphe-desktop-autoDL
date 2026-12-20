@@ -11,6 +11,8 @@ import app.morphe.gui.ui.theme.MorpheTheme
 import app.morphe.gui.ui.theme.ThemePreference
 
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.CompositionLocalProvider
+import app.morphe.gui.LocalIsPatching
 import app.morphe.engine.CacheManager
 import app.morphe.engine.SaveOriginalApk
 import app.morphe.gui.data.model.AppConfig
@@ -47,7 +49,8 @@ class SettingsRegressionTest {
             gui, engine, UpdateCheckRepository(gui), this, { "en" }, {}, { error("unused") },
             { true }, {}, { false }, {}, mutableStateOf(false), mutableStateOf(true),
             mutableStateOf(null), mutableStateOf(BackgroundType.NONE), mutableStateOf(false),
-            mutableStateOf(true), mutableStateOf(true),
+            mutableStateOf(true), mutableStateOf(AppConfig().motionPreference),
+            mutableStateOf(AppConfig().notifications), mutableStateOf(true),
         )
     @Test fun settingsMenuRendersAndFilters() = runBlocking {
         val holder = settings()
@@ -58,7 +61,9 @@ class SettingsRegressionTest {
                 val groups = autoMorpheGroups("AutoMorphe")
                 counts = groups.map { it.rows.size }
                 filtered = autoMorpheGroups("APKMirror").sumOf { it.rows.size }
-                Column { AutoMorpheSection(holder, false, groups) }
+                CompositionLocalProvider(LocalIsPatching provides mutableStateOf(false)) {
+                    Column { AutoMorpheSection(holder, false, groups) }
+                }
             }
         }
         try {
@@ -81,7 +86,7 @@ class SettingsRegressionTest {
             holder.setAutoRouteLinks(true)
             holder.setDisableStockLinks(true)
             holder.setSaveOriginalApkMode(SaveOriginalApk.COPY)
-            holder.setShowAppIcons(false)
+            holder.setDownloadMissingAppIcons(false)
             holder.setShowMoreAppsCard(false)
             holder.setEnableParallax(true)
             holder.setBackgroundType(BackgroundType.MESH)
@@ -111,7 +116,7 @@ class SettingsRegressionTest {
             assertFalse(saved.autoMorphe.architectures().any { it.name == "UNIVERSAL" })
             assertEquals(SaveOriginalApk.COPY, saved.saveOriginalApkMode())
             val prefs = ConfigRepository(file).loadConfig()
-            assertFalse(prefs.showAppIcons || prefs.showMoreAppsCard || prefs.useOutlines)
+            assertFalse(prefs.downloadMissingAppIcons || prefs.showMoreAppsCard || prefs.useOutlines)
             assertTrue(prefs.useSharpCorners && prefs.enableParallax)
             assertEquals("MESH", prefs.backgroundType)
         } finally {

@@ -1,10 +1,10 @@
 <p align="center"><img src="docs/images/AutoMorphe-github.png" alt="AutoMorphe" width="100%"></p>
 
-# AutoMorphe 2.7.0-b2
+# AutoMorphe 2.8.0-b3 (test build)
 
 **Find a compatible Android APK, patch it on your computer, and keep it up to date.** AutoMorphe is an unofficial fork of [Morphe Desktop](https://github.com/MorpheApp/morphe-desktop). It adds APK discovery, verified downloads and batch updates to the desktop patcher.
 
-[Download AutoMorphe 2.7.0-b2](https://github.com/X46ai/morphe-desktop-autoDL/releases/download/v2.7.0-b2/AutoMorphe-2.7.0-b2.jar) · [What's new in v2.7.0-b2](https://github.com/X46ai/morphe-desktop-autoDL/releases/tag/v2.7.0-b2) · [Report a problem](https://github.com/X46ai/morphe-desktop-autoDL/issues)
+[Download previous release 2.7.0-b2](https://github.com/X46ai/morphe-desktop-autoDL/releases/download/v2.7.0-b2/AutoMorphe-2.7.0-b2.jar) · [What's new in v2.7.0-b2](https://github.com/X46ai/morphe-desktop-autoDL/releases/tag/v2.7.0-b2) · [Report a problem](https://github.com/X46ai/morphe-desktop-autoDL/issues)
 
 ## Track app and patch updates in Your apps
 
@@ -72,7 +72,7 @@ New installations start with parallax off and no background animation. **Setting
 
 ### Updating AutoMorphe itself
 
-Open **Settings → System → About** to see the installed version. **2.7.0-b2** combines the Morphe Desktop version (2.7.0) with AutoMorphe's second beta (b2). Beta numbers continue across upstream updates. A stable release drops the beta suffix.
+Open **Settings → System → About** to see the installed version. **2.8.0-b3** combines the Morphe Desktop version (2.8.0) with AutoMorphe's third beta (b3). Beta numbers continue across upstream updates. A stable release drops the beta suffix.
 
 **Upgrading from autoDL?** The old autoDL updater expects the previous filename. Download `AutoMorphe-2.7.0-b2.jar` manually once, close the old app and place the new JAR beside your existing `morphe-data` folder. Launch the new JAR to keep your settings, APK index, patch history and signing key. AutoMorphe can check for future updates.
 

@@ -63,7 +63,7 @@ fun YourApp.sortKeys(
     states: Map<String, PatchedAppState>,
     installed: Set<String>,
 ): HomeSortKeys = HomeSortKeys(
-    displayName = displayName,
+    displayName = installedAppName,
     packageName = packageName,
     isPatched = history != null,
     isInstalled = packageName in installed,

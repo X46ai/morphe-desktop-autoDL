@@ -112,11 +112,11 @@ internal val settingCatalog = buildList<Setting> {
     toggle("parallax", "enable-parallax", { gui.enableParallax }) { copy(gui = gui.copy(enableParallax = it)) }
     toggle("sharp_corners", "use-sharp-corners", { gui.useSharpCorners }) { copy(gui = gui.copy(useSharpCorners = it)) }
     toggle("outlines", "use-outlines", { gui.useOutlines }) { copy(gui = gui.copy(useOutlines = it)) }
-    toggle("app_icons", "show-app-icons", { gui.showAppIcons }) { copy(gui = gui.copy(showAppIcons = it)) }
+    toggle("app_icons", "show-app-icons", { gui.downloadMissingAppIcons }) { copy(gui = gui.copy(downloadMissingAppIcons = it)) }
     toggle("more_apps", "show-more-apps-card", { gui.showMoreAppsCard }) { copy(gui = gui.copy(showMoreAppsCard = it)) }
     toggle("auto_cleanup", "auto-cleanup-temp-files", { engine.autoCleanupTempFiles }) { copy(engine = engine.copy(autoCleanupTempFiles = it)) }
     toggle("auto_start_adb", "auto-start-adb", { engine.autoStartAdb }) { copy(engine = engine.copy(autoStartAdb = it)) }
-    toggle("auto_install_after_patching", "auto-install-after-patching", { engine.autoInstallAfterPatching }) { copy(engine = engine.copy(autoInstallAfterPatching = it)) }
+    toggle("auto_install", "auto-install-after-patching", { engine.autoInstallAfterPatching }) { copy(engine = engine.copy(autoInstallAfterPatching = it)) }
     toggle("route_links", "auto-route-links-after-install", { engine.autoRouteLinksAfterInstall }) { copy(engine = engine.copy(autoRouteLinksAfterInstall = it)) }
     toggle("disable_stock_links", "disable-stock-links-after-install", { engine.disableStockLinksAfterInstall }) { copy(engine = engine.copy(disableStockLinksAfterInstall = it)) }
     toggle("developer_options", "developer-options", { engine.developerOptions }) { copy(engine = engine.copy(developerOptions = it)) }
@@ -126,15 +126,15 @@ internal val settingCatalog = buildList<Setting> {
         { gui.themePreference.lowercase() }) { copy(gui = gui.copy(themePreference = it.uppercase())) }
     choice("color_style", "color-style", "morphe monochrome",
         { gui.themeStyle.lowercase() }) { copy(gui = gui.copy(themeStyle = it.uppercase())) }
-    choice("bg_type", "background", "none circles rings mesh space shapes snow grid particles lava matrix",
+    choice("background", "background", "none circles rings mesh space shapes snow grid particles lava matrix",
         { gui.backgroundType.lowercase() }) { copy(gui = gui.copy(backgroundType = it.uppercase())) }
-    option("output_folder", "output-folder", "path / default", "default", { engine.defaultOutputDirectory ?: "default" }) {
+    option("save_to", "output-folder", "path / default", "default", { engine.defaultOutputDirectory ?: "default" }) {
         copy(engine = engine.copy(defaultOutputDirectory = it.path()))
     }
     option("sdk_path", "sdk-path", "path / default", "default", { engine.customAndroidSdkPath ?: "default" }) {
         copy(engine = engine.copy(customAndroidSdkPath = it.path()))
     }
-    option("signing", "keystore", "path / default", "default", { engine.keystorePath ?: "default" }) {
+    option("keystore", "keystore", "path / default", "default", { engine.keystorePath ?: "default" }) {
         copy(engine = engine.copy(keystorePath = it.path()))
     }
     option("language", "language", "system / language tag", "nl-NL", { gui.language }) { value ->
@@ -142,11 +142,11 @@ internal val settingCatalog = buildList<Setting> {
             .first { it.code.equals(value, true) }.code
         copy(gui = gui.copy(language = code))
     }
-    option("accent_color", "accent", "RRGGBB / default", "3366FF",
+    option("accent", "accent", "RRGGBB / default", "3366FF",
         { gui.customAccentColorArgb?.let { "%06X".format(it and 0xffffff) } ?: "default" }) {
         copy(gui = gui.copy(customAccentColorArgb = if (it == "default") null else it.color()))
     }
-    option("app_cards", "card-fill", "RRGGBB / default / accent / MorpheFill JSON", "3366FF",
+    option("card_fill", "card-fill", "RRGGBB / default / accent / MorpheFill JSON", "3366FF",
         { gui.globalCardFill?.let { settingsJson.encodeToString(MorpheFill.serializer(), it) } ?: "default" }) {
         val fill = when {
             it == "default" -> null
@@ -161,7 +161,7 @@ internal val settingCatalog = buildList<Setting> {
         copy(gui = gui.copy(updateChannelPreference = it.uppercase(), userDidChooseUpdateChannel = true,
             dismissedUpdateVersion = null))
     }
-    choice("save_original_apks", "keep-originals", "move copy off",
+    choice("original_apks", "keep-originals", "move copy off",
         { engine.saveOriginalApkMode()?.name?.lowercase() ?: "off" }) {
         copy(engine = engine.copy(saveOriginalApks = it != "off", moveOriginalApks = it == "move"))
     }
@@ -173,17 +173,17 @@ internal val settingCatalog = buildList<Setting> {
         }
     }
 
-    option("signing", "key-alias", "alias", "mykey", { engine.keystoreAlias }) {
+    option("keystore", "key-alias", "alias", "mykey", { engine.keystoreAlias }) {
         copy(engine = engine.copy(keystoreAlias = it))
     }
     fun secret(row: String, name: String, read: Preferences.() -> String?, write: Preferences.(String) -> Preferences) {
         add(Setting(row, name, "stdin / clear", "stdin", true,
             { if (read().isNullOrEmpty()) "unset" else "configured" }, write))
     }
-    secret("signing", "keystore-password", { engine.keystorePassword }) {
+    secret("keystore", "keystore-password", { engine.keystorePassword }) {
         copy(engine = engine.copy(keystorePassword = it.ifEmpty { null }))
     }
-    secret("signing", "key-password", { engine.keystoreEntryPassword }) {
+    secret("keystore", "key-password", { engine.keystoreEntryPassword }) {
         copy(engine = engine.copy(keystoreEntryPassword = it))
     }
     secret("access_tokens_editor", "github-token", { engine.gitHubPat }) {

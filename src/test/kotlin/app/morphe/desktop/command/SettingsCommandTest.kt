@@ -15,6 +15,15 @@ class SettingsCommandTest {
     private fun run(name: String, value: String? = null, secret: String? = null) =
         changeSetting(file, settingCatalog.single { it.name == name }, value) { secret }
 
+    @Test fun legacyAppIconsPreferenceSurvivesUpgrade() {
+        file.writeText("""{"showAppIcons":false,"autoMorphe":{"browserFirst":true}}""")
+        assertEquals("off", run("show-app-icons"))
+        run("show-app-icons", "on")
+        assertFalse(file.readText().contains("showAppIcons"))
+        assertTrue(runBlocking { ConfigRepository(file).loadConfig().downloadMissingAppIcons })
+        assertEquals("off", run("download-on-left-click"))
+    }
+
     @Test fun directDownloadPreservesExistingMousePreferences() {
         val key = "download-on-left-click"
         assertEquals("on", run(key))

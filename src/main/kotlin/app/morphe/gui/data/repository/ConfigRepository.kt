@@ -14,10 +14,12 @@ import app.morphe.gui.batch.SavedBatchQueue
 import app.morphe.gui.data.model.AppConfig
 import app.morphe.gui.data.model.DEFAULT_PATCH_SOURCE
 import app.morphe.gui.data.model.FollowMode
-import app.morphe.gui.data.model.SourceVersionPref
-import app.morphe.gui.data.model.PatchSource
-import app.morphe.gui.data.model.UpdateChannelPreference
 import app.morphe.gui.data.model.MorpheFill
+import app.morphe.gui.data.model.MotionPreference
+import app.morphe.gui.data.model.NotificationPreferences
+import app.morphe.gui.data.model.PatchSource
+import app.morphe.gui.data.model.SourceVersionPref
+import app.morphe.gui.data.model.UpdateChannelPreference
 import app.morphe.gui.ui.theme.ThemePreference
 import app.morphe.gui.ui.theme.ThemeStyle
 import kotlinx.coroutines.CancellationException
@@ -123,9 +125,19 @@ open class ConfigRepository(private val file: java.io.File? = null) {
         saveConfig(current.copy(useOutlines = enabled))
     }
 
-    suspend fun setShowAppIcons(enabled: Boolean): Unit = editMutex.withLock {
+    suspend fun setDownloadMissingAppIcons(enabled: Boolean): Unit = editMutex.withLock {
         val current = loadConfig()
-        saveConfig(current.copy(showAppIcons = enabled))
+        saveConfig(current.copy(downloadMissingAppIcons = enabled))
+    }
+
+    suspend fun setMotionPreference(preference: MotionPreference): Unit = editMutex.withLock {
+        val current = loadConfig()
+        saveConfig(current.copy(motionPreference = preference))
+    }
+
+    suspend fun setNotificationPreferences(preferences: NotificationPreferences): Unit = editMutex.withLock {
+        val current = loadConfig()
+        saveConfig(current.copy(notifications = preferences))
     }
 
     suspend fun setShowMoreAppsCard(enabled: Boolean): Unit = editMutex.withLock {
@@ -194,7 +206,7 @@ open class ConfigRepository(private val file: java.io.File? = null) {
         }
         if (legacyTags.isEmpty()) return emptyMap()
 
-        val migrated = legacyTags.mapValues { (_, tag) ->
+        val migrated = legacyTags.mapValues { [_, tag] ->
             val mode = if (tag.isDevTag()) FollowMode.FOLLOW_DEV else FollowMode.FOLLOW_STABLE
             SourceVersionPref(mode = mode)
         }
@@ -263,8 +275,8 @@ open class ConfigRepository(private val file: java.io.File? = null) {
 
     /** Returns the currently active patch source. */
     suspend fun getActivePatchSource(): PatchSource {
-        val config = loadConfig()
-        return config.patchSource.find { it.id == config.activePatchSourceId }
+        (val patchSource, val activePatchSourceId) = loadConfig()
+        return patchSource.find { it.id == activePatchSourceId }
             ?: DEFAULT_PATCH_SOURCE
     }
 

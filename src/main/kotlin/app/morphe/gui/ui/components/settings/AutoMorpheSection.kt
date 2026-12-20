@@ -12,7 +12,7 @@ import app.morphe.morphe_desktop.generated.resources.*
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
-internal data class AutoGroup(val title: String, val rows: List<AutoRow>)
+internal data class AutoGroup(val id: SettingsSectionId, val title: String, val rows: List<AutoRow>)
 
 internal class AutoRow(
     val key: String,
@@ -68,14 +68,14 @@ private val groups = listOf(
 internal fun autoMorpheGroups(query: String): List<AutoGroup> = groups.mapNotNull { (heading, rows) ->
     val title = stringResource(heading)
     val matches = rows.filter { row ->
-        query.isBlank() || matchesSettingQuery(query, "AutoMorphe", title,
+        query.isBlank() || matchesSettingQuery(query, listOf("AutoMorphe", title,
             stringResource(row.title), stringResource(row.description), when (row.title) {
                 Res.string.am_sources -> ApkProvider.entries.joinToString { it.title }
                 Res.string.am_arch -> "ABI ARM64 arm64-v8a armeabi-v7a x86 x86_64 universal"
                 else -> if (row.channel) "stable stabiel prerelease" else ""
-            })
+            }))
     }
-    if (matches.isEmpty()) null else AutoGroup(title, matches)
+    if (matches.isEmpty()) null else AutoGroup(SettingsCategory.AUTOMORPHE.sections.first { it.titleRes == heading }, title, matches)
 }
 
 @Composable
@@ -89,7 +89,7 @@ internal fun AutoMorpheSection(
     val channels = listOf(Res.string.am_stable, Res.string.am_preview, Res.string.am_then_preview).map { stringResource(it) }
     val explanations = listOf(Res.string.am_stable_desc, Res.string.am_preview_desc, Res.string.am_then_desc).map { stringResource(it) }
     for (section in sections) {
-        SettingsSection(title = section.title) {
+        SettingsSection(id = section.id) {
             SettingsGroup {
                 for (row in section.rows) {
                     val current = row.read(options)
@@ -98,7 +98,9 @@ internal fun AutoMorpheSection(
                     val enabled = !isPatching && row.enabled(options)
                     val set = { value: Int -> settings.changeAutoMorphe { row.write(it, value) } }
                     if (row.title == Res.string.am_sources || row.title == Res.string.am_arch) {
-                        blockItem(key = row.key) {
+                        blockItem(key = row.key, title = title, keywords = listOf(description,
+                            if (row.title == Res.string.am_sources) ApkProvider.entries.joinToString { it.title }
+                            else "ABI ARM64 arm64-v8a armeabi-v7a x86 x86_64 universal")) {
                             RankedDownloads(settings, row.title == Res.string.am_sources, title, description, enabled)
                         }
                     } else if (row.values.isEmpty()) {

@@ -24,6 +24,8 @@ data class YourApp(
     val formFactor: FormFactor?,
     val history: PatchedAppRecord? = null,
 ) {
+    val installedAppName: String get() = history?.installedAppName ?: displayName
+
     constructor(record: PatchedAppRecord) : this(
         record.packageName, record.displayName, record.apkVersion, record.inputApkPath, record.formFactor, record
     )

@@ -1,3 +1,10 @@
+## AutoMorphe 2.8.0-b3 (test build)
+
+- Integrates [Morphe Desktop 2.8.0](https://github.com/MorpheApp/morphe-desktop/releases/tag/v2.8.0) and Morphe Patcher 2.9.1, including the new settings and results screens and customizable output file names.
+- Keeps AutoMorphe download and batch preferences in their own settings category. Your apps includes verified inputs and supports searching by patched name.
+- Keeps the CLI command `show-app-icons`. It now controls downloading missing icons. Existing preferences are read automatically.
+- To test with existing settings, close AutoMorphe and use a separate folder with a copy of `morphe-data`. Use copies of any input APKs, since original APKs can be moved after patching.
+
 ## AutoMorphe 2.7.0-b2
 
 - **Download APKs with a left-click** is on by default. Left-click a version to download, verify and load it. Right-click opens the browser. Turn the option off to swap the buttons. Existing preferences are preserved.

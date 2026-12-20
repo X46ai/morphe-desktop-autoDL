@@ -80,7 +80,7 @@ fun YourAppRow(
     }
 
 
-    val cardColors = appCardColors()
+    (val title, val subtitleColor = subtitle, val chipInk, val isMonochrome) = appCardColors()
 
     AppCard(
         modifier = Modifier.fillMaxWidth(),
@@ -90,7 +90,7 @@ fun YourAppRow(
         onClick = onClick,
         onCustomise = if (selectionMode) null else {
             {
-                cardFills.requestEdit(record.packageName, record.displayName, appIconColorHex)
+                cardFills.requestEdit(record.packageName, record.installedAppName, appIconColorHex)
             }
         },
     ) {
@@ -105,22 +105,22 @@ fun YourAppRow(
                     checked = isSelected,
                     onCheckedChange = null,
                     colors = CheckboxDefaults.colors(
-                        checkedColor = if (cardColors.isMonochrome) MorpheTheme.colors.primary else Color.White,
-                        checkmarkColor = if (cardColors.isMonochrome) {
+                        checkedColor = if (isMonochrome) MorpheTheme.colors.primary else Color.White,
+                        checkmarkColor = if (isMonochrome) {
                             MorpheTheme.colors.primary.contrastingForeground()
                         } else {
                             Color.Black
                         },
-                        uncheckedColor = cardColors.subtitle,
+                        uncheckedColor = subtitleColor,
                     ),
                     modifier = Modifier.size(20.dp),
                 )
                 Spacer(Modifier.width(10.dp))
             }
             MorpheAppAvatar(
-                name = record.displayName,
+                name = record.installedAppName,
                 size = MorpheAvatarSize.MEDIUM,
-                onGradient = !cardColors.isMonochrome,
+                onGradient = !isMonochrome,
                 icon = if (record.history != null) rememberPatchedAppIcon(record.history, deviceInfo)
                 else rememberAppIcon(listOf(AppIconSource.Apk(File(record.inputApkPath))), packageName = record.packageName),
             )
@@ -134,8 +134,8 @@ fun YourAppRow(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     Text(
-                        text = record.displayName,
-                        style = MorpheTheme.typography.titleSmall.copy(color = cardColors.title),
+                        text = record.installedAppName,
+                        style = MorpheTheme.typography.titleSmall.copy(color = title),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f, fill = false),
@@ -144,7 +144,7 @@ fun YourAppRow(
                 }
                 Text(
                     text = subtitle,
-                    style = MorpheTheme.typography.labelSmall.copy(color = cardColors.subtitle),
+                    style = MorpheTheme.typography.labelSmall.copy(color = subtitleColor),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -156,7 +156,7 @@ fun YourAppRow(
             ) {
                 AppStatusBadges(state, updateInfo?.updateState)
                 if (deviceInfo?.installPending == true) {
-                    if (cardColors.isMonochrome) {
+                    if (isMonochrome) {
                         MorpheBadge(
                             text = stringResource(Res.string.home_your_apps_install_ready),
                             tone = MorpheBadgeTone.Primary,
@@ -164,7 +164,7 @@ fun YourAppRow(
                     } else {
                         MorpheBadge(
                             text = stringResource(Res.string.home_your_apps_install_ready),
-                            containerColor = cardColors.chipInk,
+                            containerColor = chipInk,
                             onGradient = true,
                         )
                     }

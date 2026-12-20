@@ -18,10 +18,14 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import app.morphe.engine.SaveOriginalApk
+import app.morphe.engine.config.DeleteApkAfterInstall
 import app.morphe.engine.config.EngineConfig
 import app.morphe.engine.config.AutoMorpheOptions
 import app.morphe.engine.config.EngineConfigRepository
+import app.morphe.engine.config.ForeignKeyAction
 import app.morphe.gui.data.constants.AppConstants
+import app.morphe.gui.data.model.MotionPreference
+import app.morphe.gui.data.model.NotificationPreferences
 import app.morphe.gui.data.model.UpdateChannelPreference
 import app.morphe.gui.data.repository.ConfigRepository
 import app.morphe.gui.data.repository.UpdateCheckRepository
@@ -54,7 +58,9 @@ class SettingsStateHolder(
     private val customAccentColorState: MutableState<Int?>,
     private val backgroundTypeState: MutableState<BackgroundType>,
     private val enableParallaxState: MutableState<Boolean>,
-    private val showAppIconsState: MutableState<Boolean>,
+    private val downloadMissingAppIconsState: MutableState<Boolean>,
+    private val motionPreferenceState: MutableState<MotionPreference>,
+    private val notificationPreferencesState: MutableState<NotificationPreferences>,
     private val showMoreAppsCardState: MutableState<Boolean>,
 ) {
     var engineConfig by mutableStateOf(EngineConfig())
@@ -77,7 +83,9 @@ class SettingsStateHolder(
     val customAccentColorArgb: Int? get() = customAccentColorState.value
     val backgroundType: BackgroundType get() = backgroundTypeState.value
     val enableParallax: Boolean get() = enableParallaxState.value
-    val showAppIcons: Boolean get() = showAppIconsState.value
+    val downloadMissingAppIcons: Boolean get() = downloadMissingAppIconsState.value
+    val motionPreference: MotionPreference get() = motionPreferenceState.value
+    val notifications: NotificationPreferences get() = notificationPreferencesState.value
     val showMoreAppsCard: Boolean get() = showMoreAppsCardState.value
 
     fun setLanguage(code: String) {
@@ -118,14 +126,53 @@ class SettingsStateHolder(
         scope.launch { configRepository.setEnableParallax(enabled) }
     }
 
-    fun setShowAppIcons(enabled: Boolean) {
-        showAppIconsState.value = enabled
-        scope.launch { configRepository.setShowAppIcons(enabled) }
+    fun setDownloadMissingAppIcons(enabled: Boolean) {
+        downloadMissingAppIconsState.value = enabled
+        scope.launch { configRepository.setDownloadMissingAppIcons(enabled) }
+    }
+
+    fun setMotionPreference(preference: MotionPreference) {
+        motionPreferenceState.value = preference
+        scope.launch { configRepository.setMotionPreference(preference) }
+    }
+
+    fun updateNotifications(update: (NotificationPreferences) -> NotificationPreferences) {
+        val updated = update(notificationPreferencesState.value)
+        notificationPreferencesState.value = updated
+        scope.launch { configRepository.setNotificationPreferences(updated) }
+    }
+
+    fun setOutputFileNamePattern(pattern: String) {
+        editEngine { it.copy(outputFileNamePattern = pattern) }
+    }
+
+    fun setOutputFolderPerApp(enabled: Boolean) {
+        editEngine { it.copy(outputFolderPerApp = enabled) }
+    }
+
+    fun setDeleteApkAfterInstall(mode: DeleteApkAfterInstall) {
+        editEngine { it.copy(deleteApkAfterInstall = mode) }
+    }
+
+    fun setForeignKeyAction(action: ForeignKeyAction) {
+        editEngine { it.copy(foreignKeyAction = action) }
     }
 
     fun setShowMoreAppsCard(enabled: Boolean) {
         showMoreAppsCardState.value = enabled
         scope.launch { configRepository.setShowMoreAppsCard(enabled) }
+    }
+
+    fun resetAppearance() {
+        setThemePreference(ThemePreference.SYSTEM)
+        setThemeStyle(ThemeStyle.MORPHE)
+        setCustomAccentColor(null)
+        setSharpCorners(false)
+        setOutlines(true)
+        setBackgroundType(BackgroundType.NONE)
+        setEnableParallax(false)
+        setMotionPreference(MotionPreference.SYSTEM)
+        setShowMoreAppsCard(true)
     }
 
     fun setExpertMode(enabled: Boolean) {
@@ -217,6 +264,10 @@ class SettingsStateHolder(
         scope.launch { engineConfigRepository.setKeystorePath(path) }
     }
 
+    fun resetKeystore() {
+        scope.launch { engineConfigRepository.resetKeystore() }
+    }
+
     fun setKeystoreDetails(path: String?, password: String?, alias: String, entryPassword: String) {
         scope.launch { engineConfigRepository.setKeystoreDetails(path, password, alias, entryPassword) }
     }
@@ -239,7 +290,9 @@ fun rememberSettingsStateHolder(
     customAccentColorState: MutableState<Int?>,
     backgroundTypeState: MutableState<BackgroundType>,
     enableParallaxState: MutableState<Boolean>,
-    showAppIconsState: MutableState<Boolean>,
+    downloadMissingAppIconsState: MutableState<Boolean>,
+    motionPreferenceState: MutableState<MotionPreference>,
+    notificationPreferencesState: MutableState<NotificationPreferences>,
     showMoreAppsCardState: MutableState<Boolean>,
 ): SettingsStateHolder {
     val scope = rememberCoroutineScope()
@@ -273,7 +326,9 @@ fun rememberSettingsStateHolder(
             customAccentColorState = customAccentColorState,
             backgroundTypeState = backgroundTypeState,
             enableParallaxState = enableParallaxState,
-            showAppIconsState = showAppIconsState,
+            downloadMissingAppIconsState = downloadMissingAppIconsState,
+            motionPreferenceState = motionPreferenceState,
+            notificationPreferencesState = notificationPreferencesState,
             showMoreAppsCardState = showMoreAppsCardState,
         )
     }
