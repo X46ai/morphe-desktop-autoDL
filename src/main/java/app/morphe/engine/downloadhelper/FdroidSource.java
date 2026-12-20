@@ -1,5 +1,5 @@
 // MIT licensed upstream source: https://github.com/GeneralZyonix/morphe-download-helper/blob/main/app/src/main/java/be/alterra/morphehelper/FdroidSource.java
-// Adapted for JVM/Desktop (package, Android TextUtils import only).
+// Adapted for JVM/Desktop (package, Android utility adapters).
 package app.morphe.engine.downloadhelper;
 
 

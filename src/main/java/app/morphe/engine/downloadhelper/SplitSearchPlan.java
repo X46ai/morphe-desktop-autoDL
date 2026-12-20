@@ -1,5 +1,5 @@
 // MIT licensed upstream source: https://github.com/GeneralZyonix/morphe-download-helper/blob/main/app/src/main/java/be/alterra/morphehelper/SplitSearchPlan.java
-// Adapted for JVM/Desktop (package, Android TextUtils import only).
+// Adapted for JVM/Desktop (package, Android utility adapters).
 package app.morphe.engine.downloadhelper;
 
 import java.io.IOException;
@@ -7,6 +7,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 
 /** Split requests search for a split archive, then a plain APK. */
 final class SplitSearchPlan {
@@ -38,6 +39,13 @@ final class SplitSearchPlan {
             return Collections.singletonList(Pass.PLAIN);
         }
         return Arrays.asList(Pass.SPLIT, Pass.PLAIN);
+    }
+
+    static void releaseIfDeferred(Set<String> attempted, String source,
+                                  boolean deferred) {
+        if (deferred && attempted != null && source != null) {
+            attempted.remove(source);
+        }
     }
 
     /** True when a plain APK may be downloaded for this request on this pass. */
