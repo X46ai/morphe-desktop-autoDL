@@ -14,7 +14,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout dev
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: dev
           fetch-depth: 0
@@ -24,7 +24,7 @@ jobs:
         run: git push origin dev:crowdin --force
 
       - name: Pull strings from Crowdin
-        uses: crowdin/github-action@v3
+        uses: crowdin/github-action@c056ce8775da27bb0648edc1b2164349b2a25cc0 # v3.6.1
         with:
           config: crowdin.yml
           upload_sources: false
@@ -41,7 +41,7 @@ jobs:
         run: sudo chown -R "$(id -u):$(id -g)" "$GITHUB_WORKSPACE"
 
       - name: Checkout Crowdin branch
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: crowdin
           fetch-depth: 0
@@ -69,14 +69,14 @@ jobs:
     steps:
       # Step 1: Checkout Crowdin branch to run checks on it
       - name: Checkout Crowdin branch
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: crowdin
           fetch-depth: 0
           clean: true
 
       - name: Cache Gradle
-        uses: burrunan/gradle-cache-action@v3
+        uses: burrunan/gradle-cache-action@404534c34a2faa40430357a3183522a845b04f3b # v3.0.3
 
       # Step 2: Compile app to check string resources
       - name: Compile app to check resources
@@ -89,7 +89,7 @@ jobs:
 
       # Step 3: Checkout dev branch to prepare for merging
       - name: Checkout dev branch for merge
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: dev
           fetch-depth: 0

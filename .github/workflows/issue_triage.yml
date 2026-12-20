@@ -27,14 +27,14 @@ jobs:
       triage: ${{ steps.check.outputs.triage }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           sparse-checkout: .github/scripts/issue-triage
           sparse-checkout-cone-mode: false
 
       - name: Delete issues not created with a form
         id: check
-        uses: actions/github-script@v9
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
           # Deleting issues needs a token from an account with admin access to the repository.
           # It is only used for deleting. Without it, issues are closed instead.
@@ -59,14 +59,14 @@ jobs:
       decision: ${{ steps.analyze.outputs.decision }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           sparse-checkout: .github/scripts/issue-triage
           sparse-checkout-cone-mode: false
 
       - name: Analyze issue
         id: analyze
-        uses: actions/github-script@v9
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_TRIAGE_KEY }}
           ISSUE_NUMBER: ${{ github.event.issue.number || inputs.issue_number }}
@@ -85,13 +85,13 @@ jobs:
       issues: write
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           sparse-checkout: .github/scripts/issue-triage
           sparse-checkout-cone-mode: false
 
       - name: Apply triage
-        uses: actions/github-script@v9
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
           DECISION: ${{ needs.analyze.outputs.decision }}
           ISSUE_NUMBER: ${{ github.event.issue.number || inputs.issue_number }}
