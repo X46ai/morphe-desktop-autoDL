@@ -6,14 +6,15 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
 
 jobs:
   sync:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
@@ -21,16 +22,24 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: python3 .github/scripts/sync_morphe_download_helper.py
-      - name: Create reviewable upgrade PR (never auto-merge)
-        uses: peter-evans/create-pull-request@197560e40247a4a511e4a792e6dbcfbcabd37b03 # v8.1.4
+      - name: Prepare stable update for manual review
+        id: review
+        run: |
+          set -euo pipefail
+          git diff --binary -- .github/upstream/morphe-download-helper.json src/main/java/app/morphe/engine/downloadhelper > helper.patch
+          if [[ -s helper.patch ]]; then
+            git apply --reverse --check helper.patch
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            echo "Stable helper update available. Review helper.patch before applying. No changes were pushed." >> "$GITHUB_STEP_SUMMARY"
+            git diff --stat >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "Already up to date with the latest stable helper." >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Upload review patch
+        if: steps.review.outputs.changed == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          token: ${{ github.token }}
-          branch: automation/sync-morphe-download-helper
-          delete-branch: true
-          commit-message: "chore: sync upstream MIT Morphe Download Helper resolver sources"
-          title: "chore: review Morphe Download Helper upstream changes"
-          body: |
-            Automated vendor sync from GeneralZyonix/morphe-download-helper.
-            **Do not auto-merge**: upstream Java API or Android assumptions may change.
-            The Kotlin desktop facade and unit tests need review, and the Gradle JAR
-            must build successfully before merging.
+          name: stable-helper-review
+          path: helper.patch
+          retention-days: 14
+          if-no-files-found: error

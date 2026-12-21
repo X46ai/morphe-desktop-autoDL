@@ -53,4 +53,4 @@ jobs:
           name: AutoMorphe-jar
           path: build/libs/AutoMorphe-*-all.jar
           if-no-files-found: error
-          retention-days: 30
+          retention-days: 7

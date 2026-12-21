@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
-"""Refresh the JVM-compatible MIT helper resolvers from the upstream GitHub HEAD.
+"""Refresh the JVM-compatible MIT helper resolvers from the latest stable GitHub release.
 
 Package declarations and Android utility calls are adapted. See
-docs/DOWNLOAD_HELPER_INTEGRATION.md. Tests/build run on each opened sync PR.
+docs/DOWNLOAD_HELPER_INTEGRATION.md.
 """
 import json
 import os
 import subprocess
 from tempfile import TemporaryDirectory
 from pathlib import Path
+from urllib.parse import quote
 from urllib.request import Request, urlopen
 
 OWNER = "GeneralZyonix"
@@ -40,9 +41,13 @@ def get(url: str) -> bytes:
         return response.read()
 
 def main():
-    data = json.loads(get(
-        f"https://api.github.com/repos/{OWNER}/{REPO}/commits/main"
-    ))
+    api = f"https://api.github.com/repos/{OWNER}/{REPO}"
+    release = json.loads(get(f"{api}/releases/latest"))
+    if release["draft"] or release["prerelease"]:
+        raise RuntimeError("Expected a published stable release")
+    tag = quote(release["tag_name"], safe="")
+    data = json.loads(get(f"{api}/commits/refs/tags/{tag}"))
+    print(f"Checking stable release {tag}")
     commit = data["sha"]
     changed = []
     with TemporaryDirectory(prefix="morphe-helper-sync-") as directory:
