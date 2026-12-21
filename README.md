@@ -4,7 +4,7 @@
 
 **Find a compatible Android APK, patch it on your computer, and keep it up to date.** AutoMorphe is an unofficial fork of [Morphe Desktop](https://github.com/MorpheApp/morphe-desktop). It adds APK discovery, verified downloads and batch updates to the desktop patcher.
 
-[Download previous release 2.7.0-b2](https://github.com/X46ai/morphe-desktop-autoDL/releases/download/v2.7.0-b2/AutoMorphe-2.7.0-b2.jar) · [What's new in v2.7.0-b2](https://github.com/X46ai/morphe-desktop-autoDL/releases/tag/v2.7.0-b2) · [Report a problem](https://github.com/X46ai/morphe-desktop-autoDL/issues)
+[Download AutoMorphe 2.8.0-b3 (JAR)](https://github.com/X46ai/morphe-desktop-autoDL/releases/download/v2.8.0-b3/AutoMorphe-2.8.0-b3.jar) · [Latest release notes](https://github.com/X46ai/morphe-desktop-autoDL/releases/latest) · [Report a problem](https://github.com/X46ai/morphe-desktop-autoDL/issues)
 
 ## Track app and patch updates in Your apps
 
@@ -23,7 +23,7 @@ For a previously patched app, open its details in **Your apps** and choose **Dow
 
 ## First launch
 
-1. Install [Java 21 or newer](https://adoptium.net/temurin/releases/?version=21). Download the executable JAR from **Assets** in the [latest AutoMorphe release](https://github.com/X46ai/morphe-desktop-autoDL/releases/tag/v2.7.0-b2).
+1. Install [Java 21 or newer](https://adoptium.net/temurin/releases/?version=21). Download the executable JAR from **Assets** in the [latest AutoMorphe release](https://github.com/X46ai/morphe-desktop-autoDL/releases/latest).
 2. Put the JAR in a writable folder and double-click it. The first launch needs an internet connection to set up the desktop interface.
 3. In **All apps**, search for an app and click its name to expand the card. Choose a version as described below, or drag an APK you already have into the window.
 4. Review the selected patches and start patching. Save the result on your computer or install it on a connected Android device using ADB.
@@ -74,7 +74,7 @@ New installations start with parallax off and no background animation. **Setting
 
 Open **Settings → System → About** to see the installed version. **2.8.0-b3** combines the Morphe Desktop version (2.8.0) with AutoMorphe's third beta (b3). Beta numbers continue across upstream updates. A stable release drops the beta suffix.
 
-**Upgrading from autoDL?** The old autoDL updater expects the previous filename. Download `AutoMorphe-2.7.0-b2.jar` manually once, close the old app and place the new JAR beside your existing `morphe-data` folder. Launch the new JAR to keep your settings, APK index, patch history and signing key. AutoMorphe can check for future updates.
+**Upgrading from autoDL?** The old autoDL updater expects the previous filename. Download the [latest AutoMorphe JAR](https://github.com/X46ai/morphe-desktop-autoDL/releases/latest) manually once, close the old app and place the new JAR beside your existing `morphe-data` folder. Launch the new JAR to keep your settings, APK index, patch history and signing key. AutoMorphe can check for future updates.
 
 > [!WARNING]
 > **Experimental software.** APKs may come from third-party providers. Compatibility checks cannot establish that an APK is safe. Use sources you trust and verify files before installing them. Some versions may be unavailable.
