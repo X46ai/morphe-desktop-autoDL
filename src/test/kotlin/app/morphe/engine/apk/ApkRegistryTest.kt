@@ -165,26 +165,38 @@ class ApkRegistryTest {
     }
 
     @Test fun appUpgradeIncludesNewerUsedBundleEvenWithoutScopedChangelog() {
-        val bundle = RecallUpdateInfo.SourceUpdate("Patches", "1.0", "2.0", "2.0", outdated = true)
+        val bundle = RecallUpdateInfo.SourceUpdate("Patches", "1.0", "2.0", "2.0")
         val info = RecallUpdateInfo(listOf(bundle), "1.0", RecallUpdateInfo.AppChannel.STABLE, "2.0", true)
-        assertFalse(info.patchesChanged)
+        assertTrue(info.patchesChanged)
         assertEquals(PatchedAppState.BOTH_UPDATES, info.updateState)
         assertEquals(listOf(PatchedAppState.APK_MISSING, PatchedAppState.BOTH_UPDATES),
             statusBadges(PatchedAppState.APK_MISSING, info.updateState))
         assertEquals(PatchedAppState.APP_UPDATE, info.copy(sources = emptyList()).updateState)
         assertEquals(PatchedAppState.APP_UPDATE, info.copy(sources = listOf(
-            bundle.copy(usedVersion = "2.0", outdated = false)
+            bundle.copy(usedVersion = "2.0")
         )).updateState)
-        assertNull(info.copy(appOutdated = false).updateState)
+        assertEquals(PatchedAppState.PATCHED_WITH_UPDATES, info.copy(appOutdated = false).updateState)
     }
 
-    @Test fun updatesAreIndependentOfLocalFiles() {
-        fun state(app: Boolean, patch: Boolean) = RecallUpdateInfo(emptyList(), "1.0",
-            RecallUpdateInfo.AppChannel.STABLE, "2.0", app, patchesChanged = patch).updateState
-        assertNull(state(false, false))
-        assertEquals(PatchedAppState.APP_UPDATE, state(true, false))
-        assertEquals(PatchedAppState.PATCHED_WITH_UPDATES, state(false, true))
-        assertEquals(PatchedAppState.BOTH_UPDATES, state(true, true))
+    @Test fun patchOnlyUpdatesFollowUsedBundlesWithoutAnApkUpgrade() {
+        fun bundle(used: String, resolved: String, available: String?) =
+            RecallUpdateInfo.SourceUpdate("Patches", used, resolved, newestSourceVersion(resolved, available))
+        val current = bundle("2.6.0", "2.6.0", null)
+        val info = RecallUpdateInfo(listOf(current), "1.0", RecallUpdateInfo.AppChannel.STABLE, "1.0", false)
+        assertNull(info.updateState)
+        assertNull(info.copy(sources = listOf(bundle("2.6.0", "2.5.0", "2.5.1"))).updateState)
+        for (newer in listOf(
+            bundle("2.5.0", "2.6.0", null),
+            bundle("2.5.0", "2.5.0", "2.6.0"),
+            bundle("2.6.0-dev.1", "2.6.0-dev.1", "2.6.0-dev.2"),
+            bundle("2.6.0-dev.2", "2.6.0", null),
+        )) {
+            val update = info.copy(sources = listOf(current, newer.copy(name = "Other")))
+            assertEquals(PatchedAppState.PATCHED_WITH_UPDATES, update.updateState, newer.toString())
+            assertEquals(listOf(PatchedAppState.PATCHED_WITH_UPDATES),
+                statusBadges(PatchedAppState.PATCHED, update.updateState))
+            assertNull(update.copy(sources = listOf(current)).updateState)
+        }
     }
 
     @Test fun downloaderReusesVerifiedManualInputButRejectsWrongBuildAndOutput() {

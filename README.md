@@ -13,7 +13,7 @@ Open **All apps**. When updates are available, choose **View** to open the **You
 | Status | What it means |
 | --- | --- |
 | App update available | Your patch sources support a newer app version. |
-| Patch update available | There are updated patches for your app. You can reuse a compatible APK. |
+| Patch update available | A patch bundle you used has a newer version, even if its release notes do not mention your app. You can reuse a compatible APK. |
 | App & patch update available | Both the app and a patch bundle you used have newer versions. |
 | APK missing | A local file is missing. Any available update is shown alongside this status. |
 
