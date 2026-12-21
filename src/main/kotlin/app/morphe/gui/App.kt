@@ -545,10 +545,10 @@ private fun appContent(
                                                 BatchPatcherScreen()
                                             }
                                             composable<SettingsScreenRoute>(
-                                                enterTransition = { Animations.pushEnter },
-                                                exitTransition = { Animations.pushExit },
-                                                popEnterTransition = { Animations.pushEnter },
-                                                popExitTransition = { Animations.pushExit }
+                                                enterTransition = { androidx.compose.animation.EnterTransition.None },
+                                                exitTransition = { androidx.compose.animation.ExitTransition.None },
+                                                popEnterTransition = { androidx.compose.animation.EnterTransition.None },
+                                                popExitTransition = { androidx.compose.animation.ExitTransition.None }
                                             ) { backStackEntry ->
                                                 val route = backStackEntry.toRoute<SettingsScreenRoute>()
                                                 SettingsPage(

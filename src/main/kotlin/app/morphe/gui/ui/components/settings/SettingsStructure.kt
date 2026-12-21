@@ -19,8 +19,9 @@ enum class SettingsCategory(
     ADVANCED(Res.string.settings_nav_advanced, MorpheIcons.Tune),
     SYSTEM(Res.string.settings_nav_system, MorpheIcons.Monitor);
 
-    val sections: List<SettingsSectionId>
-        get() = SettingsSectionId.entries.filter { it.category == this }
+    val sections: List<SettingsSectionId> by lazy {
+        SettingsSectionId.entries.filter { it.category == this }
+    }
 }
 
 /**

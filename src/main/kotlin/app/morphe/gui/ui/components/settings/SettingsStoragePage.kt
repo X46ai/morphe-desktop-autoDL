@@ -109,13 +109,15 @@ private enum class CacheKind(
     ),
 }
 
+private val storageStats = StorageStatsCache()
+
 /** Cache sizes and free disk space, shared by the sidebar footer, the System page and the Storage page. */
 @Stable
 class SettingsStorageState internal constructor(private val scope: CoroutineScope) {
-    var stats by mutableStateOf<Map<CacheManager.Category, CacheManager.DirStats>?>(null)
-        private set
-    var freeBytes by mutableStateOf<Long?>(null)
-        private set
+    private var snapshot by mutableStateOf(storageStats.last)
+    val stats get() = snapshot?.directories
+    val freeBytes get() = snapshot?.freeBytes
+    private var request = 0L
     var cleared by mutableStateOf<Set<CacheManager.Category>>(emptySet())
         private set
     var clearFailed by mutableStateOf<Set<CacheManager.Category>>(emptySet())
@@ -131,14 +133,13 @@ class SettingsStorageState internal constructor(private val scope: CoroutineScop
     fun bytesOf(category: CacheManager.Category): Long = stats?.get(category)?.bytes ?: 0L
 
     fun refresh() {
-        scope.launch {
-            val [fresh, free] = withContext(Dispatchers.IO) {
-                CacheManager.Category.entries.associateWith { CacheManager.getDirectoryStats(it.dir) } to
-                    MorpheData.root.usableSpace
-            }
-            stats = fresh
-            freeBytes = free
-        }
+        scope.launch { load(force = true) }
+    }
+
+    internal suspend fun load(force: Boolean = false) {
+        val id = ++request
+        val fresh = withContext(Dispatchers.IO) { storageStats.read(force) }
+        if (id == request) snapshot = fresh
     }
 
     internal fun clear(categories: Collection<CacheManager.Category>, afterClear: suspend (CacheManager.Category) -> Unit) {
@@ -156,7 +157,7 @@ class SettingsStorageState internal constructor(private val scope: CoroutineScop
                 cleared = categories.toSet() - failed.keys
                 clearFailed = failed.keys
                 failures = failed
-                refresh()
+                load()
             }
         }.invokeOnCompletion { busy = false }
     }
@@ -166,7 +167,11 @@ class SettingsStorageState internal constructor(private val scope: CoroutineScop
 fun rememberSettingsStorageState(): SettingsStorageState {
     val scope = rememberCoroutineScope()
     val state = remember { SettingsStorageState(scope) }
-    LaunchedEffect(state) { state.refresh() }
+    LaunchedEffect(state) {
+        CacheManager.storageRevision.collect {
+            if (!state.busy) state.load()
+        }
+    }
     return state
 }
 

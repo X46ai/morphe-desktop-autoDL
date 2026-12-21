@@ -8,7 +8,6 @@ package app.morphe.gui.ui.components.settings
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -32,14 +31,6 @@ import kotlinx.coroutines.launch
 private const val SCROLL_SPY_OFFSET_PX = 96
 private const val JUMP_MARGIN_PX = 24
 
-/** A setting that matched the search, in the order it appears on the page. */
-@Immutable
-data class SettingsSearchHit(
-    val key: String,
-    val section: SettingsSectionId,
-    val title: String,
-)
-
 /**
  * State shared by the settings page and its rows: the open category, the search, where each
  * section sits (for the sidebar's scroll-spy and for jumping), and which rows differ from their
@@ -61,13 +52,13 @@ class SettingsPageState internal constructor(
     internal var content: LayoutCoordinates? = null
     private val sectionTops = mutableStateMapOf<SettingsSectionId, Int>()
     private val changedRows = mutableStateMapOf<String, SettingsSectionId>()
-    private val hits = mutableStateMapOf<String, SettingsSearchHit>()
+    private val hits = mutableStateMapOf<String, SettingsCategory>()
     private var pinnedSection by mutableStateOf<SettingsSectionId?>(null)
     private var pinnedScroll by mutableStateOf<Int?>(null)
 
     val isSearching: Boolean get() = query.isNotBlank()
 
-    val searchHits: List<SettingsSearchHit> by derivedStateOf { hits.values.toList() }
+    val hitCounts by derivedStateOf { hits.values.groupingBy { it }.eachCount() }
 
     val activeSection: SettingsSectionId? by derivedStateOf {
         val pinned = pinnedSection
@@ -103,7 +94,7 @@ class SettingsPageState internal constructor(
         scope.launch {
             try {
                 val top = snapshotFlow { sectionTops[section] }.filterNotNull().first()
-                scroll.animateScrollTo((top - JUMP_MARGIN_PX).coerceAtLeast(0))
+                scroll.scrollTo((top - JUMP_MARGIN_PX).coerceAtLeast(0))
             } finally {
                 pinnedScroll = scroll.value
             }
@@ -131,11 +122,11 @@ class SettingsPageState internal constructor(
         }
     }
 
-    internal fun setHit(hit: SettingsSearchHit, matched: Boolean) {
+    internal fun setHit(key: String, category: SettingsCategory, matched: Boolean) {
         if (matched) {
-            if (hits[hit.key] != hit) hits[hit.key] = hit
-        } else {
-            hits.remove(hit.key)
+            if (hits[key] != category) hits[key] = category
+        } else if (key in hits) {
+            hits.remove(key)
         }
     }
 

@@ -5,13 +5,6 @@
 
 package app.morphe.gui.ui.components.settings
 
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -57,7 +50,6 @@ import app.morphe.gui.ui.components.SlimPasswordField
 import app.morphe.gui.ui.icons.MorpheIcons
 import app.morphe.gui.ui.icons.autoMirrored
 import app.morphe.gui.ui.icons.icon
-import app.morphe.gui.ui.theme.MorpheMotion
 import app.morphe.gui.ui.theme.MorpheTheme
 import app.morphe.morphe_desktop.generated.resources.*
 import io.ktor.client.HttpClient
@@ -338,44 +330,28 @@ private fun TokenCheckFooter(
         else -> null
     }
 
-    var latestFooter by remember { mutableStateOf<CheckFooter?>(null) }
-    if (footer != null) latestFooter = footer
-
-    AnimatedVisibility(
-        visible = footer != null,
-        enter = expandVertically(MorpheMotion.mediumTween()) + fadeIn(MorpheMotion.fastTween()),
-        exit = shrinkVertically(MorpheMotion.mediumTween()) + fadeOut(MorpheMotion.fastTween()),
-    ) {
-        AnimatedContent(
-            targetState = latestFooter,
-            transitionSpec = { fadeIn(MorpheMotion.fastTween()) togetherWith fadeOut(MorpheMotion.fastTween()) },
-            label = "tokenCheck",
-        ) { shown ->
-            if (shown != null) {
-                // Keep top padding inside AnimatedVisibility so collapsing doesn't jump.
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    val tint = shown.tone.accent
-                    if (shown.loading) {
-                        LoadingIndicator(modifier = Modifier.size(14.dp), color = tint)
-                    } else if (shown.icon != null) {
-                        Icon(
-                            imageVector = shown.icon,
-                            contentDescription = null,
-                            tint = tint,
-                            modifier = Modifier.size(14.dp),
-                        )
-                    }
-                    Text(
-                        text = shown.text,
-                        style = MorpheTheme.typography.labelSmall,
-                        color = tint,
-                    )
-                }
+    footer?.let { shown ->
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            val tint = shown.tone.accent
+            if (shown.loading) {
+                LoadingIndicator(modifier = Modifier.size(14.dp), color = tint)
+            } else if (shown.icon != null) {
+                Icon(
+                    imageVector = shown.icon,
+                    contentDescription = null,
+                    tint = tint,
+                    modifier = Modifier.size(14.dp),
+                )
             }
+            Text(
+                text = shown.text,
+                style = MorpheTheme.typography.labelSmall,
+                color = tint,
+            )
         }
     }
 }

@@ -8,7 +8,6 @@ package app.morphe.gui.ui.components.settings
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -97,16 +96,18 @@ import app.morphe.gui.ui.theme.outlineStroke
 import app.morphe.morphe_desktop.generated.resources.*
 import org.jetbrains.compose.resources.stringResource
 
-/** Returns true if every whitespace-separated word in [query] appears in [texts] (case-insensitive). */
-fun matchesSettingQuery(query: String, texts: List<String>): Boolean {
-    val tokens = query.trim().lowercase().split(Regex("\\s+")).filter { it.isNotEmpty() }
-    if (tokens.isEmpty()) return true
+private val wordSeparator = Regex("\\s+")
+
+internal fun settingTokens(query: String): List<String> =
+    query.trim().lowercase().split(wordSeparator).filter { it.isNotEmpty() }
+
+internal fun matchesSettingQuery(query: String, texts: List<String>): Boolean {
     val corpus = texts.joinToString("\n").lowercase()
-    return tokens.all { token -> corpus.contains(token) }
+    return settingTokens(query).all { it in corpus }
 }
 
 /** The search query the settings rows filter themselves by. Blank outside of a search. */
-val LocalSettingsSearchQuery = compositionLocalOf { "" }
+internal val LocalSettingsSearchQuery = compositionLocalOf { emptyList<String>() }
 
 /** True inside a section that is locked while a patch is running. */
 val LocalSettingsLocked = compositionLocalOf { false }
@@ -148,8 +149,8 @@ internal fun rememberSegmentShape(position: SegmentPosition): Shape {
         position == SegmentPosition.SINGLE || position == SegmentPosition.LAST -> 14.dp
         else -> 4.dp
     }
-    val topRadius by animateDpAsState(targetTop, MorpheMotion.fastTween(), label = "segmentTopRadius")
-    val bottomRadius by animateDpAsState(targetBottom, MorpheMotion.fastTween(), label = "segmentBottomRadius")
+    val topRadius = if (LocalSettingsPageState.current != null) targetTop else animateDpAsState(targetTop, MorpheMotion.fastTween(), label = "segmentTopRadius").value
+    val bottomRadius = if (LocalSettingsPageState.current != null) targetBottom else animateDpAsState(targetBottom, MorpheMotion.fastTween(), label = "segmentBottomRadius").value
     return RoundedCornerShape(
         topStart = topRadius,
         topEnd = topRadius,
@@ -425,7 +426,13 @@ internal fun SettingsGroupContent(
     val corpusPrefix = listOfNotNull(section?.title, section?.id?.category?.let { stringResource(it.titleRes) })
 
     val shown = entries.map { (val visible, val row) ->
-        visible && (query.isBlank() || row == null || matchesSettingQuery(query, corpusPrefix + row.searchTexts))
+        if (!visible || query.isEmpty() || row == null) visible else {
+            // Keep the text only while searching. Changes in language or row values invalidate it.
+            val corpus = remember(corpusPrefix, row.searchTexts) {
+                (corpusPrefix + row.searchTexts).joinToString("\n").lowercase()
+            }
+            query.all { it in corpus }
+        }
     }
     val groupKey = remember { Any() }
     if (section != null) {
@@ -462,7 +469,7 @@ internal fun SettingsGroupContent(
                     val sectionId = section.id
                     SideEffect {
                         page.setChanged(rowKey, sectionId, entry.visible && meta.changed)
-                        page.setHit(SettingsSearchHit(rowKey, sectionId, meta.title), page.isSearching && shown[index])
+                        if (query.isNotEmpty()) page.setHit(rowKey, sectionId.category, shown[index])
                     }
                     DisposableEffect(rowKey) { onDispose { page.forgetRow(rowKey) } }
                 }
@@ -479,27 +486,26 @@ internal fun SettingsGroupContent(
                     )
                 }
 
-                AnimatedVisibility(
-                    visible = shown[index],
-                    enter = expandVertically(MorpheMotion.mediumTween()) + fadeIn(MorpheMotion.fastTween()),
-                    exit = shrinkVertically(MorpheMotion.mediumTween()) + fadeOut(MorpheMotion.fastTween()),
-                ) {
+                val drawEntry: @Composable () -> Unit = {
                     Column(modifier = Modifier.fillMaxWidth()) {
                         if (firstVisible != null && index > firstVisible) {
                             if (panel) {
-                                Box(
-                                    Modifier
-                                        .padding(start = RowHorizontalPadding)
-                                        .fillMaxWidth()
-                                        .height(1.dp)
-                                        .background(rule),
-                                )
+                                Box(Modifier.padding(start = RowHorizontalPadding).fillMaxWidth().height(1.dp).background(rule))
                             } else {
                                 Spacer(modifier = Modifier.height(2.dp))
                             }
                         }
                         SettingCommandInfo(entry.key) { entry.content(shape) }
                     }
+                }
+                if (page != null) {
+                    if (shown[index]) drawEntry()
+                } else AnimatedVisibility(
+                    visible = shown[index],
+                    enter = expandVertically(MorpheMotion.mediumTween()) + fadeIn(MorpheMotion.fastTween()),
+                    exit = shrinkVertically(MorpheMotion.mediumTween()) + fadeOut(MorpheMotion.fastTween()),
+                ) {
+                    drawEntry()
                 }
             }
         }
@@ -537,15 +543,11 @@ fun SettingsRow(
     val danger = MorpheTheme.colors.danger
     val onSurface = MaterialTheme.colorScheme.onSurface
 
-    val overlay by animateColorAsState(
-        when {
-            interactive && pressed -> onSurface.copy(alpha = 0.07f)
-            interactive && hovered -> onSurface.copy(alpha = 0.035f)
-            else -> onSurface.copy(alpha = 0f)
-        },
-        MorpheMotion.fastTween(),
-        label = "settingsRowOverlay",
-    )
+    val overlay = when {
+        interactive && pressed -> onSurface.copy(alpha = 0.07f)
+        interactive && hovered -> onSurface.copy(alpha = 0.035f)
+        else -> onSurface.copy(alpha = 0f)
+    }
 
     Column(
         modifier = modifier
@@ -572,15 +574,11 @@ fun SettingsRow(
             .padding(horizontal = RowHorizontalPadding, vertical = 14.dp),
     ) {
         val resetAction = onReset?.takeIf { changed }
-        val resetAlpha by animateFloatAsState(
-            when {
-                resetAction == null -> 0f
-                hovered && active -> 1f
-                else -> RESET_RESTING_ALPHA
-            },
-            MorpheMotion.fastTween(),
-            label = "settingsRowReset",
-        )
+        val resetAlpha = when {
+            resetAction == null -> 0f
+            hovered && active -> 1f
+            else -> RESET_RESTING_ALPHA
+        }
         val resetControl: @Composable () -> Unit = {
             if (resetAction != null) {
                 Box(
@@ -875,7 +873,7 @@ private fun SettingsSectionLayout(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val query = LocalSettingsSearchQuery.current
-    val visible = query.isBlank() || info.matches.values.sum() > 0
+    val visible = query.isEmpty() || info.matches.values.sum() > 0
     val ruled = visible && info.id != null && info.id != info.id.category.sections.first()
     val rule = settingsRuleColor()
     CompositionLocalProvider(LocalSettingsSection provides info) {
@@ -1047,7 +1045,7 @@ fun SettingsSegmentCard(
         isHovered -> MaterialTheme.colorScheme.surfaceColorAtElevation(6.dp)
         else -> baseContainer
     }
-    val containerColor by animateColorAsState(targetContainer, MorpheMotion.fastTween(), label = "segmentContainer")
+    val containerColor = if (LocalSettingsPageState.current != null) targetContainer else animateColorAsState(targetContainer, MorpheMotion.fastTween(), label = "segmentContainer").value
 
     val baseBorder = if (problem) danger.copy(alpha = 0.65f) else rememberSettingsCardBorderColor()
     val targetBorder = when {
@@ -1056,7 +1054,7 @@ fun SettingsSegmentCard(
         isHovered -> lerp(baseBorder, MorpheTheme.colors.primary, 0.35f)
         else -> baseBorder
     }
-    val borderColor by animateColorAsState(targetBorder, MorpheMotion.fastTween(), label = "segmentBorder")
+    val borderColor = if (LocalSettingsPageState.current != null) targetBorder else animateColorAsState(targetBorder, MorpheMotion.fastTween(), label = "segmentBorder").value
 
     Surface(
         modifier = modifier

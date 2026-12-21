@@ -18,9 +18,15 @@ import java.nio.file.attribute.BasicFileAttributes
 import java.nio.file.attribute.DosFileAttributeView
 import app.morphe.engine.workspace.WorkspaceManager
 import java.io.File
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 
 /** Manages cache sizing and deletion across patches, logs, avatars, app icons, and workspace scratch. */
 object CacheManager {
+    private val changes = MutableStateFlow(0L)
+    internal val storageRevision = changes.asStateFlow()
+    internal fun invalidateStorageStats() = changes.update { it + 1 }
 
     /** Summary of files and byte size for a single directory. */
     data class DirStats(
@@ -55,7 +61,7 @@ object CacheManager {
             }
 
         /** Deletes all files in this category's folder. */
-        fun clear(): DirResult = clearDirectoryContents(label, dir)
+        fun clear(): DirResult = clearDirectoryContents(label, dir).also { invalidateStorageStats() }
     }
 
     /** Overall outcome of a [clearCaches] run. */

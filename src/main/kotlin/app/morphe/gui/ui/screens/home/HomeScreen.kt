@@ -145,7 +145,11 @@ fun HomeScreenContent(
             pageOrder = order
             snapshotFlow { pagerState.currentPage }.first { order[it] == shown }
         }
-        pagerState.animateScrollToPage(order.indexOf(target))
+        if (target == HomePage.SETTINGS || shown == HomePage.SETTINGS) {
+            pagerState.scrollToPage(order.indexOf(target))
+        } else {
+            pagerState.animateScrollToPage(order.indexOf(target))
+        }
     }
 
     val settingsState = LocalSettingsState.current

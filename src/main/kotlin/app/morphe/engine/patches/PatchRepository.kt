@@ -5,6 +5,8 @@
 
 package app.morphe.engine.patches
 
+import app.morphe.engine.CacheManager
+
 import app.morphe.engine.model.Release
 import app.morphe.engine.util.Logger
 import app.morphe.patcher.patch.PatchBundleSignature
@@ -192,6 +194,7 @@ class PatchRepository(
         result.mapCatching { file ->
             try {
                 requireTrustedSigner(file, release.publicKey)
+                CacheManager.invalidateStorageStats()
                 refusedFile.delete()
                 file
             } catch (e: PatchBundleSignerChangedException) {

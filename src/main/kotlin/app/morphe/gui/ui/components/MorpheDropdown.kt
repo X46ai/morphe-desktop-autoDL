@@ -205,7 +205,7 @@ fun MorpheEditableDropdown(
             expanded || isFocused -> accents.primary.copy(alpha = 0.6f)
             else -> accents.primary.copy(alpha = 0.2f)
         },
-        animationSpec = MorpheMotion.fastTween(),
+        animationSpec = controlMotion(MorpheMotion.fastTween()),
         label = "editableDropdownBorder",
     )
 

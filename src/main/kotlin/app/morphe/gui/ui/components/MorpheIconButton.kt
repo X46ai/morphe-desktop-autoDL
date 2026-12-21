@@ -110,8 +110,8 @@ fun MorpheIconButton(
         MorpheIconButtonVariant.GHOST -> Color.Transparent
     }
 
-    val animatedBg by animateColorAsState(targetBgColor, animationSpec = MorpheMotion.fastTween())
-    val animatedBorder by animateColorAsState(targetBorderColor, animationSpec = MorpheMotion.fastTween())
+    val animatedBg by animateColorAsState(targetBgColor, animationSpec = controlMotion(MorpheMotion.fastTween()))
+    val animatedBorder by animateColorAsState(targetBorderColor, animationSpec = controlMotion(MorpheMotion.fastTween()))
     val showOutline = when (variant) {
         MorpheIconButtonVariant.OUTLINED, MorpheIconButtonVariant.DANGER -> true
         MorpheIconButtonVariant.SURFACE, MorpheIconButtonVariant.PRIMARY -> MorpheTheme.outlines

@@ -88,6 +88,7 @@ fun <T> MorpheSegmentedControl(
     )
     val thumbColor by animateColorAsState(
         targetValue = segments.getOrNull(selectedIndex)?.color ?: MorpheTheme.colors.primary,
+        animationSpec = controlMotion(androidx.compose.animation.core.spring()),
         label = "segmentThumbColor",
     )
     Box(
@@ -153,6 +154,7 @@ private fun <T> SegmentCell(
             hovered && enabled -> scheme.onSurface
             else -> scheme.onSurfaceVariant
         },
+        animationSpec = controlMotion(androidx.compose.animation.core.spring()),
         label = "segmentText",
     )
     Box(

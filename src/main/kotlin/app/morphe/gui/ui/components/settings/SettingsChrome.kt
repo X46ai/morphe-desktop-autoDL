@@ -5,18 +5,6 @@
 
 package app.morphe.gui.ui.components.settings
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.EnterTransition
-import androidx.compose.animation.ExitTransition
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.snap
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
-import androidx.compose.animation.slideInHorizontally
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.hoverable
@@ -53,7 +41,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -76,8 +63,6 @@ import app.morphe.gui.ui.components.MorpheButtonVariant
 import app.morphe.gui.ui.components.SlimSearchField
 import app.morphe.gui.ui.components.handCursor
 import app.morphe.gui.ui.icons.MorpheIcons
-import app.morphe.gui.ui.theme.LocalReducedMotion
-import app.morphe.gui.ui.theme.MorpheMotion
 import app.morphe.gui.ui.theme.MorpheTheme
 import app.morphe.gui.ui.theme.outlineBorder
 import app.morphe.gui.util.currentLocale
@@ -88,14 +73,10 @@ import org.jetbrains.compose.resources.stringResource
 private val SidebarWidth = 240.dp
 private const val HOVER_ALPHA = 0.03f
 private const val FOOTER_HOVER_ALPHA = 0.05f
-private const val CHAPTER_REVEAL_DELAY = 90
-private const val CHAPTER_FADE_MILLIS = 220
-private const val CHAPTER_SLIDE_MILLIS = 300
-private val CHAPTER_SLIDE = 6.dp
 private const val ACTIVE_RIBBON_ALPHA = 0.10f
 private const val FINGERPRINT_EDGE = 5
 
-/** Compact category title at the top of the settings page, matching the rest of Morphe. */
+/** Compact category title at the top of the settings page. */
 @Composable
 fun SettingsCategoryHeader(
     category: SettingsCategory,
@@ -247,16 +228,10 @@ private fun SettingsCategoryEntry(
         hovered -> onSurface.copy(alpha = 0.06f)
         else -> Color.Transparent
     }
-    val bgColor by animateColorAsState(targetBg, MorpheMotion.fastTween(), label = "categoryPillBg")
+    val bgColor = targetBg
     val contentColor = if (selected) colors.primary else muted
-    val reducedMotion = LocalReducedMotion.current
-    val chevron by animateFloatAsState(
-        targetValue = if (selected) 90f else 0f,
-        animationSpec = if (reducedMotion) snap() else MorpheMotion.revealTween(MorpheMotion.DURATION_REVEAL_SHORT),
-        label = "categoryChevron",
-    )
-    val slideOffset = with(LocalDensity.current) { CHAPTER_SLIDE.roundToPx() }
-    val hits = if (state.isSearching) state.searchHits.count { it.section.category == category } else 0
+    val chevron = if (selected) 90f else 0f
+    val hits = if (state.isSearching) state.hitCounts[category] ?: 0 else 0
 
     Column(Modifier.fillMaxWidth()) {
         Row(
@@ -314,22 +289,11 @@ private fun SettingsCategoryEntry(
                 )
             }
         }
-        AnimatedVisibility(
-            visible = selected,
-            enter = if (reducedMotion) EnterTransition.None else expandVertically(MorpheMotion.revealTween(), expandFrom = Alignment.Top),
-            exit = if (reducedMotion) ExitTransition.None else {
-                shrinkVertically(MorpheMotion.revealTween(), shrinkTowards = Alignment.Top) + fadeOut(MorpheMotion.mediumTween())
-            },
-        ) {
+        if (selected) {
             Column(Modifier.fillMaxWidth().padding(start = 18.dp, top = 4.dp, bottom = 6.dp)) {
-                category.sections.forEachIndexed { index, section ->
-                    val delay = CHAPTER_REVEAL_DELAY + index * MorpheMotion.REVEAL_STAGGER
+                category.sections.forEach { section ->
                     SettingsChapterLink(
-                        modifier = if (reducedMotion) Modifier else Modifier.animateEnterExit(
-                            enter = fadeIn(tween(CHAPTER_FADE_MILLIS, delay, MorpheMotion.RevealEasing)) +
-                                slideInHorizontally(MorpheMotion.revealTween(CHAPTER_SLIDE_MILLIS, delay)) { -slideOffset },
-                            exit = ExitTransition.None,
-                        ),
+                        modifier = Modifier,
                         section = section,
                         active = state.activeSection == section,
                         problem = health.hasProblem(section),
@@ -356,16 +320,12 @@ private fun SettingsChapterLink(
     val primary = MorpheTheme.colors.primary
     val onSurface = MaterialTheme.colorScheme.onSurface
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
-    val textColor by animateColorAsState(
-        when {
-            active -> onSurface
-            hovered -> onSurface
-            else -> muted
-        },
-        MorpheMotion.fastTween(),
-        label = "chapterText",
-    )
-    val ribbon by animateFloatAsState(if (active) 1f else 0f, MorpheMotion.mediumTween(), label = "chapterRibbon")
+    val textColor = when {
+        active -> onSurface
+        hovered -> onSurface
+        else -> muted
+    }
+    val ribbon = if (active) 1f else 0f
 
     Row(
         modifier = modifier
@@ -520,11 +480,7 @@ private fun footerStyle(weight: FontWeight = FontWeight.Normal) =
 private fun FooterLine(onClick: () -> Unit, content: @Composable RowScope.(hovered: Boolean) -> Unit) {
     val hover = remember { MutableInteractionSource() }
     val hovered by hover.collectIsHoveredAsState()
-    val background by animateColorAsState(
-        MaterialTheme.colorScheme.onSurface.copy(alpha = if (hovered) FOOTER_HOVER_ALPHA else 0f),
-        MorpheMotion.mediumTween(),
-        label = "footerHover",
-    )
+    val background = MaterialTheme.colorScheme.onSurface.copy(alpha = if (hovered) FOOTER_HOVER_ALPHA else 0f)
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -545,15 +501,11 @@ private fun FooterLine(onClick: () -> Unit, content: @Composable RowScope.(hover
 @Composable
 private fun RowScope.FooterValue(text: String, hovered: Boolean, color: Color? = null) {
     val resting = MaterialTheme.colorScheme.onSurfaceVariant
-    val animated by animateColorAsState(
-        if (hovered) MaterialTheme.colorScheme.onSurface else resting,
-        MorpheMotion.mediumTween(),
-        label = "footerValue",
-    )
+    val hoverColor = if (hovered) MaterialTheme.colorScheme.onSurface else resting
     Text(
         text = text,
         style = footerStyle(),
-        color = color ?: animated,
+        color = color ?: hoverColor,
         modifier = Modifier.weight(1f),
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,

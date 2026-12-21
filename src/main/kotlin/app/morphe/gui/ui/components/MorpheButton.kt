@@ -92,7 +92,7 @@ fun MorpheButton(
     val isPressed by interactionSource.collectIsPressedAsState()
     val pressScale by animateFloatAsState(
         targetValue = if (isPressed && enabled) 0.98f else 1f,
-        animationSpec = spring(dampingRatio = 0.6f, stiffness = 800f),
+        animationSpec = controlMotion(spring(dampingRatio = 0.6f, stiffness = 800f)),
         label = "buttonPressScale",
     )
 
@@ -172,8 +172,8 @@ fun MorpheButton(
         }
     }
 
-    val animatedBg by animateColorAsState(targetBgColor, animationSpec = MorpheMotion.fastTween())
-    val animatedBorder by animateColorAsState(targetBorderColor, animationSpec = MorpheMotion.fastTween())
+    val animatedBg by animateColorAsState(targetBgColor, animationSpec = controlMotion(MorpheMotion.fastTween()))
+    val animatedBorder by animateColorAsState(targetBorderColor, animationSpec = controlMotion(MorpheMotion.fastTween()))
     val showOutline = variant == MorpheButtonVariant.OUTLINED ||
         (variant != MorpheButtonVariant.GHOST && MorpheTheme.outlines)
 

@@ -5,10 +5,10 @@
 
 package app.morphe.gui.ui.components
 
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.ExitTransition
-import androidx.compose.animation.core.updateTransition
-import androidx.compose.animation.togetherWith
+import androidx.compose.animation.core.snap
+import androidx.compose.material3.MotionScheme
+import app.morphe.gui.ui.components.settings.settingTokens
+import app.morphe.gui.ui.theme.LocalReducedMotion
 import androidx.compose.foundation.VerticalScrollbar
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -82,7 +82,6 @@ import app.morphe.gui.ui.components.settings.rememberSettingsStorageState
 import app.morphe.gui.ui.icons.MorpheIcons
 import app.morphe.gui.ui.screens.home.components.SimpleTopBar
 import app.morphe.gui.ui.screens.patching.PatchingSessionTracker
-import app.morphe.gui.ui.theme.Animations
 import app.morphe.gui.util.DeviceMonitor
 import app.morphe.morphe_desktop.generated.resources.*
 import kotlinx.coroutines.flow.drop
@@ -103,6 +102,15 @@ private val NarrowBreakpoint = 820.dp
 private val PanelWidth = 300.dp
 private val PanelHorizontalPadding = 20.dp
 private val PanelVerticalPadding = 24.dp
+
+private object InstantSettingsMotion : MotionScheme {
+    override fun <T> defaultSpatialSpec() = snap<T>()
+    override fun <T> fastSpatialSpec() = snap<T>()
+    override fun <T> slowSpatialSpec() = snap<T>()
+    override fun <T> defaultEffectsSpec() = snap<T>()
+    override fun <T> fastEffectsSpec() = snap<T>()
+    override fun <T> slowEffectsSpec() = snap<T>()
+}
 
 @Composable
 fun SettingsPage(
@@ -176,85 +184,76 @@ fun SettingsPage(
         if (subView != SettingsSubView.NONE) subView = SettingsSubView.NONE else onBack()
     }
 
-    CompositionLocalProvider(
-        LocalSettingsPageState provides page,
-        LocalSettingsHealth provides health,
-    ) {
-        Column(
-            modifier = modifier.fillMaxSize(),
+    MaterialTheme(motionScheme = InstantSettingsMotion) {
+        CompositionLocalProvider(
+            LocalReducedMotion provides true,
+            LocalInstantControls provides true,
+            LocalSettingsPageState provides page,
+            LocalSettingsHealth provides health,
         ) {
-            if (showBackHeader) {
-                key(currentLanguage) {
-                    SimpleTopBar(
-                        title = stringResource(Res.string.settings_dialog_title),
-                        onBack = ::back,
-                        showSettingsButton = false,
+            Column(
+                modifier = modifier.fillMaxSize(),
+            ) {
+                if (showBackHeader) {
+                    key(currentLanguage) {
+                        SimpleTopBar(
+                            title = stringResource(Res.string.settings_dialog_title),
+                            onBack = ::back,
+                            showSettingsButton = false,
+                        )
+                    }
+                }
+                if (isPatching) {
+                    SettingsLockBanner(
+                        appName = appName,
+                        progress = progress,
+                        onViewProgress = if (showBackHeader) onBack else null,
+                        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp),
                     )
                 }
-            }
-            if (isPatching) {
-                SettingsLockBanner(
-                    appName = appName,
-                    progress = progress,
-                    onViewProgress = if (showBackHeader) onBack else null,
-                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp),
-                )
-            }
 
-            BoxWithConstraints(modifier = Modifier.weight(1f).fillMaxWidth()) {
-                val layout = when {
-                    maxWidth >= WideBreakpoint -> SettingsLayout.WIDE
-                    maxWidth >= NarrowBreakpoint -> SettingsLayout.MEDIUM
-                    else -> SettingsLayout.NARROW
-                }
-                Row(modifier = Modifier.fillMaxSize()) {
-                    if (layout != SettingsLayout.NARROW) {
-                        key(currentLanguage) {
-                            SettingsSidebar(
-                                state = page,
-                                health = health,
-                                status = status,
-                                storage = storage,
-                                onOpenStorage = { subView = SettingsSubView.STORAGE },
-                            )
-                        }
-                        Box(Modifier.width(1.dp).fillMaxHeight().background(rememberSettingsCardBorderColor().copy(alpha = 0.5f)))
+                BoxWithConstraints(modifier = Modifier.weight(1f).fillMaxWidth()) {
+                    val layout = when {
+                        maxWidth >= WideBreakpoint -> SettingsLayout.WIDE
+                        maxWidth >= NarrowBreakpoint -> SettingsLayout.MEDIUM
+                        else -> SettingsLayout.NARROW
                     }
-
-                    val transition = updateTransition(subView, label = "settingsSubView")
-                    val mainPageInTransition =
-                        transition.currentState == SettingsSubView.NONE || transition.targetState == SettingsSubView.NONE
-                    if (mainPageInTransition) SideEffect { mainPageBuilt = true }
-                    transition.AnimatedContent(
-                        modifier = Modifier.weight(1f).fillMaxHeight(),
-                        transitionSpec = {
-                            val exit = if (initialState == SettingsSubView.NONE) {
-                                Animations.screenExit + ExitTransition.KeepUntilTransitionsFinished
-                            } else {
-                                Animations.screenExit
-                            }
-                            Animations.screenEnter togetherWith exit
-                        },
-                    ) { target ->
-                        if (target == SettingsSubView.NONE) {
-                            if (mainPageInTransition) mainPage(layout, status.update, currentLanguage, showBackHeader)
-                        } else {
+                    Row(modifier = Modifier.fillMaxSize()) {
+                        if (layout != SettingsLayout.NARROW) {
                             key(currentLanguage) {
-                                SettingsSubViewContent(
-                                    target = target,
-                                    page = page,
-                                    layout = layout,
+                                SettingsSidebar(
+                                    state = page,
+                                    health = health,
+                                    status = status,
                                     storage = storage,
-                                    update = status.update,
-                                    lockExpertMode = showBackHeader,
-                                    onOpen = { subView = it },
+                                    onOpenStorage = { subView = SettingsSubView.STORAGE },
                                 )
                             }
+                            Box(Modifier.width(1.dp).fillMaxHeight().background(rememberSettingsCardBorderColor().copy(alpha = 0.5f)))
                         }
-                    }
-                    if (!mainPageInTransition && mainPageBuilt) {
-                        Box(Modifier.layout { _, _ -> layout(0, 0) {} }) {
-                            mainPage(layout, status.update, currentLanguage, showBackHeader)
+
+                        Box(Modifier.weight(1f).fillMaxHeight()) {
+                            if (subView == SettingsSubView.NONE) {
+                                SideEffect { mainPageBuilt = true }
+                                mainPage(layout, status.update, currentLanguage, showBackHeader)
+                            } else {
+                                key(currentLanguage) {
+                                    SettingsSubViewContent(
+                                        target = subView,
+                                        page = page,
+                                        layout = layout,
+                                        storage = storage,
+                                        update = status.update,
+                                        lockExpertMode = showBackHeader,
+                                        onOpen = { subView = it },
+                                    )
+                                }
+                            }
+                        }
+                        if (subView != SettingsSubView.NONE && mainPageBuilt) {
+                            Box(Modifier.layout { _, _ -> layout(0, 0) {} }) {
+                                mainPage(layout, status.update, currentLanguage, showBackHeader)
+                            }
                         }
                     }
                 }
@@ -387,17 +386,17 @@ private fun SettingsBody(
     }
 
     if (page.isSearching) {
-        val hits = page.searchHits
+        val hits = page.hitCounts.values.sum()
         Text(
-            text = pluralStringResource(Res.plurals.settings_search_results, hits.size, hits.size, page.query.trim()),
+            text = pluralStringResource(Res.plurals.settings_search_results, hits, hits, page.query.trim()),
             style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
             color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.padding(bottom = 28.dp),
         )
-        CompositionLocalProvider(LocalSettingsSearchQuery provides page.query.trim()) {
+        CompositionLocalProvider(LocalSettingsSearchQuery provides remember(page.query) { settingTokens(page.query) }) {
             SettingsCategory.entries.forEach { category(it) }
         }
-        if (hits.isEmpty()) SettingsNoResults(page.query)
+        if (hits == 0) SettingsNoResults(page.query)
     } else {
         SettingsCategoryHeader(
             category = page.category,

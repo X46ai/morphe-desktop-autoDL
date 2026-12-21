@@ -5,7 +5,6 @@
 
 package app.morphe.gui.ui.components.settings
 
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.hoverable
@@ -65,7 +64,6 @@ import app.morphe.gui.ui.components.color.CustomSwatches
 import app.morphe.gui.ui.components.handCursor
 import app.morphe.gui.ui.icons.MorpheIcons
 import app.morphe.gui.ui.icons.autoMirrored
-import app.morphe.gui.ui.theme.MorpheMotion
 import app.morphe.gui.ui.theme.MorpheTheme
 import app.morphe.gui.ui.theme.THEME_PRESET_COLORS
 import app.morphe.gui.ui.theme.ThemePreference
@@ -361,15 +359,11 @@ private fun ThemeModeCard(
     val primary = MorpheTheme.colors.primary
     val hover = remember { MutableInteractionSource() }
     val hovered by hover.collectIsHoveredAsState()
-    val ring by animateColorAsState(
-        when {
-            selected -> primary
-            hovered -> MaterialTheme.colorScheme.outline
-            else -> MaterialTheme.colorScheme.outlineVariant
-        },
-        MorpheMotion.fastTween(),
-        label = "themeCardRing",
-    )
+    val ring = when {
+        selected -> primary
+        hovered -> MaterialTheme.colorScheme.outline
+        else -> MaterialTheme.colorScheme.outlineVariant
+    }
     val shape = MorpheTheme.shapes.small
     Column(
         modifier = modifier

@@ -5,12 +5,6 @@
 
 package app.morphe.gui.ui.components.settings
 
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.snap
-import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -42,7 +36,6 @@ import app.morphe.gui.ui.components.MorpheIconButtonSize
 import app.morphe.gui.ui.components.MorpheIconButtonVariant
 import app.morphe.gui.ui.components.handCursor
 import app.morphe.gui.ui.icons.MorpheIcons
-import app.morphe.gui.ui.theme.MorpheMotion
 import app.morphe.gui.ui.theme.MorpheTheme
 import app.morphe.morphe_desktop.generated.resources.*
 import org.jetbrains.compose.resources.stringResource
@@ -62,22 +55,14 @@ internal fun AccentSwatch(
     val hoverInteraction = remember { MutableInteractionSource() }
     val isHovered by hoverInteraction.collectIsHoveredAsState()
     val isPressed by hoverInteraction.collectIsPressedAsState()
-    val scale by animateFloatAsState(
-        targetValue = if (isHovered) 1.08f else 1f,
-        label = "accentSwatchScale",
-    )
+    val scale = if (isHovered) 1.08f else 1f
 
-    val targetCornerRadius = when {
+    val cornerRadius = when {
         isSharp -> smallDp
         selected -> 21.dp
         else -> mediumDp
     }.let { if (!isSharp && isPressed) it * 0.5f else it }
 
-    val cornerRadius by animateDpAsState(
-        targetValue = targetCornerRadius,
-        animationSpec = if (isSharp) snap() else spring(dampingRatio = 0.8f, stiffness = Spring.StiffnessMedium),
-        label = "accentSwatchCornerRadius",
-    )
     val shape = RoundedCornerShape(cornerRadius)
 
     val resolvedSelectedBorder = selectedBorderColor
@@ -91,21 +76,12 @@ internal fun AccentSwatch(
         } else {
             MaterialTheme.colorScheme.primary
         }
-    val targetBorderColor = when {
+    val borderColor = when {
         selected -> resolvedSelectedBorder
         isHovered -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.65f)
         else -> MaterialTheme.colorScheme.outline.copy(alpha = 0.5f)
     }
-    val borderWidth by animateDpAsState(
-        targetValue = if (selected) 3.dp else 1.dp,
-        animationSpec = MorpheMotion.fastTween(),
-        label = "accentSwatchBorderWidth",
-    )
-    val borderColor by animateColorAsState(
-        targetValue = targetBorderColor,
-        animationSpec = MorpheMotion.fastTween(),
-        label = "accentSwatchBorderColor",
-    )
+    val borderWidth = if (selected) 3.dp else 1.dp
 
     Box(
         modifier = Modifier

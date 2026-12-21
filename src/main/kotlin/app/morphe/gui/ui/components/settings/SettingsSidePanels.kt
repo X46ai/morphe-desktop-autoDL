@@ -5,7 +5,6 @@
 
 package app.morphe.gui.ui.components.settings
 
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -58,7 +57,6 @@ import app.morphe.gui.ui.icons.MorpheIcons
 import app.morphe.gui.ui.screens.home.HomeUiState
 import app.morphe.gui.ui.screens.home.components.HeaderBar
 import app.morphe.gui.ui.screens.home.components.HomeSplitLayout
-import app.morphe.gui.ui.theme.MorpheMotion
 import app.morphe.gui.ui.theme.MorpheTheme
 import app.morphe.gui.ui.theme.backgrounds.AnimatedBackground
 import app.morphe.gui.ui.theme.backgrounds.BackgroundType
@@ -317,15 +315,11 @@ fun SettingsStoragePreview(
 @Composable
 private fun PatchStep(label: String, on: Boolean, problem: Boolean = false) {
     (val primary, val danger) = MorpheTheme.colors
-    val dot by animateColorAsState(
-        when {
-            problem -> danger
-            on -> primary
-            else -> MaterialTheme.colorScheme.outlineVariant
-        },
-        MorpheMotion.mediumTween(),
-        label = "patchStepDot",
-    )
+    val dot = when {
+        problem -> danger
+        on -> primary
+        else -> MaterialTheme.colorScheme.outlineVariant
+    }
     Row(
         modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp),
         verticalAlignment = Alignment.CenterVertically,

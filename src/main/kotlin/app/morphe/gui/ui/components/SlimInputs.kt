@@ -98,12 +98,12 @@ internal fun SlimTextField(
 
     val borderWidth by animateDpAsState(
         if (isFocused) 1.5.dp else 1.dp,
-        animationSpec = spring(dampingRatio = 0.7f, stiffness = 400f),
+        animationSpec = controlMotion(spring(dampingRatio = 0.7f, stiffness = 400f)),
         label = "slimFieldBorderWidth",
     )
     val containerColor by animateColorAsState(
         if (isFocused) MorpheTheme.colors.primary.copy(alpha = 0.04f) else Color.Transparent,
-        animationSpec = MorpheMotion.fastTween(),
+        animationSpec = controlMotion(MorpheMotion.fastTween()),
         label = "slimFieldBg",
     )
     val borderColor by animateColorAsState(
@@ -112,7 +112,7 @@ internal fun SlimTextField(
             isFocused -> MorpheTheme.colors.primary.copy(alpha = MorpheTheme.alphas.borderFocus)
             else -> MaterialTheme.colorScheme.outline.copy(alpha = MorpheTheme.alphas.borderMuted)
         },
-        animationSpec = MorpheMotion.fastTween(),
+        animationSpec = controlMotion(MorpheMotion.fastTween()),
         label = "slimFieldBorder",
     )
 
@@ -184,19 +184,19 @@ internal fun SlimSearchField(
 
     val borderWidth by animateDpAsState(
         if (isFocused) 1.5.dp else 1.dp,
-        animationSpec = spring(dampingRatio = 0.7f, stiffness = 400f),
+        animationSpec = controlMotion(spring(dampingRatio = 0.7f, stiffness = 400f)),
         label = "slimSearchBorderWidth",
     )
     val searchBg by animateColorAsState(
         if (isFocused) MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.75f)
         else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
-        animationSpec = MorpheMotion.fastTween(),
+        animationSpec = controlMotion(MorpheMotion.fastTween()),
         label = "slimSearchBg",
     )
     val borderColor by animateColorAsState(
         if (isFocused) MorpheTheme.colors.primary.copy(alpha = MorpheTheme.alphas.borderFocus)
         else MaterialTheme.colorScheme.outline.copy(alpha = MorpheTheme.alphas.borderMuted),
-        animationSpec = MorpheMotion.fastTween(),
+        animationSpec = controlMotion(MorpheMotion.fastTween()),
         label = "slimSearchBorder",
     )
 
@@ -246,8 +246,8 @@ internal fun SlimSearchField(
                 }
                 AnimatedVisibility(
                     visible = state.text.isNotEmpty(),
-                    enter = fadeIn(MorpheMotion.fastTween()) + scaleIn(MorpheMotion.fastTween()),
-                    exit = fadeOut(MorpheMotion.fastTween()) + scaleOut(MorpheMotion.fastTween()),
+                    enter = fadeIn(controlMotion(MorpheMotion.fastTween())) + scaleIn(controlMotion(MorpheMotion.fastTween())),
+                    exit = fadeOut(controlMotion(MorpheMotion.fastTween())) + scaleOut(controlMotion(MorpheMotion.fastTween())),
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Spacer(modifier = Modifier.width(6.dp))
@@ -301,7 +301,7 @@ internal fun SlimPasswordField(
 
     val borderWidth by animateDpAsState(
         if (isFocused || isError) 1.5.dp else 1.dp,
-        animationSpec = spring(dampingRatio = 0.7f, stiffness = 400f),
+        animationSpec = controlMotion(spring(dampingRatio = 0.7f, stiffness = 400f)),
         label = "slimPasswordBorderWidth",
     )
     val containerColor by animateColorAsState(
@@ -310,7 +310,7 @@ internal fun SlimPasswordField(
             isFocused -> MorpheTheme.colors.primary.copy(alpha = 0.04f)
             else -> Color.Transparent
         },
-        animationSpec = MorpheMotion.fastTween(),
+        animationSpec = controlMotion(MorpheMotion.fastTween()),
         label = "slimPasswordBg",
     )
     val borderColor by animateColorAsState(
@@ -319,7 +319,7 @@ internal fun SlimPasswordField(
             isFocused -> MorpheTheme.colors.primary.copy(alpha = MorpheTheme.alphas.borderFocus)
             else -> MaterialTheme.colorScheme.outline.copy(alpha = MorpheTheme.alphas.borderMuted)
         },
-        animationSpec = MorpheMotion.fastTween(),
+        animationSpec = controlMotion(MorpheMotion.fastTween()),
         label = "slimPasswordBorder",
     )
 
@@ -361,8 +361,8 @@ internal fun SlimPasswordField(
                 if (showClearButton) {
                     AnimatedVisibility(
                         visible = enabled && state.text.isNotEmpty(),
-                        enter = fadeIn(MorpheMotion.fastTween()) + scaleIn(MorpheMotion.fastTween()),
-                        exit = fadeOut(MorpheMotion.fastTween()) + scaleOut(MorpheMotion.fastTween()),
+                        enter = fadeIn(controlMotion(MorpheMotion.fastTween())) + scaleIn(controlMotion(MorpheMotion.fastTween())),
+                        exit = fadeOut(controlMotion(MorpheMotion.fastTween())) + scaleOut(controlMotion(MorpheMotion.fastTween())),
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Spacer(modifier = Modifier.width(4.dp))
