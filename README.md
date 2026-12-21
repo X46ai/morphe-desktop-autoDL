@@ -74,7 +74,6 @@ New installations start with parallax off and no background animation. **Setting
 
 Open **Settings → System → About** to see the installed version. **2.8.0-b3** combines the Morphe Desktop version (2.8.0) with AutoMorphe's third beta (b3). Beta numbers continue across upstream updates. A stable release drops the beta suffix.
 
-**Upgrading from autoDL?** The old autoDL updater expects the previous filename. Download the [latest AutoMorphe JAR](https://github.com/X46ai/morphe-desktop-autoDL/releases/latest) manually once, close the old app and place the new JAR beside your existing `morphe-data` folder. Launch the new JAR to keep your settings, APK index, patch history and signing key. AutoMorphe can check for future updates.
 
 > [!WARNING]
 > **Experimental software.** APKs may come from third-party providers. Compatibility checks cannot establish that an APK is safe. Use sources you trust and verify files before installing them. Some versions may be unavailable.
