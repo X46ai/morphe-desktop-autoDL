@@ -1,6 +1,6 @@
 <p align="center"><img src="docs/images/AutoMorphe-github.png" alt="AutoMorphe" width="100%"></p>
 
-# AutoMorphe 2.8.0-b3 (test build)
+# AutoMorphe 2.8.0-b3
 
 **Find a compatible Android APK, patch it on your computer, and keep it up to date.** AutoMorphe is an unofficial fork of [Morphe Desktop](https://github.com/MorpheApp/morphe-desktop). It adds APK discovery, verified downloads and batch updates to the desktop patcher.
 
