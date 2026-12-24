@@ -1,5 +1,5 @@
 // MIT licensed upstream source: https://github.com/GeneralZyonix/morphe-download-helper/blob/main/app/src/main/java/be/alterra/morphehelper/ApkPureSource.java
-// Adapted for JVM/Desktop (package, Android TextUtils import only).
+// Adapted for JVM/Desktop (package, Android utility adapters).
 package app.morphe.engine.downloadhelper;
 
 
@@ -40,16 +40,26 @@ final class ApkPureSource {
 
     static ApkPureAssets.Asset resolveAsset(String pkg, String version,
                                             long[] versionCodes,
-                                            String fileType, Host host)
+                                            String fileType, String[] deviceAbis,
+                                            Host host)
             throws IOException {
         JSONArray list = versions(pkg, host);
         boolean splitRequested = host.isSplitType(fileType);
-        ApkPureAssets.Asset best = ApkPureAssets.pick(
-                list, version, versionCodes, splitRequested);
+        ApkPureAssets.Selection selection = ApkPureAssets.select(
+                list, version, versionCodes, splitRequested, deviceAbis);
+        ApkPureAssets.Asset best = selection.asset;
         if (best == null) {
-            throw new IOException(splitRequested
-                    ? "No split archive found for this version on APKPure"
-                    : "Requested version not found on APKPure");
+            if (!selection.sawMatchingVersion) {
+                throw new IOException(splitRequested
+                        ? "No split archive found for this version on APKPure"
+                        : "Requested version not found on APKPure");
+            }
+            if (splitRequested && !selection.sawSplitAsset) {
+                throw new IOException(
+                        "No split archive found for this version on APKPure");
+            }
+            throw new IOException(
+                    "No compatible ABI build found on APKPure for this version");
         }
         if (best.split() && !host.allowSplitArchive() && !splitRequested) {
             throw new IOException(
@@ -62,9 +72,11 @@ final class ApkPureSource {
 
         HelperLog.info("APKPure API asset: " + best.versionName
                 + " code=" + best.versionCode
-                + " type=" + best.type + " size=" + best.size);
+                + " type=" + best.type + " size=" + best.size
+                + (best.nativeCode.isEmpty() ? "" : " native=" + best.nativeCode));
         return best;
     }
+
     static JSONArray versions(String pkg, Host host) throws IOException {
         String url = API + "?package_name="
                 + URLEncoder.encode(pkg, "UTF-8") + "&hl=en";

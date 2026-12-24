@@ -33,7 +33,7 @@ jobs:
             echo "Stable helper update available. Review helper.patch before applying. No changes were pushed." >> "$GITHUB_STEP_SUMMARY"
             git diff --stat >> "$GITHUB_STEP_SUMMARY"
           else
-            echo "Already up to date with the latest stable helper." >> "$GITHUB_STEP_SUMMARY"
+            echo "No stable helper changes proposed." >> "$GITHUB_STEP_SUMMARY"
           fi
       - name: Upload review patch
         if: steps.review.outputs.changed == 'true'

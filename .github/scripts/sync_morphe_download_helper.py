@@ -49,6 +49,17 @@ def main():
     data = json.loads(get(f"{api}/commits/refs/tags/{tag}"))
     print(f"Checking stable release {tag}")
     commit = data["sha"]
+    # A manually tested release candidate may be ahead of the stable channel.
+    if META.exists():
+        current = json.loads(META.read_text(encoding="utf-8"))["commit"]
+        if current != commit:
+            comparison = json.loads(get(f"{api}/compare/{current}...{commit}"))
+            if comparison["status"] == "behind":
+                print(f"Skipping older stable release {tag} to avoid a downgrade")
+                if os.environ.get("GITHUB_STEP_SUMMARY"):
+                    with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as summary:
+                        print(f"Stable {tag} is older than the bundled helper. Skipped.", file=summary)
+                return
     changed = []
     with TemporaryDirectory(prefix="morphe-helper-sync-") as directory:
         stage = Path(directory)
@@ -81,7 +92,7 @@ def main():
                 target.write_text(code, encoding="utf-8")
                 changed.append(name)
     META.parent.mkdir(parents=True, exist_ok=True)
-    manifest = {"upstream": f"{OWNER}/{REPO}", "commit": commit,
+    manifest = {"upstream": f"{OWNER}/{REPO}", "commit": commit, "release": release["tag_name"],
                 "files": list(SOURCES), "license": "MIT"}
     META.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
     print(f"Upstream commit: {commit}; updated: {', '.join(changed) or '(none)'}")

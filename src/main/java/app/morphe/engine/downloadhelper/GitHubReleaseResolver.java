@@ -1,4 +1,5 @@
-// MIT upstream: https://github.com/GeneralZyonix/morphe-download-helper/blob/26d04d22b7e9c2ced74d0c5b2a85a4dc7a08f4ae/app/src/main/java/be/alterra/morphehelper/GitHubReleaseResolver.java
+// MIT licensed upstream source: https://github.com/GeneralZyonix/morphe-download-helper/blob/main/app/src/main/java/be/alterra/morphehelper/GitHubReleaseResolver.java
+// Adapted for JVM/Desktop (package, Android utility adapters).
 package app.morphe.engine.downloadhelper;
 
 import org.json.JSONArray;

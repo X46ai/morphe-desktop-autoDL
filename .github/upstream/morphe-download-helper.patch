@@ -59,8 +59,8 @@
      private static String rowDpi(String row) {
 --- a/src/main/java/app/morphe/engine/downloadhelper/ApkPureAssets.java
 +++ b/src/main/java/app/morphe/engine/downloadhelper/ApkPureAssets.java
-@@ -85,6 +85,25 @@
-         return splitRequested ? null : splitFallback;
+@@ -202,6 +202,28 @@
+         return value == null ? "" : value.trim().toLowerCase(Locale.US);
      }
 
 +    static java.util.List<HelperFacade.Candidate> candidates(
@@ -75,9 +75,12 @@
 +            if (!matches(name, code, version, codes)) continue;
 +            JSONObject asset = item.optJSONObject("asset");
 +            if (asset == null || asset.optString("url").isBlank()) continue;
++            // Keep every matching build for the user's desktop architecture order.
++            String nativeCode = parseNativeCode(item);
++            String hint = nativeCode.isEmpty() ? HelperFacade.abiHint(item, asset) : nativeCode;
 +            results.add(new HelperFacade.Candidate(asset.optString("url"),
 +                    asset.optString("type", "apk").toLowerCase(java.util.Locale.ROOT),
-+                    "https://apkpure.com/", code, HelperFacade.abiHint(item, asset), null, name));
++                    "https://apkpure.com/", code, hint, null, name));
 +        }
 +        return results;
 +    }
@@ -87,18 +90,27 @@
          if (requestedCodes != null && requestedCodes.length > 0
 --- a/src/main/java/app/morphe/engine/downloadhelper/ApkPureSource.java
 +++ b/src/main/java/app/morphe/engine/downloadhelper/ApkPureSource.java
-@@ -42,6 +42,30 @@
-                                             long[] versionCodes,
-                                             String fileType, Host host)
+@@ -43,6 +43,41 @@
+                                             String fileType, String[] deviceAbis,
+                                             Host host)
              throws IOException {
 +        JSONArray list = versions(pkg, host);
 +        boolean splitRequested = host.isSplitType(fileType);
-+        ApkPureAssets.Asset best = ApkPureAssets.pick(
-+                list, version, versionCodes, splitRequested);
++        ApkPureAssets.Selection selection = ApkPureAssets.select(
++                list, version, versionCodes, splitRequested, deviceAbis);
++        ApkPureAssets.Asset best = selection.asset;
 +        if (best == null) {
-+            throw new IOException(splitRequested
-+                    ? "No split archive found for this version on APKPure"
-+                    : "Requested version not found on APKPure");
++            if (!selection.sawMatchingVersion) {
++                throw new IOException(splitRequested
++                        ? "No split archive found for this version on APKPure"
++                        : "Requested version not found on APKPure");
++            }
++            if (splitRequested && !selection.sawSplitAsset) {
++                throw new IOException(
++                        "No split archive found for this version on APKPure");
++            }
++            throw new IOException(
++                    "No compatible ABI build found on APKPure for this version");
 +        }
 +        if (best.split() && !host.allowSplitArchive() && !splitRequested) {
 +            throw new IOException(
@@ -111,24 +123,35 @@
 +
 +        HelperLog.info("APKPure API asset: " + best.versionName
 +                + " code=" + best.versionCode
-+                + " type=" + best.type + " size=" + best.size);
++                + " type=" + best.type + " size=" + best.size
++                + (best.nativeCode.isEmpty() ? "" : " native=" + best.nativeCode));
 +        return best;
 +    }
++
 +    static JSONArray versions(String pkg, Host host) throws IOException {
          String url = API + "?package_name="
                  + URLEncoder.encode(pkg, "UTF-8") + "&hl=en";
          Request request = new Request.Builder()
-@@ -77,26 +101,6 @@
+@@ -78,36 +113,6 @@
              throw new IOException("APKPure API returned no versions");
          }
 
 -        boolean splitRequested = host.isSplitType(fileType);
--        ApkPureAssets.Asset best = ApkPureAssets.pick(
--                list, version, versionCodes, splitRequested);
+-        ApkPureAssets.Selection selection = ApkPureAssets.select(
+-                list, version, versionCodes, splitRequested, deviceAbis);
+-        ApkPureAssets.Asset best = selection.asset;
 -        if (best == null) {
--            throw new IOException(splitRequested
--                    ? "No split archive found for this version on APKPure"
--                    : "Requested version not found on APKPure");
+-            if (!selection.sawMatchingVersion) {
+-                throw new IOException(splitRequested
+-                        ? "No split archive found for this version on APKPure"
+-                        : "Requested version not found on APKPure");
+-            }
+-            if (splitRequested && !selection.sawSplitAsset) {
+-                throw new IOException(
+-                        "No split archive found for this version on APKPure");
+-            }
+-            throw new IOException(
+-                    "No compatible ABI build found on APKPure for this version");
 -        }
 -        if (best.split() && !host.allowSplitArchive() && !splitRequested) {
 -            throw new IOException(
@@ -141,7 +164,8 @@
 -
 -        HelperLog.info("APKPure API asset: " + best.versionName
 -                + " code=" + best.versionCode
--                + " type=" + best.type + " size=" + best.size);
+-                + " type=" + best.type + " size=" + best.size
+-                + (best.nativeCode.isEmpty() ? "" : " native=" + best.nativeCode));
 -        return best;
 +        return list;
      }
