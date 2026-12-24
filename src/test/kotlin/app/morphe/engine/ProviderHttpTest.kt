@@ -54,12 +54,43 @@ class ProviderHttpTest {
             assertSame(full, UptodownGuard(setOf(42)).probe({
                 calls.add(it)
                 if (it) partial else full
-            }, {}))
+            }, {}, knownCode = 42))
             assertEquals(listOf(true, false), calls)
             assertTrue(partial.closed)
         }
         val invalid = Response(206, mapOf("Content-Range" to "bytes 99-101/888"))
         assertFailsWith<IOException> { UptodownGuard(setOf(42)).probe({ invalid }, {}) }
         assertTrue(invalid.closed)
+    }
+
+    @Test fun onlyMatchingBuildStartsFullTransfer() {
+        val guard = UptodownGuard(setOf(42))
+        val full = mutableListOf<Int>()
+        val checked = mutableListOf<Int>()
+        for (i in 1..48) {
+            guard.start("file-$i")
+            try {
+                guard.probe({ range ->
+                    if (range) {
+                        checked += i
+                        Response(206, mapOf("Content-Range" to "bytes 0-2/888"))
+                    } else {
+                        full += i
+                        Response(200)
+                    }
+                }, {}, knownCode = i.toLong())
+                break
+            } catch (_: IOException) {}
+        }
+        assertEquals((1..42).toList(), checked)
+        assertEquals(listOf(42), full)
+    }
+
+    @Test fun unknownPrefixDoesNotStartUnverifiedTransfer() {
+        val response = Response(206, mapOf("Content-Range" to "bytes 0-2/888"))
+        assertFailsWith<IOException> {
+            UptodownGuard(setOf(42)).probe({ range -> assertTrue(range); response }, {})
+        }
+        assertTrue(response.closed)
     }
 }

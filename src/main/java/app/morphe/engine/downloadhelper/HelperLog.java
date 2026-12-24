@@ -13,10 +13,10 @@ public final class HelperLog {
     }
 
     static void info(String message) {
-        java.util.logging.Logger.getLogger("app.morphe.downloadhelper").info(redact(message));
+        java.util.logging.Logger.getLogger("app.morphe.downloadhelper").info(message);
     }
     static void error(String message, Throwable failure) {
         java.util.logging.Logger.getLogger("app.morphe.downloadhelper").warning(
-                redact(message + ": " + failure.getMessage()));
+                message + ": " + failure.getMessage());
     }
 }

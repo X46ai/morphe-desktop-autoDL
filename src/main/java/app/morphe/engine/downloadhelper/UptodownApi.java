@@ -199,7 +199,7 @@ final class UptodownApi {
                 : "Requested version " + requested + " not found on Uptodown");
     }
 
-    static java.util.List<HelperFacade.Candidate> candidates(
+    static java.util.List<HelperFacade.UptodownFile> candidates(
             String pkg, String version, long[] codes, Runnable checkActive) throws IOException {
         checkActive.run();
         App app = resolve(pkg);
@@ -236,25 +236,21 @@ final class UptodownApi {
             if (version.isEmpty() && foundVersion) break;
         }
 
-        // Resolve signed links only after selection, never for the entire version history.
-        java.util.List<HelperFacade.Candidate> results = new java.util.ArrayList<>();
-        IOException failure = null;
+        // A signed URL is requested only when the desktop scan reaches that row.
+        String selectedVersion = requested;
+        var results = new java.util.ArrayList<HelperFacade.UptodownFile>();
         for (JSONObject item : selectFiles(rows, codes)) {
-            checkActive.run();
-            try {
+            results.add(() -> {
+                checkActive.run();
                 Download download = resolveDownload(app, item.getLong("fileID"));
-                long code = buildCode(item);
-                if (code <= 0) code = buildCode(download.metadata);
-                if (code > 0 && codes.length > 0 && !containsCode(codes, code)) continue;
-                results.add(new HelperFacade.Candidate(download.url,
+                long code = buildCode(download.metadata);
+                if (code <= 0) code = buildCode(item);
+                if (code > 0 && codes.length > 0 && !containsCode(codes, code)) return null;
+                return new HelperFacade.Candidate(download.url,
                         normalizeKind(item.optString("kindFile", "apk")), null, code,
-                        HelperFacade.abiHint(item, download.metadata), download.sha256, requested));
-            } catch (IOException error) {
-                if (error.getMessage() != null && error.getMessage().contains("HTTP 429")) throw error;
-                failure = error;
-            }
+                        HelperFacade.abiHint(item, download.metadata), download.sha256, selectedVersion);
+            });
         }
-        if (results.isEmpty() && failure != null) throw failure;
         return results;
     }
 
@@ -267,21 +263,24 @@ final class UptodownApi {
         return false;
     }
 
-    /** Like the Android helper, try one file per archive type. Prefer explicit matches. */
+    /** Exact builds first, then all rows needing a manifest check. */
     static java.util.List<JSONObject> selectFiles(java.util.List<JSONObject> rows, long[] codes) {
-        var exact = new java.util.LinkedHashMap<String, JSONObject>();
-        var unknown = new java.util.LinkedHashMap<String, JSONObject>();
+        var exact = new java.util.ArrayList<JSONObject>();
+        var unknown = new java.util.ArrayList<JSONObject>();
+        var kinds = new java.util.HashSet<String>();
         for (JSONObject item : rows) {
-            String type = normalizeKind(item.optString("kindFile", "apk"));
-            if (type.isEmpty()) type = "apk";
             long code = buildCode(item);
-            if (codes.length == 0 || code <= 0) {
-                unknown.putIfAbsent(type, item);
+            if (codes.length == 0) {
+                // Without a requested code a manifest scan cannot disambiguate builds.
+                if (kinds.add(normalizeKind(item.optString("kindFile", "apk")))) exact.add(item);
+            } else if (code <= 0) {
+                unknown.add(item);
             } else if (containsCode(codes, code)) {
-                exact.putIfAbsent(type, item);
+                exact.add(item);
             }
         }
-        return new java.util.ArrayList<>((exact.isEmpty() ? unknown : exact).values());
+        exact.addAll(unknown);
+        return exact;
     }
 
     /**

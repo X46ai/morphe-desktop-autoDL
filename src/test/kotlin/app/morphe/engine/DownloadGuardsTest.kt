@@ -26,13 +26,16 @@ class DownloadGuardsTest {
         assertTrue(PurePages.downloads(html, "other.pkg", emptySet()).isEmpty())
     }
 
-    @Test fun uptodownDeduplicatesHashesAndBoundsProbes() {
+    @Test fun uptodownDeduplicatesHashesAndOnlyLimitsNonRangeRequests() {
         val guard = UptodownGuard(setOf(42))
         guard.start("abc")
         assertFailsWith<IOException> { guard.start("ABC") }
         guard.defer("abc")
         guard.start("abc")
+        repeat(48) { guard.start(null) }
+        guard.noRange()
         guard.start(null)
+        guard.noRange()
         assertFailsWith<IOException> { guard.start(null) }
     }
 }

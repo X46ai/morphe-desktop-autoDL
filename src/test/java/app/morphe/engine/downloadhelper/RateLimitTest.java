@@ -13,7 +13,7 @@ class RateLimitTest {
         assertFalse(GitHubRateLimitException.detected(404, "0", null, "not found"));
     }
 
-    @Test void logsExcludeSignedPathsAndTokens() {
+    @Test void uiMessagesExcludeSignedPathsAndTokens() {
         assertEquals("GET dw.uptodown.com", HelperLog.redact("GET https://dw.uptodown.com/dwn/token?key=abc"));
         assertEquals("Key: /download/", HelperLog.redact("Key: /download/?key=abc"));
     }

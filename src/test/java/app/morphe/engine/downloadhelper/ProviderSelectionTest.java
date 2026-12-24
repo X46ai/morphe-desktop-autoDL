@@ -43,15 +43,16 @@ class ProviderSelectionTest {
                 c.type.equals("apkm") && c.architecture.equals("arm64-v8a")));
     }
 
-    @Test void uptodownLimitsUnknownRowsBeforeResolvingSignedUrls() {
+    @Test void uptodownChecksAllUnknownRowsAfterExactBuilds() {
         var rows = new ArrayList<JSONObject>();
         for (int i = 1; i <= 48; i++) rows.add(new JSONObject().put("fileID", i).put("kindFile", "apk"));
         long[] wanted = {BUILD};
-        assertEquals(List.of(rows.get(0)), UptodownApi.selectFiles(rows, wanted));
+        assertEquals(rows, UptodownApi.selectFiles(rows, wanted));
         rows.get(2).put("kindFile", "xapk");
-        assertEquals(List.of(rows.get(0), rows.get(2)), UptodownApi.selectFiles(rows, wanted));
+        assertEquals(List.of(rows.get(0), rows.get(2)), UptodownApi.selectFiles(rows, new long[0]));
         rows.get(47).put("version_code", BUILD);
-        assertEquals(List.of(rows.get(47)), UptodownApi.selectFiles(rows, wanted));
+        assertEquals(rows.get(47), UptodownApi.selectFiles(rows, wanted).get(0));
+        assertEquals(48, UptodownApi.selectFiles(rows, wanted).size());
     }
 
     @Test void uptodownRejectsKnownWrongBuilds() {

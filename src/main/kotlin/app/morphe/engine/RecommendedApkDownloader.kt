@@ -77,11 +77,12 @@ object RecommendedApkDownloader {
         onProgress: (Long, Long?) -> Unit,
         onSource: (String, DownloadSourceState) -> Unit,
         onVersion: (String?, Boolean) -> Unit,
+        onBuildCheck: (Int, Int) -> Unit = { _, _ -> },
     ): File = tryTargets(app.updateTargets(channel)) { target ->
         onVersion(target.version, target.prerelease)
         download(app, target.version, target.url, allowPrereleaseFallback = false,
             prereleaseOnly = target.version == null && target.prerelease,
-            patchSourceHeaders = headers, onProgress = onProgress, onSource = onSource)
+            patchSourceHeaders = headers, onProgress = onProgress, onSource = onSource, onBuildCheck = onBuildCheck)
     }
 
     suspend fun download(
@@ -93,6 +94,7 @@ object RecommendedApkDownloader {
         patchSourceHeaders: PatchSourceHeaders? = null,
         onProgress: (downloaded: Long, total: Long?) -> Unit = { _, _ -> },
         onStatus: (String) -> Unit = {},
+        onBuildCheck: (Int, Int) -> Unit = { _, _ -> },
         onSource: (String, DownloadSourceState) -> Unit = { _, _ -> },
     ): File = downloadLock.withLock { withContext(Dispatchers.IO) {
         val options = EngineConfigRepository.shared.loadConfig().autoMorphe
@@ -130,7 +132,7 @@ object RecommendedApkDownloader {
         var activeSource = "Morphe original link"
         fun status(message: String) {
             val safe = HelperLog.redact(message)
-            Logger.info("AutoMorphe [$activeSource] $safe")
+            Logger.info("AutoMorphe [$activeSource] $message")
             onStatus("$activeSource: $safe")
         }
         fun host(url: String) = URI(url).host.orEmpty().lowercase().removePrefix("www.")
@@ -226,7 +228,7 @@ object RecommendedApkDownloader {
             if (isApkCube(url)) throw IOException("APKCube skipped by policy")
             checkProvider(url)
             if (providerKey(url) in blockedHosts) throw IOException("Provider unavailable for this request")
-            Logger.info("AutoMorphe [$activeSource] GET host=${host(url)}")
+            Logger.info("AutoMorphe [$activeSource] GET $url; referer=$referer")
             val uri = URI(url)
             if (!uri.scheme.equals("https", ignoreCase = true) || uri.host.isNullOrBlank()) {
                 throw IOException("Only HTTPS download URLs are accepted")
@@ -299,7 +301,7 @@ object RecommendedApkDownloader {
             metadataCache[url]?.let { return it }
             val http = connection(url, referer)
             try {
-                Logger.info("AutoMorphe [$activeSource] HTTP ${http.responseCode} host=${http.url.host}; type=${http.contentType}")
+                Logger.info("AutoMorphe [$activeSource] HTTP ${http.responseCode} ${http.url}; type=${http.contentType}")
                 handleStatus(http, url)
                 if (!http.url.protocol.equals("https", ignoreCase = true)) {
                     throw IOException("Insecure HTTP redirect")
@@ -321,6 +323,7 @@ object RecommendedApkDownloader {
             referer: String? = null,
             followLanding: Boolean = false,
             sha256: String? = null,
+            knownCode: Long = -1,
             limit: DownloadAbi,
             useResponseHints: Boolean,
             expectedVersion: String? = requestedVersion,
@@ -330,12 +333,12 @@ object RecommendedApkDownloader {
             if (isUptodown) uptodownGuard.start(sha256)
             val suffix = type.lowercase().takeIf { it in setOf("apk", "xapk", "apkm", "apks") }
                 ?: "apk"
-            val http = if (isUptodown && wantedCodes.isNotEmpty() && type.equals("apk", true)) {
-                uptodownGuard.probe({ range -> connection(url, referer, range) }, ::status)
+            val http = if (isUptodown && wantedCodes.isNotEmpty()) {
+                uptodownGuard.probe({ range -> connection(url, referer, range) }, ::status, knownCode)
             } else connection(url, referer)
             val staging = File.createTempFile("morphe-helper-", ".$suffix", destination)
             try {
-                Logger.info("AutoMorphe [$activeSource] HTTP ${http.responseCode} host=${http.url.host}; type=${http.contentType}")
+                Logger.info("AutoMorphe [$activeSource] HTTP ${http.responseCode} ${http.url}; type=${http.contentType}")
                 handleStatus(http, url)
                 if (!http.url.protocol.equals("https", ignoreCase = true)) {
                     throw IOException("Insecure HTTP redirect")
@@ -378,7 +381,7 @@ object RecommendedApkDownloader {
                     if (isUptodown && wantedCodes.isNotEmpty()) {
                         val limitBytes = 1024 * 1024
                         input.mark(limitBytes + 1)
-                        uptodownGuard.checkPrefix(input.readNBytes(limitBytes))
+                        uptodownGuard.checkPrefix(input.readNBytes(limitBytes), knownCode)
                         job?.ensureActive()
                         input.reset()
                     }
@@ -465,7 +468,7 @@ object RecommendedApkDownloader {
             return Candidate(asset.url, abi, asset.buildCode == preferredCode, activeSource) { limit ->
                 val useResponseHints = abi == DownloadAbi.UNKNOWN
                 transfer?.invoke(limit, useResponseHints)
-                    ?: downloadCandidate(asset.url, asset.type, asset.referer, sha256 = asset.sha256,
+                    ?: downloadCandidate(asset.url, asset.type, asset.referer, sha256 = asset.sha256, knownCode = asset.buildCode,
                         limit = limit, useResponseHints = useResponseHints, expectedVersion = expectedVersion)
             }
         }
@@ -486,6 +489,8 @@ object RecommendedApkDownloader {
                 if (sourceStates[activeSource] == DownloadSourceState.DOWNLOADING) {
                     sourceState(activeSource, DownloadSourceState.SEARCHING)
                 }
+                if (activeSource == "Uptodown" && (error.message?.contains("HTTP 429") == true ||
+                        error.message?.contains("HTTP 401") == true)) uptodownGuard.stop()
                 val reason = error.message?.let(HelperLog::redact)?.take(180) ?: "unavailable"
                 status("Candidate rejected ($key): $reason")
                 failures += "$activeSource: $reason"
@@ -536,7 +541,29 @@ object RecommendedApkDownloader {
         }
 
         val pure by attemptSource { HelperFacade.apkPure(pkg, providerVersion, codes) }
-        val uptodown by attemptSource { HelperFacade.uptodown(pkg, providerVersion, codes) { job?.ensureActive() } }
+        var uptodownScanned = false
+        fun downloadUptodown(): File? {
+            if (uptodownScanned) return null
+            uptodownScanned = true
+            val files = HelperFacade.uptodown(pkg, providerVersion, codes) { job?.ensureActive() }
+            try {
+                for ((index, file) in files.withIndex()) {
+                    job?.ensureActive()
+                    if (uptodownGuard.stopped) {
+                        status("Uptodown scan stopped after $index candidates (server limit or no Range support)")
+                        break
+                    }
+                    val label = "Checking build ${index + 1}/${files.size}"
+                    status(label)
+                    onBuildCheck(index + 1, files.size)
+                    val asset = tryCandidate(label) { file.resolve() } ?: continue
+                    chooseAssets(listOf(asset))?.let { return it }
+                }
+                return null
+            } finally {
+                onBuildCheck(0, 0)
+            }
+        }
         val fdroid by attemptSource { HelperFacade.fdroid(pkg, providerVersion, codes, fetcher) }
         fun fdroidStable(): List<HelperFacade.Candidate> = fdroid.getOrThrow().filter {
             requestedVersion != null || ReleaseVersion.isStable(it.version)
@@ -694,7 +721,7 @@ object RecommendedApkDownloader {
                 })
                 matchesHost("apkpure.com") || matchesHost("apkpure.net") || matchesHost("winudf.com") ->
                     ({ chooseAssets(pure.getOrThrow()) })
-                matchesHost("uptodown.com") -> ({ chooseAssets(uptodown.getOrThrow()) })
+                matchesHost("uptodown.com") -> ({ downloadUptodown() })
                 matchesHost("github.com") -> ({
                     val path = URI(resolved).path.trim('/').split('/')
                     val repo = path.take(2).joinToString("/")
@@ -831,7 +858,7 @@ object RecommendedApkDownloader {
                     HelperFacade.apkMirror(pkg, app.displayName, providerVersion, codes, sdk, fetcher, null)
                         .map(::mirrorCandidate))
             },
-            Source("Uptodown") { chooseAssets(uptodown.getOrThrow()) },
+            Source("Uptodown") { downloadUptodown() },
             Source("F-Droid") { chooseAssets(fdroidStable()) },
             Source("Aptoide") { downloadAptoide() },
             Source("APKPure") {

@@ -187,11 +187,14 @@ internal class ApkDownloader(
                         current.total = total
                     }
                 }
+                val check: (Int, Int) -> Unit = { index, count ->
+                    scope.launch { current.checking(index, count) }
+                }
                 val apk = if (channel == null) {
                     RecommendedApkDownloader.download(app, version, url, patchSourceHeaders = headers(app.packageName),
                         onSource = source, onProgress = progress)
                 } else {
-                    RecommendedApkDownloader.update(app, channel, headers(app.packageName), progress, source, current::beginVersion)
+                    RecommendedApkDownloader.update(app, channel, headers(app.packageName), progress, source, current::beginVersion, check)
                 }
                 if (status === current) {
                     status = null

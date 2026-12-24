@@ -174,6 +174,7 @@ fun BatchPatcherScreen() {
                     downloading = status
                     coordinator.downloadAndAttach(item, isSimpleMode,
                         onVersion = status::beginVersion,
+                        onBuildCheck = { index, count -> scope.launch { status.checking(index, count) } },
                         onProgress = { received, total -> scope.launch {
                             status.received = received
                             status.total = total

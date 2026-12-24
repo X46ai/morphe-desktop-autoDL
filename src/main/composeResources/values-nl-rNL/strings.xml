@@ -1455,6 +1455,7 @@
     <string name="home_apk_info_download_source">Bron</string>
     <string name="home_apk_info_local_source">Lokaal</string>
     <string name="home_apk_info_search_sources">Zoeken</string>
+    <string name="am_check_build">Build %1$d/%2$d controleren</string>
     <string name="am_open_mirror">APKMirror openen in browser</string>
     <string name="home_apk_info_download_failed">Download mislukt</string>
     <string name="cli_info">CLI-commando voor</string>

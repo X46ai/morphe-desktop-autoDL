@@ -30,6 +30,13 @@ internal class ApkDownloadStatus(val app: SupportedApp, version: String?) {
     var sources by mutableStateOf<Map<String, DownloadSourceState>>(emptyMap())
     var received by mutableStateOf<Long?>(null)
     var total by mutableStateOf<Long?>(null)
+    var buildCheck by mutableStateOf<Pair<Int, Int>?>(null)
+
+    fun checking(index: Int, count: Int) {
+        buildCheck = if (index > 0) index to count else null
+        if (index > 0) received = null
+    }
+
     var mirrorPage by mutableStateOf<String?>(null)
     var failed by mutableStateOf(false)
 
@@ -44,7 +51,9 @@ internal class ApkDownloadStatus(val app: SupportedApp, version: String?) {
 
 @Composable
 internal fun downloadSize(status: ApkDownloadStatus): String {
-    val received = status.received ?: return "—"
+    val received = status.received ?: return status.buildCheck?.let { (index, count) ->
+        stringResource(Res.string.am_check_build, index, count)
+    } ?: "—"
     val formatter = NumberFormat.getNumberInstance(currentLocale()).apply { maximumFractionDigits = 1 }
     fun mb(bytes: Long) = formatter.format(bytes / 1048576.0)
     return status.total?.let { "${mb(received)} / ${mb(it)} MB" } ?: "${mb(received)} MB"

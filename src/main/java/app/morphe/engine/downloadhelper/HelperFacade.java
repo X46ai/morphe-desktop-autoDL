@@ -228,7 +228,12 @@ public final class HelperFacade {
             };
     }
 
-    public static List<Candidate> uptodown(String pkg, String version, long[] codes,
+    @FunctionalInterface
+    public interface UptodownFile {
+        Candidate resolve() throws IOException;
+    }
+
+    public static List<UptodownFile> uptodown(String pkg, String version, long[] codes,
                                             Runnable checkActive) throws IOException {
         return UptodownApi.candidates(pkg, normalize(version), codes, checkActive);
     }
