@@ -194,6 +194,9 @@ object RecommendedApkDownloader {
         }
         requestedVersion?.let { cachedVersion(it) }?.let { return@withContext selected(it) }
 
+        val uptodownGuard = UptodownGuard(wantedCodes)
+        var mirrorPage: String? = null
+        var pureLanding: Pair<String, String>? = null
         val blockedHosts = mutableSetOf<String>()
         fun providerKey(url: String): String = host(url).let { if (it == "apkmirror.com" || it.endsWith(".apkmirror.com")) "apkmirror.com" else it }
         fun checkProvider(url: String) {
@@ -201,10 +204,24 @@ object RecommendedApkDownloader {
             val provider = ApkProvider.forHost(host(url)) ?: return
             if (provider.name in options.disabledProviders) throw IOException("Provider disabled: ${provider.title}")
         }
+        fun handleStatus(http: HttpURLConnection, url: String) {
+            val code = http.responseCode
+            val final = http.url.toString()
+            if (code == 403 && providerKey(final) == "apkmirror.com") {
+                mirrorPage = mirrorBrowserPage(final) ?: mirrorBrowserPage(url) ?: mirrorPage
+                blockedHosts.add("apkmirror.com")
+                throw IOException("APKMirror denied access (HTTP 403). Open the release in your browser.")
+            }
+            if (code == 429) {
+                blockedHosts.add(providerKey(url))
+                blockedHosts.add(providerKey(final))
+            }
+            if (code !in 200..299) throw IOException("HTTP $code")
+        }
         fun connection(url: String, referer: String? = null): HttpURLConnection {
             if (isApkCube(url)) throw IOException("APKCube skipped by policy")
             checkProvider(url)
-            if (providerKey(url) in blockedHosts) throw IOException("Provider rate limited (HTTP 429); skipping further requests")
+            if (providerKey(url) in blockedHosts) throw IOException("Provider unavailable for this request")
             Logger.info("AutoMorphe [$activeSource] GET $url; referer=$referer")
             val uri = URI(url)
             if (!uri.scheme.equals("https", ignoreCase = true) || uri.host.isNullOrBlank()) {
@@ -223,7 +240,8 @@ object RecommendedApkDownloader {
                         setRequestProperty(DownloadUrlResolver.PATCH_SOURCE_VERSION_HEADER, it.versions)
                     }
                 }
-                setRequestProperty("Accept", "*/*")
+                setRequestProperty("Accept", if (providerKey(url) == "apkmirror.com")
+                    "text/html,application/xhtml+xml,application/octet-stream;q=0.9,*/*;q=0.8" else "*/*")
             }
         }
 
@@ -251,10 +269,7 @@ object RecommendedApkDownloader {
             val http = connection(url, referer)
             try {
                 Logger.info("AutoMorphe [$activeSource] HTTP ${http.responseCode} ${http.url}; type=${http.contentType}")
-                if (http.responseCode == 429) { blockedHosts.add(providerKey(url)); blockedHosts.add(providerKey(http.url.toString())) }
-                if (http.responseCode !in 200..299) {
-                    throw IOException("HTTP ${http.responseCode}")
-                }
+                handleStatus(http, url)
                 if (!http.url.protocol.equals("https", ignoreCase = true)) {
                     throw IOException("Insecure HTTP redirect")
                 }
@@ -286,16 +301,18 @@ object RecommendedApkDownloader {
             val staging = File.createTempFile("morphe-helper-", ".$suffix", destination)
             try {
                 Logger.info("AutoMorphe [$activeSource] HTTP ${http.responseCode} ${http.url}; type=${http.contentType}")
-                if (http.responseCode == 429) { blockedHosts.add(providerKey(url)); blockedHosts.add(providerKey(http.url.toString())) }
-                if (http.responseCode !in 200..299) {
-                    throw IOException("HTTP ${http.responseCode}")
-                }
+                handleStatus(http, url)
                 if (!http.url.protocol.equals("https", ignoreCase = true)) {
                     throw IOException("Insecure HTTP redirect")
                 }
                 val mime = http.contentType.orEmpty().lowercase()
                 if (listOf("text/html", "application/json", "text/plain", "text/xml",
                         "application/xml").any(mime::contains)) {
+                    if (http.url.host == "apkpure.com" && http.url.path.endsWith("/$pkg/versions") &&
+                        requestedVersion != null && host(url) == "d.apkpure.com") {
+                        if (pureLanding == null) pureLanding = http.url.toString() to readMetadata(http)
+                        throw IOException("APKPure redirected to its version list")
+                    }
                     if (followLanding) throw LandingPage(http.url.toString(), readMetadata(http))
                     throw IOException("Provider returned a webpage/API response, not an APK")
                 }
@@ -316,12 +333,21 @@ object RecommendedApkDownloader {
                 if (!selection.startPayload(finalUrl)) throw IOException("Download URL already attempted")
                 val total = http.contentLengthLong.takeIf { it > 0 }
                 if (total != null && total > MAX_APK_BYTES) throw IOException("APK exceeds 1 GB")
+                val isUptodown = activeSource == "Uptodown"
+                if (isUptodown) uptodownGuard.start(sha256)
                 sourceState(activeSource, DownloadSourceState.DOWNLOADING)
                 status("Downloading from ${http.url.host}: ${http.url}")
                 var bytes = 0L
                 var lastProgress = 0L
                 onProgress(0, total)
-                http.inputStream.use { input ->
+                http.inputStream.buffered().use { input ->
+                    if (isUptodown && wantedCodes.isNotEmpty()) {
+                        val limitBytes = 1024 * 1024
+                        input.mark(limitBytes + 1)
+                        uptodownGuard.checkPrefix(input.readNBytes(limitBytes))
+                        job?.ensureActive()
+                        input.reset()
+                    }
                     staging.outputStream().buffered().use { output ->
                         val buffer = ByteArray(64 * 1024)
                         while (true) {
@@ -597,6 +623,7 @@ object RecommendedApkDownloader {
             if (isApkCube(resolved)) throw IOException("APKCube skipped by policy")
             val pending = ArrayDeque<Triple<String, String?, String?>>()
             status("Original URL: $url -> $resolved")
+            mirrorPage = mirrorBrowserPage(resolved)
             val provider = host(resolved)
             // A Google search is a discovery hint, not an APK provider.
             if (isGoogleSearch(resolved)) {
@@ -755,7 +782,7 @@ object RecommendedApkDownloader {
             Source("Morphe original link") { downloadOriginal() },
             Source("APKPure") { chooseAssets(pure.getOrThrow()) },
             Source("APKMirror") {
-                if ("apkmirror.com" in blockedHosts) throw IOException("APKMirror rate limited; skipped")
+                if ("apkmirror.com" in blockedHosts) return@Source null
                 if (mirrorReleaseInspected) null else choose(
                     HelperFacade.apkMirror(pkg, app.displayName, providerVersion, codes, sdk, fetcher, null)
                         .map(::mirrorCandidate))
@@ -770,7 +797,18 @@ object RecommendedApkDownloader {
                     listOf("APK", "XAPK").map { type ->
                         asset("https://d.apkpure.com/b/$type/$pkg$query", type.lowercase(), code)
                     }
-                })
+                }) ?: run {
+                    val (page, html) = pureLanding ?: return@Source null
+                    val versionPage = PurePages.versionPage(page, html, pkg, providerVersion) ?: return@Source null
+                    val links = PurePages.downloads(fetchText(versionPage, page), pkg, wantedCodes)
+                    if (links.isEmpty()) throw IOException("APKPure lists $versionLabel without a matching build $wantedCodes")
+                    // A direct link that led to HTML may work from its actual version page.
+                    // startPayload still prevents a second transfer of the same final URL.
+                    choose(links.map { (link, code) ->
+                        candidate(asset(link, if ("/XAPK/" in link) "xapk" else "apk", code, referer = versionPage))
+                            .copy(key = "APKPure version page: $link")
+                    })
+                }
             },
             Source("Official apps registry") { chooseAssets(official()) },
             Source("GitHub Releases") { chooseAssets(github()) },
@@ -819,8 +857,8 @@ object RecommendedApkDownloader {
             }
         }
 
-        throw IOException("No verified build found for $pkg $versionLabel. " +
-            failures.distinct().takeLast(16).joinToString(" | "))
+        throw DownloadFailure("No verified build found for $pkg $versionLabel. " +
+            failures.distinct().takeLast(16).joinToString(" | "), mirrorPage)
     } }
 
     internal fun verifiedCache(

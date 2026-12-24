@@ -1500,6 +1500,7 @@
     <string name="home_apk_info_download_source">Source</string>
     <string name="home_apk_info_local_source">Local</string>
     <string name="home_apk_info_search_sources">Searching</string>
+    <string name="am_open_mirror">Open APKMirror in browser</string>
     <string name="home_apk_info_download_failed">Download failed</string>
     <string name="cli_info">CLI command for</string>
     <string name="cli_usage">Example command. Close the app before saving settings from the terminal. Replace the filename if needed.</string>

@@ -397,6 +397,12 @@ private fun ApkInfoCardContent(
                     download.sources.forEach { (name, state) -> DownloadSourceBadge(name, state) }
                 }
                 if (download.failed) {
+                    download.mirrorPage?.let { url ->
+                        val browser = androidx.compose.ui.platform.LocalUriHandler.current
+                        TextButton(onClick = { browser.openUri(url) }) {
+                            Text(stringResource(Res.string.am_open_mirror))
+                        }
+                    }
                     StatusBar(stringResource(Res.string.home_apk_info_download_failed), null, accents.error)
                 }
             }

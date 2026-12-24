@@ -94,6 +94,16 @@ class DownloadArchiveInspectorTest {
         return DownloadArchiveInspector.inspect(file, file.extension) {}
     }
 
+    @Test
+    fun `Uptodown skips the wrong build from the prefix and limits unidentifiable full downloads`() {
+        val guard = app.morphe.engine.UptodownGuard(setOf(386421780))
+        val mismatch = assertFailsWith<IOException> { guard.checkPrefix(apk()) }
+        kotlin.test.assertTrue(mismatch.message!!.contains("42 rejected early"))
+        repeat(2) { guard.checkPrefix(byteArrayOf(1)) }
+        assertFailsWith<IOException> { guard.checkPrefix(byteArrayOf(1)) }
+        app.morphe.engine.UptodownGuard(setOf(42)).checkPrefix(apk())
+    }
+
     private fun apk(
         abis: Set<String> = emptySet(),
         split: String? = null,

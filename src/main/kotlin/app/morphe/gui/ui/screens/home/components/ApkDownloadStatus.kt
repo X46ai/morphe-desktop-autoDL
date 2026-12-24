@@ -30,6 +30,7 @@ internal class ApkDownloadStatus(val app: SupportedApp, version: String?) {
     var sources by mutableStateOf<Map<String, DownloadSourceState>>(emptyMap())
     var received by mutableStateOf<Long?>(null)
     var total by mutableStateOf<Long?>(null)
+    var mirrorPage by mutableStateOf<String?>(null)
     var failed by mutableStateOf(false)
 
     fun sourceChanged(source: String, state: DownloadSourceState) {

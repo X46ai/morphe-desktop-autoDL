@@ -12,6 +12,7 @@ import app.morphe.gui.ui.screens.home.yourApps
 import app.morphe.gui.ui.screens.home.yourUpdates
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.*
+import app.morphe.engine.DownloadFailure
 import app.morphe.engine.RecommendedApkDownloader
 import app.morphe.engine.config.ApkChannel
 import app.morphe.engine.DownloadSourceState
@@ -201,6 +202,7 @@ internal class ApkDownloader(
                 throw cancelled
             } catch (error: Exception) {
                 Logger.error("AutoMorphe download failed", error)
+                current.mirrorPage = (error as? DownloadFailure)?.mirrorPage
                 current.failed = true
             }
         }
