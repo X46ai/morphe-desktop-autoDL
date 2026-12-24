@@ -24,7 +24,13 @@ internal class UptodownGuard(private val wanted: Set<Int>) {
 
     fun start(hash: String?) {
         if (!hash.isNullOrBlank() && !hashes.add(hash.lowercase())) throw IOException("Duplicate Uptodown file")
-        if (wanted.isNotEmpty() && ++probes > 12) throw IOException("Uptodown probe limit reached")
+        if (++probes > 2) throw IOException("Uptodown probe limit reached")
+    }
+
+    // A lower-ranked candidate was deferred before reading any payload bytes.
+    fun defer(hash: String?) {
+        probes--
+        if (!hash.isNullOrBlank()) hashes.remove(hash.lowercase())
     }
 
     fun checkPrefix(prefix: ByteArray) {

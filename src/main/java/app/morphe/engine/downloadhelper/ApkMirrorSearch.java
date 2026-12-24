@@ -799,13 +799,14 @@ final class ApkMirrorSearch {
         if (versionHtml == null || versionHtml.isEmpty()) {
             return new VariantSet(variants, false, false, Integer.MAX_VALUE);
         }
-        String[] rows = versionHtml.split("<div class=\"table-row");
+        String[] rows = versionHtml.split(
+                "(?i)<div\\b[^>]*?\\sclass\\s*=\\s*[\"'][^\"']*?\\btable-row(?=[\\s\"'])");
         boolean sawVersionCode = false;
         boolean sawCompatible = false;
         int rejectedMinSdk = Integer.MAX_VALUE;
         for (String row : rows) {
             Matcher m = Pattern.compile(
-                    "href=\"([^\"]+-android-apk-download/)\"",
+                    "\\bhref\\s*=\\s*[\"']([^\"']+-android-apk-download/)[\"']",
                     Pattern.CASE_INSENSITIVE | Pattern.DOTALL).matcher(row);
             if (!m.find()) continue;
 
@@ -912,7 +913,7 @@ final class ApkMirrorSearch {
     /** Reads the numeric build number shown in an APKMirror variant row. */
     private static long variantCode(String row) {
         Matcher matcher = Pattern.compile(
-                "class=\"colorLightBlack\">\\s*(\\d+)\\s*</span>",
+                "\\bclass\\s*=\\s*[\"'][^\"']*\\bcolorLightBlack\\b[^\"']*[\"'][^>]*>\\s*(\\d+)\\s*</span>",
                 Pattern.CASE_INSENSITIVE | Pattern.DOTALL).matcher(row);
         if (!matcher.find()) {
             return -1;

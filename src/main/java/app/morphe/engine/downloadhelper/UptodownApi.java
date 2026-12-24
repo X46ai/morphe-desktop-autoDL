@@ -205,11 +205,9 @@ final class UptodownApi {
         App app = resolve(pkg);
         String base = app.slug.endsWith("/")
                 ? app.slug.substring(0, app.slug.length() - 1) : app.slug;
-        java.util.List<HelperFacade.Candidate> results = new java.util.ArrayList<>();
+        java.util.List<JSONObject> rows = new java.util.ArrayList<>();
         java.util.Set<Long> seen = new java.util.HashSet<>();
-        boolean sawVersion = false;
         String requested = version;
-        IOException failure = null;
         for (int page = 1; page <= 50; page++) {
             checkActive.run();
             JSONArray items;
@@ -217,45 +215,73 @@ final class UptodownApi {
                 items = json(browserGet(base + "/apps/" + app.appId
                         + "/versions/" + page)).optJSONArray("data");
             } catch (IOException error) {
-                if (results.isEmpty()) throw error;
+                if (rows.isEmpty()) throw error;
                 break;
             }
             if (items == null || items.length() == 0) break;
+            int before = seen.size();
             boolean foundVersion = false;
             for (int i = 0; i < items.length(); i++) {
                 JSONObject item = items.optJSONObject(i);
                 if (item == null) continue;
-                String release = item.optString("version").trim();
-                if (version.isEmpty() && !ReleaseVersion.isStable(release)) continue;
-                if (!requested.isEmpty() && !requested.equalsIgnoreCase(release)) continue;
-                foundVersion = true;
                 long id = item.optLong("fileID", 0);
                 if (id <= 0 || !seen.add(id)) continue;
-                long code = item.optLong("versionCode", item.optLong("version_code", -1));
-                if (code > 0 && codes.length > 0 &&
-                        java.util.Arrays.stream(codes).noneMatch(wanted -> wanted == code)) continue;
-                checkActive.run();
-                try {
-                    Download download = resolveDownload(app, id);
-                    results.add(new HelperFacade.Candidate(download.url,
-                            normalizeKind(item.optString("kindFile", "apk")), null, code,
-                            HelperFacade.abiHint(item, download.metadata), download.sha256, release));
-                    if (requested.isEmpty()) requested = release;
-                } catch (IOException error) {
-                    if (error.getMessage() != null && error.getMessage().contains("HTTP 429"))
-                        throw error;
-                    failure = error;
-                }
+                String release = item.optString("version").trim();
+                if (requested.isEmpty() && ReleaseVersion.isStable(release)) requested = release;
+                if (requested.isEmpty() || !requested.equalsIgnoreCase(release)) continue;
+                foundVersion = true;
+                rows.add(item);
             }
-            if (sawVersion && !foundVersion) break;
-            if (version.isEmpty() && !results.isEmpty() && items.length() > 0) {
-                JSONObject last = items.optJSONObject(items.length() - 1);
-                if (last != null && !requested.equalsIgnoreCase(last.optString("version").trim())) break;
+            if (seen.size() == before || (!foundVersion && !rows.isEmpty())) break;
+            if (version.isEmpty() && foundVersion) break;
+        }
+
+        // Resolve signed links only after selection, never for the entire version history.
+        java.util.List<HelperFacade.Candidate> results = new java.util.ArrayList<>();
+        IOException failure = null;
+        for (JSONObject item : selectFiles(rows, codes)) {
+            checkActive.run();
+            try {
+                Download download = resolveDownload(app, item.getLong("fileID"));
+                long code = buildCode(item);
+                if (code <= 0) code = buildCode(download.metadata);
+                if (code > 0 && codes.length > 0 && !containsCode(codes, code)) continue;
+                results.add(new HelperFacade.Candidate(download.url,
+                        normalizeKind(item.optString("kindFile", "apk")), null, code,
+                        HelperFacade.abiHint(item, download.metadata), download.sha256, requested));
+            } catch (IOException error) {
+                if (error.getMessage() != null && error.getMessage().contains("HTTP 429")) throw error;
+                failure = error;
             }
-            sawVersion |= foundVersion;
         }
         if (results.isEmpty() && failure != null) throw failure;
         return results;
+    }
+
+    private static long buildCode(JSONObject item) {
+        return item.optLong("versionCode", item.optLong("version_code", -1));
+    }
+
+    private static boolean containsCode(long[] codes, long code) {
+        for (long wanted : codes) if (wanted == code) return true;
+        return false;
+    }
+
+    /** Like the Android helper, try one file per archive type. Prefer explicit matches. */
+    static java.util.List<JSONObject> selectFiles(java.util.List<JSONObject> rows, long[] codes) {
+        var exact = new java.util.LinkedHashMap<String, JSONObject>();
+        var unknown = new java.util.LinkedHashMap<String, JSONObject>();
+        for (JSONObject item : rows) {
+            String type = normalizeKind(item.optString("kindFile", "apk"));
+            if (type.isEmpty()) type = "apk";
+            long code = buildCode(item);
+            if (codes.length == 0 || code <= 0) {
+                unknown.putIfAbsent(type, item);
+            } else if (containsCode(codes, code)) {
+                exact.putIfAbsent(type, item);
+            }
+        }
+        return new java.util.ArrayList<>((exact.isEmpty() ? unknown : exact).values());
     }
 
     /**

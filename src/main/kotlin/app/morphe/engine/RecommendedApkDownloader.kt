@@ -295,6 +295,8 @@ object RecommendedApkDownloader {
             expectedVersion: String? = requestedVersion,
         ): Verified {
             job?.ensureActive()
+            val isUptodown = activeSource == "Uptodown"
+            if (isUptodown) uptodownGuard.start(sha256)
             val suffix = type.lowercase().takeIf { it in setOf("apk", "xapk", "apkm", "apks") }
                 ?: "apk"
             val http = connection(url, referer)
@@ -327,14 +329,13 @@ object RecommendedApkDownloader {
                     }
                     if (hint != DownloadAbi.UNKNOWN && hint != order.first() && limit == DownloadAbi.UNKNOWN) {
                         status("Download metadata indicates ${hint.label}")
+                        if (isUptodown) uptodownGuard.defer(sha256)
                         throw ApkCandidateSelection.Deferred(hint)
                     }
                 }
                 if (!selection.startPayload(finalUrl)) throw IOException("Download URL already attempted")
                 val total = http.contentLengthLong.takeIf { it > 0 }
                 if (total != null && total > MAX_APK_BYTES) throw IOException("APK exceeds 1 GB")
-                val isUptodown = activeSource == "Uptodown"
-                if (isUptodown) uptodownGuard.start(sha256)
                 sourceState(activeSource, DownloadSourceState.DOWNLOADING)
                 status("Downloading from ${http.url.host}: ${http.url}")
                 var bytes = 0L
@@ -669,6 +670,7 @@ object RecommendedApkDownloader {
             if (helper != null) {
                 status("Using Download Helper resolver for $provider")
                 tryCandidate(resolved, helper)?.let { return it }
+                if (matchesHost("uptodown.com") && requestedVersion != null) return null
                 if (originalVariantCovered || providerKey(resolved) in blockedHosts) return null
                 if (matchesHost("apkmirror.com") && !mirrorReleaseInspected &&
                     (resolved.contains("-android-apk-download/") || resolved.contains("/download/?key="))) {
@@ -858,7 +860,11 @@ object RecommendedApkDownloader {
         }
 
         throw DownloadFailure("No verified build found for $pkg $versionLabel. " +
-            failures.distinct().takeLast(16).joinToString(" | "), mirrorPage)
+            failures.distinct().takeLast(16).joinToString(" | "),
+            mirrorPage?.let { page ->
+                val code = preferredCode ?: codes.singleOrNull()
+                if (code == null) page else "$page#:~:text=$code"
+            })
     } }
 
     internal fun verifiedCache(

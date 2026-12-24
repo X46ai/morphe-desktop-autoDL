@@ -30,7 +30,9 @@ class DownloadGuardsTest {
         val guard = UptodownGuard(setOf(42))
         guard.start("abc")
         assertFailsWith<IOException> { guard.start("ABC") }
-        repeat(11) { guard.start(null) }
+        guard.defer("abc")
+        guard.start("abc")
+        guard.start(null)
         assertFailsWith<IOException> { guard.start(null) }
     }
 }
