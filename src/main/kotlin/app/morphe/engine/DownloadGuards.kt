@@ -33,11 +33,11 @@ internal class UptodownGuard(private val wanted: Set<Int>) {
         if (!hash.isNullOrBlank()) hashes.remove(hash.lowercase())
     }
 
-    fun checkPrefix(prefix: ByteArray) {
+    fun checkPrefix(prefix: ByteArray, probeOnly: Boolean = false) {
         if (wanted.isEmpty()) return
         val code = manifestCode(prefix)
         if (code != null && code !in wanted) throw IOException("Uptodown build $code rejected early, expected $wanted")
-        if (code == null && ++unknown > 2) throw IOException("Uptodown full download limit reached for unknown builds")
+        if (!probeOnly && code == null && ++unknown > 2) throw IOException("Uptodown full download limit reached for unknown builds")
     }
 
     // Only reject early. A successful probe never replaces full archive and SHA verification.

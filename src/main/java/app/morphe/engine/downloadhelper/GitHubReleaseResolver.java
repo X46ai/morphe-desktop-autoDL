@@ -14,9 +14,6 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 
 import okhttp3.OkHttpClient;
@@ -72,39 +69,19 @@ final class GitHubReleaseResolver {
             throws IOException {
         checkActive.run();
         Set<String> repos = new LinkedHashSet<>();
-        // Search the package name in READMEs and the app name in repository
-        // names together. Apps distributed only on GitHub often mention the
-        // package in the README, and the repository may have been renamed since
-        // the patch was written (Myspoti -> Orpheon).
-        ExecutorService searchPool = Executors.newFixedThreadPool(2);
-        try {
-            Future<List<String>> packageSearch = null;
-            Future<List<String>> nameSearch = null;
-            if (pkg != null && !pkg.trim().isEmpty()) {
-                packageSearch = searchPool.submit(
-                        () -> searchRepos(pkg + " in:readme"));
-            }
-            if (appName != null && !appName.trim().isEmpty()) {
-                nameSearch = searchPool.submit(
-                        () -> searchRepos(appName + " in:name"));
-            }
-            if (packageSearch != null) {
-                try {
-                    repos.addAll(packageSearch.get());
-                } catch (Exception error) {
-                    HelperLog.error("GitHub package search failed", error);
-                }
-            }
+        // A rate-limited search must stop before the next request is dispatched.
+        List<String> queries = new ArrayList<>();
+        if (pkg != null && !pkg.trim().isEmpty()) queries.add(pkg + " in:readme");
+        if (appName != null && !appName.trim().isEmpty()) queries.add(appName + " in:name");
+        for (String query : queries) {
             checkActive.run();
-            if (nameSearch != null) {
-                try {
-                    repos.addAll(nameSearch.get());
-                } catch (Exception error) {
-                    HelperLog.error("GitHub name search failed", error);
-                }
+            try {
+                repos.addAll(searchRepos(query));
+            } catch (GitHubRateLimitException limit) {
+                throw limit;
+            } catch (IOException error) {
+                HelperLog.error("GitHub search failed", error);
             }
-        } finally {
-            searchPool.shutdownNow();
         }
         checkActive.run();
         if (repos.isEmpty() && appName != null && !appName.trim().isEmpty()) {
@@ -122,6 +99,10 @@ final class GitHubReleaseResolver {
             try {
                 candidates.addAll(findInRepo(repo, version, fileType, abis,
                         "", allowPlainFallback));
+            } catch (GitHubRateLimitException limit) {
+                if (candidates.isEmpty()) throw limit;
+                HelperLog.info(limit.getMessage());
+                break;
             } catch (Exception error) {
                 HelperLog.error("GitHub repo lookup failed: " + repo, error);
             }
@@ -377,6 +358,11 @@ final class GitHubReleaseResolver {
                 try {
                     detail = new JSONObject(body).optString("message", "");
                 } catch (JSONException ignored) {
+                }
+                if (kind == ReleaseRepo.Kind.GITHUB && GitHubRateLimitException.detected(
+                        response.code(), response.header("X-RateLimit-Remaining"),
+                        response.header("Retry-After"), detail)) {
+                    throw new GitHubRateLimitException(response.code(), response.header("X-RateLimit-Reset"));
                 }
                 throw new IOException("Repository API HTTP " + response.code()
                         + (detail.isEmpty() ? "" : ": " + detail));

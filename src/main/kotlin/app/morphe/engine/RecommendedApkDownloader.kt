@@ -25,6 +25,8 @@ import app.morphe.engine.apk.DownloadArchiveInspector.normalizeVersion
 import app.morphe.engine.ApkCandidateSelection.Candidate
 import app.morphe.engine.ApkCandidateSelection.Verified
 import app.morphe.engine.downloadhelper.HelperFacade
+import app.morphe.engine.downloadhelper.HelperLog
+import app.morphe.engine.downloadhelper.GitHubRateLimitException
 import app.morphe.engine.downloadhelper.ReleaseVersion
 import app.morphe.engine.model.SupportedApp
 import app.morphe.engine.util.Logger
@@ -127,8 +129,9 @@ object RecommendedApkDownloader {
 
         var activeSource = "Morphe original link"
         fun status(message: String) {
-            Logger.info("AutoMorphe [$activeSource] $message")
-            onStatus("$activeSource: $message")
+            val safe = HelperLog.redact(message)
+            Logger.info("AutoMorphe [$activeSource] $safe")
+            onStatus("$activeSource: $safe")
         }
         fun host(url: String) = URI(url).host.orEmpty().lowercase().removePrefix("www.")
         fun isApkCube(url: String): Boolean = host(url).let {
@@ -218,11 +221,12 @@ object RecommendedApkDownloader {
             }
             if (code !in 200..299) throw IOException("HTTP $code")
         }
-        fun connection(url: String, referer: String? = null): HttpURLConnection {
+        val mirrorRetry = MirrorRetry()
+        fun openHttp(url: String, referer: String? = null): HttpURLConnection {
             if (isApkCube(url)) throw IOException("APKCube skipped by policy")
             checkProvider(url)
             if (providerKey(url) in blockedHosts) throw IOException("Provider unavailable for this request")
-            Logger.info("AutoMorphe [$activeSource] GET $url; referer=$referer")
+            Logger.info("AutoMorphe [$activeSource] GET host=${host(url)}")
             val uri = URI(url)
             if (!uri.scheme.equals("https", ignoreCase = true) || uri.host.isNullOrBlank()) {
                 throw IOException("Only HTTPS download URLs are accepted")
@@ -240,9 +244,36 @@ object RecommendedApkDownloader {
                         setRequestProperty(DownloadUrlResolver.PATCH_SOURCE_VERSION_HEADER, it.versions)
                     }
                 }
-                setRequestProperty("Accept", if (providerKey(url) == "apkmirror.com")
-                    "text/html,application/xhtml+xml,application/octet-stream;q=0.9,*/*;q=0.8" else "*/*")
+                setRequestProperty("Accept", "*/*")
             }
+        }
+
+        fun connection(url: String, referer: String?, range: Boolean = false): HttpURLConnection {
+            job?.ensureActive()
+            val http = openHttp(url, referer)
+            if (range) {
+                http.setRequestProperty("Range", "bytes=0-${PREFIX_BYTES - 1}")
+                http.setRequestProperty("Accept-Encoding", "identity")
+            }
+            if (providerKey(url) != "apkmirror.com") return http
+            val wait = try {
+                if (http.responseCode != 403 || providerKey(http.url.toString()) != "apkmirror.com") return http
+                mirrorRetry.delayMillis(http) ?: return http
+            } catch (error: Exception) {
+                http.disconnect()
+                throw error
+            }
+            http.disconnect()
+            status("HTTP 403 on ${host(url)}: one retry after ${wait} ms")
+            var remaining = wait
+            while (remaining > 0) {
+                job?.ensureActive()
+                val step = minOf(remaining, 100L)
+                Thread.sleep(step)
+                remaining -= step
+            }
+            job?.ensureActive()
+            return openHttp(url, referer)
         }
 
         fun readMetadata(http: HttpURLConnection): String {
@@ -268,7 +299,7 @@ object RecommendedApkDownloader {
             metadataCache[url]?.let { return it }
             val http = connection(url, referer)
             try {
-                Logger.info("AutoMorphe [$activeSource] HTTP ${http.responseCode} ${http.url}; type=${http.contentType}")
+                Logger.info("AutoMorphe [$activeSource] HTTP ${http.responseCode} host=${http.url.host}; type=${http.contentType}")
                 handleStatus(http, url)
                 if (!http.url.protocol.equals("https", ignoreCase = true)) {
                     throw IOException("Insecure HTTP redirect")
@@ -299,10 +330,12 @@ object RecommendedApkDownloader {
             if (isUptodown) uptodownGuard.start(sha256)
             val suffix = type.lowercase().takeIf { it in setOf("apk", "xapk", "apkm", "apks") }
                 ?: "apk"
-            val http = connection(url, referer)
+            val http = if (isUptodown && wantedCodes.isNotEmpty() && type.equals("apk", true)) {
+                uptodownGuard.probe({ range -> connection(url, referer, range) }, ::status)
+            } else connection(url, referer)
             val staging = File.createTempFile("morphe-helper-", ".$suffix", destination)
             try {
-                Logger.info("AutoMorphe [$activeSource] HTTP ${http.responseCode} ${http.url}; type=${http.contentType}")
+                Logger.info("AutoMorphe [$activeSource] HTTP ${http.responseCode} host=${http.url.host}; type=${http.contentType}")
                 handleStatus(http, url)
                 if (!http.url.protocol.equals("https", ignoreCase = true)) {
                     throw IOException("Insecure HTTP redirect")
@@ -337,7 +370,7 @@ object RecommendedApkDownloader {
                 val total = http.contentLengthLong.takeIf { it > 0 }
                 if (total != null && total > MAX_APK_BYTES) throw IOException("APK exceeds 1 GB")
                 sourceState(activeSource, DownloadSourceState.DOWNLOADING)
-                status("Downloading from ${http.url.host}: ${http.url}")
+                status("Downloading from ${http.url.host} (${total ?: "unknown"} bytes)")
                 var bytes = 0L
                 var lastProgress = 0L
                 onProgress(0, total)
@@ -453,7 +486,7 @@ object RecommendedApkDownloader {
                 if (sourceStates[activeSource] == DownloadSourceState.DOWNLOADING) {
                     sourceState(activeSource, DownloadSourceState.SEARCHING)
                 }
-                val reason = error.message?.take(180) ?: "unavailable"
+                val reason = error.message?.let(HelperLog::redact)?.take(180) ?: "unavailable"
                 status("Candidate rejected ($key): $reason")
                 failures += "$activeSource: $reason"
                 null
@@ -509,9 +542,18 @@ object RecommendedApkDownloader {
             requestedVersion != null || ReleaseVersion.isStable(it.version)
         }
         val githubResults = mutableMapOf<Pair<String?, String>, Lazy<Result<List<HelperFacade.Candidate>>>>()
+        var githubLimit: IOException? = null
         fun github(repo: String? = null, release: String = providerVersion): List<HelperFacade.Candidate> =
             githubResults.getOrPut(repo to release) {
-                attemptSource { HelperFacade.github(pkg, app.displayName, release, repo) { job?.ensureActive() } }
+                attemptSource {
+                    githubLimit?.let { throw it }
+                    try {
+                        HelperFacade.github(pkg, app.displayName, release, repo) { job?.ensureActive() }
+                    } catch (limit: GitHubRateLimitException) {
+                        githubLimit = limit
+                        throw limit
+                    }
+                }
             }.value.getOrThrow()
 
         fun official(): List<HelperFacade.Candidate> {

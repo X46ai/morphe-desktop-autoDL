@@ -250,7 +250,17 @@
      static File resolve(String pkg, String version, long[] versionCodes,
 --- a/src/main/java/app/morphe/engine/downloadhelper/GitHubReleaseResolver.java
 +++ b/src/main/java/app/morphe/engine/downloadhelper/GitHubReleaseResolver.java
-@@ -64,6 +64,13 @@
+@@ -14,9 +14,6 @@
+ import java.util.List;
+ import java.util.Locale;
+ import java.util.Set;
+-import java.util.concurrent.ExecutorService;
+-import java.util.concurrent.Executors;
+-import java.util.concurrent.Future;
+ import java.util.concurrent.TimeUnit;
+
+ import okhttp3.OkHttpClient;
+@@ -64,40 +61,29 @@
      static List<Candidate> search(String appName, String pkg, String version,
                                    String fileType, String[] abis,
                                    boolean allowPlainFallback) throws IOException {
@@ -262,25 +272,58 @@
 +            throws IOException {
 +        checkActive.run();
          Set<String> repos = new LinkedHashSet<>();
-         // Search the package name in READMEs and the app name in repository
-         // names together. Apps distributed only on GitHub often mention the
-@@ -88,6 +95,7 @@
-                     HelperLog.error("GitHub package search failed", error);
-                 }
-             }
+-        // Search the package name in READMEs and the app name in repository
+-        // names together. Apps distributed only on GitHub often mention the
+-        // package in the README, and the repository may have been renamed since
+-        // the patch was written (Myspoti -> Orpheon).
+-        ExecutorService searchPool = Executors.newFixedThreadPool(2);
+-        try {
+-            Future<List<String>> packageSearch = null;
+-            Future<List<String>> nameSearch = null;
+-            if (pkg != null && !pkg.trim().isEmpty()) {
+-                packageSearch = searchPool.submit(
+-                        () -> searchRepos(pkg + " in:readme"));
+-            }
+-            if (appName != null && !appName.trim().isEmpty()) {
+-                nameSearch = searchPool.submit(
+-                        () -> searchRepos(appName + " in:name"));
+-            }
+-            if (packageSearch != null) {
+-                try {
+-                    repos.addAll(packageSearch.get());
+-                } catch (Exception error) {
+-                    HelperLog.error("GitHub package search failed", error);
+-                }
+-            }
+-            if (nameSearch != null) {
+-                try {
+-                    repos.addAll(nameSearch.get());
+-                } catch (Exception error) {
+-                    HelperLog.error("GitHub name search failed", error);
+-                }
+-            }
+-        } finally {
+-            searchPool.shutdownNow();
+-        }
++        // A rate-limited search must stop before the next request is dispatched.
++        List<String> queries = new ArrayList<>();
++        if (pkg != null && !pkg.trim().isEmpty()) queries.add(pkg + " in:readme");
++        if (appName != null && !appName.trim().isEmpty()) queries.add(appName + " in:name");
++        for (String query : queries) {
 +            checkActive.run();
-             if (nameSearch != null) {
-                 try {
-                     repos.addAll(nameSearch.get());
-@@ -98,6 +106,7 @@
-         } finally {
-             searchPool.shutdownNow();
-         }
++            try {
++                repos.addAll(searchRepos(query));
++            } catch (GitHubRateLimitException limit) {
++                throw limit;
++            } catch (IOException error) {
++                HelperLog.error("GitHub search failed", error);
++            }
++        }
 +        checkActive.run();
          if (repos.isEmpty() && appName != null && !appName.trim().isEmpty()) {
              repos.addAll(searchRepos(appName + " in:readme"));
          }
-@@ -106,6 +115,7 @@
+@@ -106,12 +92,17 @@
          List<Candidate> candidates = new ArrayList<>();
          Set<String> seen = new LinkedHashSet<>();
          for (String repo : repos) {
@@ -288,7 +331,17 @@
              if (!seen.add(repo)) {
                  continue;
              }
-@@ -159,18 +169,16 @@
+             try {
+                 candidates.addAll(findInRepo(repo, version, fileType, abis,
+                         "", allowPlainFallback));
++            } catch (GitHubRateLimitException limit) {
++                if (candidates.isEmpty()) throw limit;
++                HelperLog.info(limit.getMessage());
++                break;
+             } catch (Exception error) {
+                 HelperLog.error("GitHub repo lookup failed: " + repo, error);
+             }
+@@ -159,18 +150,16 @@
              if (release == null || release.optBoolean("draft", false)) {
                  continue;
              }
@@ -313,7 +366,7 @@
          }
          return candidates;
      }
-@@ -185,6 +193,14 @@
+@@ -185,6 +174,14 @@
                                        String[] abis, String assetFilter,
                                        ReleaseRepo.Kind kind,
                                        boolean allowPlainFallback) {
@@ -328,7 +381,7 @@
          JSONArray assets;
          if (kind == ReleaseRepo.Kind.GITLAB) {
              JSONObject group = release.optJSONObject("assets");
-@@ -192,9 +208,8 @@
+@@ -192,9 +189,8 @@
          } else {
              assets = release.optJSONArray("assets");
          }
@@ -340,7 +393,7 @@
          String requested = fileType == null ? "" : fileType.toLowerCase(Locale.US);
          String[] order;
          if ("apks".equals(requested)) {
-@@ -211,8 +226,7 @@
+@@ -211,8 +207,7 @@
          }
 
          for (String extension : order) {
@@ -350,7 +403,7 @@
              for (int i = 0; i < assets.length(); i++) {
                  JSONObject asset = assets.optJSONObject(i);
                  if (asset == null) {
-@@ -230,18 +244,14 @@
+@@ -230,18 +225,14 @@
                          && !name.toLowerCase(Locale.US).contains(assetFilter)) {
                      continue;
                  }
@@ -377,6 +430,18 @@
      }
 
      static int abiScore(String assetName, String[] abis) {
+@@ -368,6 +359,11 @@
+                     detail = new JSONObject(body).optString("message", "");
+                 } catch (JSONException ignored) {
+                 }
++                if (kind == ReleaseRepo.Kind.GITHUB && GitHubRateLimitException.detected(
++                        response.code(), response.header("X-RateLimit-Remaining"),
++                        response.header("Retry-After"), detail)) {
++                    throw new GitHubRateLimitException(response.code(), response.header("X-RateLimit-Reset"));
++                }
+                 throw new IOException("Repository API HTTP " + response.code()
+                         + (detail.isEmpty() ? "" : ": " + detail));
+             }
 --- a/src/main/java/app/morphe/engine/downloadhelper/UptodownApi.java
 +++ b/src/main/java/app/morphe/engine/downloadhelper/UptodownApi.java
 @@ -94,9 +94,12 @@
